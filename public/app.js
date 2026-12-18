@@ -255,14 +255,14 @@ function hostGame() {
   return roundBtns + b;
 }
 function hostPlayers() {
-  const opts = (sel) => `<option value="">—</option>` + S.players.map((p) => `<option value="${p.id}">${esc(p.gameName)}</option>`).join('');
+  const opts = (list) => `<option value="">—</option>` + S.players.filter((p) => !list.some((t) => t.includes(p.id))).map((p) => `<option value="${p.id}">${esc(p.gameName)}</option>`).join('');
   const mk = (kind, n, title, list) => `<div class="card"><h3>${title}</h3>${list.map((t, i) => `<div class="row"><span class="chip">${t.map(name).map(esc).join(' + ')}</span><button class="sm ghost" ${D('unteam', { kind, i })}>✕</button></div>`).join('') || '<p class="muted">none</p>'}
-    <div class="row" style="margin-top:.6rem">${Array.from({ length: n }, (_, i) => `<select data-sel="${kind}.${i}" style="width:auto;flex:1" data-do="sel" data-kind="${kind}" data-i="${i}">${opts()}</select>`).join('')}<button class="sm peach" ${D('mkteam', { kind })}>Add</button></div></div>`;
+    <div class="row" style="margin-top:.6rem">${Array.from({ length: n }, (_, i) => `<select data-sel="${kind}.${i}" style="width:auto;flex:1" data-do="sel" data-kind="${kind}" data-i="${i}">${opts(list)}</select>`).join('')}<button class="sm peach" ${D('mkteam', { kind })}>Add</button><span class="muted" style="font-size:.8rem">1 name = solo</span></div></div>`;
   return `<div class="card"><h3>Players (${S.players.length})</h3>${S.players.map((p) => `<div class="hp ${p.elim ? 'elim' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${esc(p.realName)}${S.picks[p.id] ? ' · wants ' + esc(name(S.picks[p.id])) : ''}</span></span>
     <b style="min-width:3ch;text-align:right">${p.score}</b>
     <button class="sm ghost" ${D('sc', { pid: p.id, d: -10 })}>−10</button><button class="sm pine" ${D('sc', { pid: p.id, d: 10 })}>+10</button><button class="sm ghost" ${D('scp', { pid: p.id })}>±…</button>
     <button class="sm ${p.elim ? 'pine' : ''}" ${D('el', { pid: p.id, v: !p.elim })}>${p.elim ? 'Revive' : 'Eliminate'}</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}</div>`
-    + mk('teams', 2, 'Round 1 teams of 2 (public)', S.teams) + mk('pairs', 2, 'Round 5 pairs (secret until reveal)', S.pairs);
+    + mk('teams', 2, 'Round 1 teams (1–2, public)', S.teams) + mk('pairs', 2, 'Round 5 pairs (1–2, secret until reveal)', S.pairs);
 }
 function hostExtras() {
   return `<div class="card"><h3>Controls</h3><div class="row">
@@ -309,7 +309,7 @@ document.addEventListener('click', (e) => {
     case 'scp': { const d = Number(prompt('Points to add (negative to subtract):', '10')); if (d) send({ t: 'score', pid: el.dataset.pid, d }); break; }
     case 'el': send({ t: 'elim', pid: el.dataset.pid, v: el.dataset.v === 'true' }); break;
     case 'kick': if (confirm('Kick this player?')) send({ t: 'kick', pid: el.dataset.pid }); break;
-    case 'mkteam': { const ids = pairSel[el.dataset.kind].filter(Boolean); if (ids.length >= 2) { send({ t: 'team', kind: el.dataset.kind, ids }); pairSel[el.dataset.kind] = pairSel[el.dataset.kind].map(() => ''); } break; }
+    case 'mkteam': { const ids = pairSel[el.dataset.kind].filter(Boolean); if (ids.length >= 1) { send({ t: 'team', kind: el.dataset.kind, ids }); pairSel[el.dataset.kind] = pairSel[el.dataset.kind].map(() => ''); } break; }
     case 'unteam': send({ t: 'unteam', kind: el.dataset.kind, i: Number(el.dataset.i) }); break;
     case 'lock': send({ t: 'lock', v: el.dataset.v === 'true' }); break;
     case 'openq': send({ t: 'open', v: el.dataset.v === 'true' }); break;

@@ -8,7 +8,7 @@ assert(g.hello({}, { role: 'host', pin: '0000' }).err === 'badpin');
 const h = (m) => g.handle(H, m, t);
 const ids = [A, B, C, D].map((x) => x.pid);
 // round 1
-h({ t: 'team', kind: 'teams', ids: [ids[0], ids[1]] }); h({ t: 'round', n: 1 }); h({ t: 'tile', c: 0, i: 2 });
+h({ t: 'team', kind: 'teams', ids: [ids[0], ids[1]] }); assert(!h({ t: 'team', kind: 'teams', ids: [ids[1], ids[2]] })); assert(!h({ t: 'team', kind: 'teams', ids: [ids[2], ids[2], ids[3]] }) || g.s.teams.length === 2); h({ t: 'unteam', kind: 'teams', i: 1 }); h({ t: 'team', kind: 'teams', ids: [ids[2]] }); assert.deepEqual(g.teamOf(ids[2]), [ids[2]]); h({ t: 'unteam', kind: 'teams', i: 1 }); h({ t: 'round', n: 1 }); h({ t: 'tile', c: 0, i: 2 });
 assert(g.handle(A, { t: 'buzz' }, t)); assert(!g.handle(A, { t: 'buzz' }, t)); g.handle(C, { t: 'buzz' }, t);
 h({ t: 'judge', ok: true });
 assert.equal(g.s.players[ids[0]].score, 30); assert.equal(g.s.players[ids[1]].score, 30);

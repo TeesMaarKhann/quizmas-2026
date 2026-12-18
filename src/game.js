@@ -166,8 +166,9 @@ export class Game {
       case 'score': pts(s, m.pid, Number(m.d) || 0); return true;
       case 'elim': if (s.players[m.pid]) s.players[m.pid].elim = !!m.v; return true;
       case 'kick': delete s.players[m.pid]; s.teams = s.teams.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); s.pairs = s.pairs.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); return true;
-      case 'team': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); const ids = (m.ids || []).filter((x) => s.players[x]); if (ids.length < 2) return false;
-        for (const arr of [g]) for (let i = arr.length - 1; i >= 0; i--) { arr[i] = arr[i].filter((x) => !ids.includes(x)); if (!arr[i].length) arr.splice(i, 1); }
+      case 'team': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); const ids = [...new Set((m.ids || []).filter((x) => s.players[x]))];
+        if (ids.length < 1 || ids.length > 2) return false;
+        if (ids.some((x) => g.some((t) => t.includes(x)))) return false; // already on a team: unteam first
         g.push(ids); return true; }
       case 'unteam': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); g.splice(m.i, 1); return true; }
       case 'timer': {
@@ -217,7 +218,8 @@ export class Game {
 
   finalize5() {
     const s = this.s; const grid = [];
-    for (const pair of s.pairs) {
+    const solos = Object.keys(s.players).filter((id) => !s.pairs.some((t) => t.includes(id))).map((id) => [id]);
+    for (const pair of [...s.pairs, ...solos]) {
       let delta = 0; const per = [];
       Q.film.forEach((q, qi) => {
         const ok = pair.map((id) => (s.r5[qi] || {})[id] === q.ans);
