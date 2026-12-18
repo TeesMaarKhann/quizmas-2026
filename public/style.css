@@ -215,7 +215,39 @@ input,select{background:#ffffff10;border:0;border-radius:16px}
 
 /* presenter Christmas village (public/scene.js): soft 3D-look strip along the bottom, behind nothing, never over text */
 .pz-scene{grid-column:1/2;grid-row:3/4;width:calc(100% + 2rem);aspect-ratio:1400/300;max-height:30vh;margin:0 0 0 -2rem;overflow:hidden;pointer-events:none}
-.pz-svg{width:100%;height:100%;display:block}
-.pz-svg .tw{animation:twk 5s ease-in-out infinite alternate}.pz-svg .glow{animation:glw 6s ease-in-out infinite alternate}
-@keyframes twk{from{opacity:.55}to{opacity:.9}}@keyframes glw{from{opacity:.75}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.pz-svg .tw,.pz-svg .glow{animation:none}}
+.pz-3d{width:100%;height:100%;display:block}
+
+/* presenter declutter: smaller type, narrower rail, fewer words */
+.pz{grid-template-columns:1fr clamp(240px,17vw,330px);gap:0 1.6rem}
+.pz-scene{width:calc(100% + 2rem)}
+.pz-brand{font-size:clamp(.8rem,1vw,1rem)}.pz-round{font-size:clamp(1.2rem,1.9vw,1.9rem)}
+.pz-lb{align-self:start;grid-row:1/2;margin-bottom:0;padding:1rem 1.1rem}
+.pz-lb h3{font-size:.8rem;margin:.1rem 0 .6rem}
+.pz-rows{flex:none;justify-content:flex-start;gap:.15rem}
+.pz-row{font-size:clamp(.95rem,1.35vw,1.5rem);border-bottom:0;padding:.25rem .1rem}
+.pz-row .rk{width:1.6em;height:1.6em;font-size:.62em}
+.pz-hero{font-size:clamp(2.6rem,6.2vw,6.2rem)}.pz-hero.sm{font-size:clamp(2.2rem,4.4vw,4.4rem)}
+.pz-sub{font-size:clamp(1rem,1.5vw,1.5rem)}
+.pz-q{font-size:clamp(1.8rem,3.5vw,3.8rem)}
+.pz-timer,.pz-center .timer{font-size:clamp(2.4rem,5vw,5rem)}
+.pz-pill{font-size:clamp(.85rem,1.2vw,1.2rem)}
+.pz-chip{font-size:clamp(.95rem,1.4vw,1.5rem)}
+.pz-buzz{font-size:clamp(1.1rem,1.8vw,1.9rem)}.pz-buzz .first{font-size:1.4em}
+.pz-tf{font-size:clamp(1.8rem,3.1vw,3.3rem);min-width:clamp(180px,16vw,300px)}
+.pz-verdict{font-size:clamp(2.6rem,6vw,6rem)}
+.pz-board .tile{font-size:clamp(1.2rem,2.2vw,2.4rem)}.pz-board .cat{font-size:clamp(.7rem,1vw,1rem)}
+.pz-banner{font-size:clamp(1rem,1.7vw,1.8rem)}
+.pz-opts span{font-size:clamp(1.1rem,1.8vw,1.9rem)}
+.pz-guesses span{font-size:clamp(.9rem,1.3vw,1.4rem)}
+.pz-face{width:clamp(150px,17vw,300px)}.pz-face .nm{font-size:clamp(1.1rem,1.7vw,1.8rem)}
+.pz-faces.fin .pz-face{width:clamp(130px,12vw,230px)}.pz-clock{font-size:clamp(2rem,3.4vw,3.4rem)}
+.pz-match{font-size:clamp(1.5rem,2.7vw,2.8rem)}
+.pz-res .chip{font-size:clamp(.95rem,1.4vw,1.5rem)}.pz-res h4{font-size:.8rem}
+.pz-miss{opacity:.5;font-weight:700;font-size:clamp(.9rem,1.2vw,1.2rem)}
+.pz .grid5{font-size:clamp(1rem,1.5vw,1.6rem)}
+.pz-center{gap:clamp(.5rem,1.6vh,1.2rem)}
+@media(max-width:900px){.pz-lb{grid-row:4}}
+
+.pz-lb{grid-row:1/3}
+.pz-scene{grid-column:1/3;grid-row:3/4;width:calc(100% + 4rem);margin:0 -2rem;aspect-ratio:auto;max-height:none;height:clamp(170px,24vh,280px)}
+@media(max-width:900px){.pz-lb{grid-row:4;grid-column:1}.pz-scene{grid-column:1}}

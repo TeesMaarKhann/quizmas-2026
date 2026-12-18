@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node test/sim.mjs"
+    "test": "node test/sim.mjs",
+    "build:village": "esbuild scripts/village.src.js --bundle --minify --format=iife --target=es2019 --outfile=public/village.js"
   },
   "devDependencies": {
+    "three": "^0.187.0",
     "wrangler": "^4.0.0"
   }
 }

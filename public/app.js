@@ -87,6 +87,10 @@ function render() {
   const sb = app.querySelector('.h-sbody'), sbTop = sb ? sb.scrollTop : 0;
   app.innerHTML = html;
   const nb = app.querySelector('.h-sbody'); if (nb) nb.scrollTop = sbTop;
+  if (S && S.role === 'presenter') {
+    if (window.VILLAGE) { const slot = app.querySelector('.pz-scene'); if (slot) slot.appendChild(window.VILLAGE.canvas); }
+    else if (!window.villageLoading) { window.villageLoading = true; const sc = document.createElement('script'); sc.src = 'village.js'; sc.onload = () => render(); document.head.appendChild(sc); }
+  }
   document.body.classList.toggle('hostmode', !!(me && S && S.role === 'host'));
   if (keep.guess !== undefined && $('#guess')) $('#guess').value = keep.guess;
   document.querySelectorAll('[data-sel]').forEach((el) => { const [k, i] = el.dataset.sel.split('.'); el.value = pairSel[k][i] || ''; });
@@ -180,7 +184,7 @@ function presenterView() {
   const live = S.players.filter((p) => !p.elim).length;
   const T = '<div class="pz-timer" data-timer></div>';
   const progress = () => `<div class="pz-dots">${Array.from({ length: live }, (_, i) => `<i class="${i < S.answeredCount ? 'on' : ''}"></i>`).join('')}</div><div class="pz-sub">${S.answeredCount} of ${live} answered</div>`;
-  const results = () => `<div class="pz-res"><div><h4>Got it</h4><div class="chips">${resultChips(l.correct, 'ok') || '<span class="muted">nobody</span>'}</div></div><div><h4>Missed</h4><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none') || ''}${!(l.wrong || []).length && !(l.none || []).length ? '<span class="muted">nobody</span>' : ''}</div></div></div>`;
+  const results = () => `<div class="pz-res"><div><h4>Got it</h4><div class="chips">${resultChips(l.correct, 'ok') || '<span class="muted">nobody</span>'}</div></div></div><div class="pz-miss">${(l.wrong || []).length + (l.none || []).length} missed</div>`;
   let m = '';
   if (r === 0) {
     m = `<div class="pz-center"><div class="pz-hero">Quizmas<br>2026</div><div class="pz-sub">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</div>
@@ -201,7 +205,7 @@ function presenterView() {
   } else if (r === 3) {
     m = !cq ? '<div class="pz-center"><div class="pz-hero sm">Who is<br>taller?</div></div>'
       : `<div class="pz-center">${T}<div class="pz-faces">${['a', 'b'].map((k) => `<div class="pz-face ${S.revealed ? (cq.ans === k ? 'win' : 'lose') : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('<div class="pz-vs">vs</div>')}</div>
-      ${S.revealed ? `<div class="pz-res"><div><h4>Eliminated</h4><div class="chips">${resultChips(l.out, 'bad') || '<span class="muted">nobody!</span>'}</div></div><div><h4>Correct</h4><div class="chips">${resultChips(l.correct, 'ok') || '<span class="muted">nobody</span>'}</div></div></div>` : progress()}</div>`;
+      ${S.revealed ? `<div class="pz-res"><div><h4>Eliminated</h4><div class="chips">${resultChips(l.out, 'bad') || '<span class="muted">nobody!</span>'}</div></div></div><div class="pz-miss">${(l.correct || []).length} got it right</div>` : progress()}</div>`;
   } else if (r === 4) {
     const rows = S.revealed && l.answers ? Object.entries(l.answers).map(([id, v]) => ({ id, v, d: Math.abs(v - cq.ans) })).sort((a, b) => a.d - b.d) : [];
     m = !cq ? '<div class="pz-center"><div class="pz-hero sm">Guesstimates</div></div>'
@@ -217,7 +221,7 @@ function presenterView() {
   } else {
     m = `<div class="pz-center"><div class="pz-hero sm">The Finale</div><div class="pz-faces fin">${S.finalists.map((id) => `<div class="pz-face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="pz-clock" data-fin="${id}">1:00</div></div>`).join('') || '<div class="pz-sub">Finalists being decided…</div>'}</div></div>`;
   }
-  return `<div class="pz"><header class="pz-head"><div class="pz-brand">Quizmas 2026</div><div class="pz-round">${esc(S.rounds[r])}</div></header><main class="pz-main">${m}</main><div class="pz-scene">${SCENE}</div>${leaderboard()}</div>`;
+  return `<div class="pz"><header class="pz-head"><div class="pz-brand">Quizmas 2026</div><div class="pz-round">${esc(S.rounds[r])}</div></header><main class="pz-main">${m}</main><div class="pz-scene"></div>${leaderboard()}</div>`;
 }
 function pairGrid() {
   const g = S.r5grid, qn = g[0] ? g[0].per.length : 0;
