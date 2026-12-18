@@ -23,10 +23,12 @@ h({ t: 'round', n: 2 }); h({ t: 'openQ', qi: 1 });
 g.handle(A, { t: 'answer', v: true }, t); g.handle(B, { t: 'answer', v: false }, t); h({ t: 'reveal' });
 assert.equal(g.s.players[ids[0]].score, 40); assert.deepEqual(g.s.last.wrong, [ids[1]]);
 // round 3: elimination
-h({ t: 'round', n: 3 }); h({ t: 'openQ', qi: 0 });
+h({ t: 'round', n: 3 }); assert(g.s.intro && g.view(A, t).intro && g.view(A, t).rules.length); h({ t: 'openQ', qi: 0 });
 g.handle(A, { t: 'answer', v: 'a' }, t); g.handle(B, { t: 'answer', v: 'b' }, t); h({ t: 'reveal' });
 assert(g.s.players[ids[1]].elim && !g.s.players[ids[0]].elim);
 h({ t: 'undo' }); assert(!g.s.players[ids[1]].elim);
+h({ t: 'openQ', qi: 0 }); g.handle(B, { t: 'answer', v: 'b' }, t); h({ t: 'reveal' }); assert(g.s.players[ids[1]].elim && !g.s.intro);
+h({ t: 'round', n: 4 }); assert(!g.s.players[ids[1]].elim); h({ t: 'startRound' }); assert(!g.s.intro); h({ t: 'round', n: 3 });
 // round 5 pairs
 h({ t: 'round', n: 5 }); h({ t: 'team', kind: 'pairs', ids: [ids[0], ids[2]] });
 for (let q = 0; q < 5; q++) { h({ t: 'openQ', qi: q }); g.handle(A, { t: 'answer', v: 1 }, t); g.handle(C, { t: 'answer', v: q < 2 ? 1 : 0 }, t); h({ t: 'reveal' }); }

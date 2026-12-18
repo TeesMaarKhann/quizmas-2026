@@ -3,8 +3,20 @@ import Q from './questions.js';
 export const PIN = '7747';
 export const ROUNDS = ['Lobby', 'Slumdog Millionaire', 'True or False', 'Who is Taller?', 'Guesstimates', 'Bollywood Pairs', 'Play Round', 'Finale'];
 
+export const RULES = [
+  '',
+  ['Pick a tile and the question appears. Hit your buzzer first to answer!', 'Right answer: your team wins the tile value (10–50).', 'Wrong answer: the next buzzer gets a go.'],
+  ['A statement appears. Is it TRUE or FALSE?', 'Lock in your answer before the timer runs out.', 'Correct = 10 points.'],
+  ['Two faces. Who is taller?', 'Correct = 10 points.', 'Get it wrong and you are out for this round only. You are back in for the next one!'],
+  ['Guess the number. Closest guess wins the question!', 'Submit your best guess before the timer ends.'],
+  ['Guess the film from its cast.', 'Your secret partner answers too. Both right: +10. Both wrong: −10.', 'Partners are revealed at the end!'],
+  ['Eyes up! Head, Shoulders, Knees & Toes.', 'Follow the host. Last ones standing go to the finale.'],
+  ['The finale! Finalists battle it out on the big screen.'],
+];
+
 export const fresh = () => ({
   round: 0,
+  intro: false,       // show the round intro screen until the host starts
   players: {},
   teams: [],          // round 1 teams [[pid,pid],..] (public)
   pairs: [],          // round 5 secret pairs
@@ -116,9 +128,11 @@ export class Game {
     const s = this.s;
     const mutating = !['undo', 'tick'].includes(m.t);
     if (mutating) this.snapshot();
+    if (['tile', 'openQ', 'startRound', 'finalize6', 'draw'].includes(m.t)) s.intro = false;
     switch (m.t) {
+      case 'startRound': return true;
       case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
-      case 'round': s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'round': s.round = m.n; s.intro = m.n >= 1; if (m.n !== 7) for (const p of Object.values(s.players)) p.elim = false; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
       case 'tile': {
         if (s.round !== 1) return false;
         const key = m.c + '-' + m.i;
@@ -242,7 +256,7 @@ export class Game {
       id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
     }));
     const v = {
-      t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,
+      t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, rules: RULES[s.round] || [], intro: !!s.intro, round: s.round, players, teams: s.teams,
       locked: s.locked, open: s.open, revealed: s.revealed, timer: s.timer, buzz: s.buzz, qi: s.qi, q: s.q, used: s.used,
       finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
       answeredCount: Object.keys(s.answers).length,
