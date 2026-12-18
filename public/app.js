@@ -153,7 +153,8 @@ function playerView() {
   } else {
     body = `<div class="card center"><h2>Finale</h2><p>${S.finalists.includes(my.id) ? 'You made it! Watch the big screen.' : 'Thanks for playing! Cheer loud.'}</p></div>`;
   }
-  return `<div class="player"><div class="pbar"><div><b>${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">${esc(S.rounds[r])}</div></div><div class="score">${my.score}</div></div>${body}
+  return `<div class="player"><div class="phead2"><div class="ptitle">Quizmas 2026</div><div class="pround">${esc(S.rounds[r])}</div></div>
+  <div class="pbar"><div><b>${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">${S.players.length} playing</div></div><div class="score">${my.score}</div></div>${body}
   <button class="ghost sm" data-do="logout" style="margin-top:auto;align-self:center">Leave</button></div>
   ${my.elim && r !== 0 ? '<div class="out"><div><h1>Eliminated 🎄</h1><p>Sit tight — the host can bring you back.</p></div></div>' : ''}`;
 }

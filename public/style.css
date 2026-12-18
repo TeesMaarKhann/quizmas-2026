@@ -41,6 +41,9 @@ input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid v
 .opt{display:block;width:100%;text-align:left;margin:.5rem 0;padding:1em 1.2em;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:none;font-size:1.1rem}
 .opt.sel{background:var(--gold);color:#3a2808;border-color:var(--gold)}
 .out{position:fixed;inset:0;background:#000b;z-index:6;display:flex;align-items:center;justify-content:center;text-align:center}
+.phead2{text-align:center;padding:.2rem 0 .4rem;border-bottom:1px solid var(--line)}
+.ptitle{font-family:'Cinzel Decorative',Georgia,serif;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem}
+.pround{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:2rem;line-height:1.1;color:var(--peach)}
 /* timer */
 .timer{font-family:'Cinzel Decorative';font-size:2.2rem;color:var(--gold);min-width:3.2ch;text-align:center}
 .timer.low{color:#ff7a6e;animation:pulse .6s infinite alternate}
