@@ -221,7 +221,7 @@ function hostGame() {
     b = `<div class="hgrid">${S.bank.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.bank.grid.map((c, ci) => `<button class="t sm ${S.used[ci + '-' + i] ? 'used ghost' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'peach' : ''}" ${D('tile', { c: ci, i })}>${(i + 1) * 10}</button>`).join('')).join('')}</div>`;
     if (cq) b = `<div class="card"><div class="muted">${esc(cq.cat)} · ${cq.val}</div><h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${esc(cq.text)}</h3><div class="ans">Answer: ${esc(cq.a)}</div>
       <p>Buzz order: ${S.buzz.map((id, i) => `<span class="chip ${i === 0 ? 'ok' : ''}">${i + 1}. ${esc(name(id))}</span>`).join('') || '<span class="muted">nobody yet</span>'}</p>
-      <div class="row"><button class="pine" ${S.buzz.length ? '' : 'disabled'} ${D('judge', { ok: true })}>✔ Correct (+${cq.val} to team)</button><button ${D('judge', { ok: false })}>✘ Wrong / next buzzer</button><button class="ghost" ${D('clearBuzz')}>Clear buzzes</button><button class="ghost" ${D('reveal')}>Skip &amp; close</button></div></div>` + b;
+      <div class="row"><button class="pine" ${S.buzz.length ? '' : 'disabled'} ${D('judge', { ok: true })}>✔ Correct (+${cq.val} to team)</button><button ${D('judge', { ok: false })}>✘ Wrong / next buzzer</button><button class="ghost" ${D('clearBuzz')}>Clear buzzes</button><button class="peach" ${D('closeQ')}>Close question</button></div></div>` + b;
     b = timerBar() + b;
   } else if (r >= 2 && r <= 5) {
     const label = { 2: 'Q', 3: 'Q', 4: 'Q', 5: 'Q' }[r];
@@ -299,6 +299,7 @@ document.addEventListener('click', (e) => {
     case 'tile': send({ t: 'tile', c: P('c'), i: P('i') }); break;
     case 'openQ': send({ t: 'openQ', qi: P('qi') }); break;
     case 'judge': send({ t: 'judge', ok: P('ok') }); break;
+    case 'closeQ': send({ t: 'closeQ' }); break;
     case 'reveal': if (S.round === 1) send({ t: 'open', v: false }); else send({ t: 'reveal' }); break;
     case 'award': send({ t: 'award', pid: el.dataset.pid }); break;
     case 'tm': send({ t: 'timer', op: el.dataset.op, ms: el.dataset.ms ? Number(el.dataset.ms) : undefined }); break;

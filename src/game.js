@@ -131,6 +131,7 @@ export class Game {
         else { if (who) { if (s.penalty) for (const x of this.teamOf(who)) pts(s, x, -val / 2); s.buzz.shift(); s.last = { who, ok: false }; } }
         return true;
       }
+      case 'closeQ': { if (s.round !== 1) return false; s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.last = null; this.resetTimer(this.secs(1)); return true; }
       case 'reveal': return this.reveal(now);
       case 'award': { // round 4 winner
         pts(s, m.pid, m.d ?? Q.points.guess); s.last = { winner: m.pid }; return true;
