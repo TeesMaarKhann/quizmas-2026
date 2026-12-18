@@ -195,8 +195,9 @@ function presenterView() {
       m = `${won}<div class="pz-board">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
     }
   } else if (r === 2) {
+    const tf = (v, label) => `<div class="pz-tf ${S.revealed ? (cq.a === v ? 'win' : 'lose') : ''}"><span class="mk">${S.revealed && cq.a === v ? '✓' : ''}</span>${label}</div>`;
     m = !cq ? '<div class="pz-center"><div class="pz-hero sm">True<br>or False?</div></div>'
-      : `<div class="pz-center">${S.revealed ? '' : T}<div class="pz-q">${esc(cq.text)}</div>${S.revealed ? `<div class="pz-verdict ${cq.a ? 't' : 'f'}">${cq.a ? '✔ TRUE' : '✘ FALSE'}</div>${results()}` : progress()}</div>`;
+      : `<div class="pz-center">${S.revealed ? '' : T}<div class="pz-q">${esc(cq.text)}</div><div class="pz-tfrow">${tf(true, 'True')}${tf(false, 'False')}</div>${S.revealed ? results() : progress()}</div>`;
   } else if (r === 3) {
     m = !cq ? '<div class="pz-center"><div class="pz-hero sm">Who is<br>taller?</div></div>'
       : `<div class="pz-center">${T}<div class="pz-faces">${['a', 'b'].map((k) => `<div class="pz-face ${S.revealed ? (cq.ans === k ? 'win' : 'lose') : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('<div class="pz-vs">vs</div>')}</div>

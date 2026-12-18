@@ -91,8 +91,13 @@ input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid v
 .pz-buzz{display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;font-family:'Cinzel Decorative',Georgia,serif;font-size:clamp(1.3rem,2.4vw,2.6rem)}
 .pz-buzz .first{color:var(--gold);font-size:1.6em;padding:.1em .6em;border-radius:20px;background:#e0b25a22;border:2px solid var(--gold)}
 .pz-dots{display:flex;gap:.7rem}.pz-dots i{width:clamp(14px,1.6vw,26px);height:clamp(14px,1.6vw,26px);border-radius:50%;background:#ffffff22;transition:background .3s}.pz-dots i.on{background:#6fe39a;box-shadow:0 0 14px #6fe39a88}
-.pz-verdict{font-family:Nunito,system-ui,sans-serif;font-weight:900;letter-spacing:.06em;font-size:clamp(3.4rem,9vw,9rem);line-height:1;padding:.12em .55em;border-radius:32px}
-.pz-verdict.t{color:#eafff1;background:#2e7d5f;box-shadow:0 0 60px #6fe39a55}.pz-verdict.f{color:#fff0ee;background:#b33a35;box-shadow:0 0 60px #ff6b6055}
+.pz-verdict{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;color:var(--gold);font-size:clamp(3.4rem,8vw,8rem);line-height:1;padding:.05em .6em;border-radius:28px;background:#ffffff0d;border:2px solid #e0b25a55}
+.pz-verdict.t,.pz-verdict.f{color:var(--gold)}
+.pz-tfrow{display:flex;gap:clamp(1rem,3vw,3rem)}
+.pz-tf{display:flex;align-items:center;justify-content:center;gap:.5em;min-width:clamp(220px,20vw,380px);padding:.35em 1.2em;border-radius:28px;background:#ffffff0d;border:2px solid #ffffff1f;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(2.2rem,4.4vw,4.6rem);color:var(--ink);transition:all .6s}
+.pz-tf .mk:empty{display:none}
+.pz-tf .mk{color:#9fe0b8;font-size:.75em;width:.8em;text-align:center}
+.pz-tf.win{background:#2e6b5538;border-color:#8fd9ad99;color:#dff7e8}.pz-tf.lose{opacity:.28}
 .pz-res{display:flex;gap:3rem;justify-content:center;flex-wrap:wrap}.pz-res h4{margin:0 0 .5rem;color:var(--gold);font-family:'Cinzel Decorative',serif;font-size:clamp(1rem,1.5vw,1.4rem)}
 .pz-res .chips{max-width:42vw}.pz-res .chip{font-size:clamp(1.1rem,1.8vw,1.9rem);padding:.3em 1em}
 .pz-banner{display:flex;gap:1rem;align-items:baseline;justify-content:center;flex-wrap:wrap;padding:.5rem 1.6rem;border-radius:22px;background:#2e6b5566;color:#c4f5d6;font-weight:800;font-size:clamp(1.2rem,2.4vw,2.6rem);align-self:center}.pz-banner b{color:var(--gold)}.pz-banner span{font-family:'Cormorant Garamond',serif;color:var(--ink)}
