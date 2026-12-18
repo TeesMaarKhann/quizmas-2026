@@ -169,3 +169,27 @@ input::placeholder{color:#f4e6cb77}
 .start .scene{z-index:0}
 @media(max-width:900px){.pres{height:auto;min-height:100vh;overflow:visible}.pbody{grid-template-columns:1fr}.tiles{grid-template-rows:auto}.tile{aspect-ratio:1.6}.lb{max-height:none}}
 .start .scene{height:var(--sh);width:auto}
+
+/* ===== host console ===== */
+.host{max-width:1100px;margin:0 auto;padding:.4rem 1rem calc(var(--hs) + 1rem);position:relative;z-index:2;--hs:clamp(70px,9vw,120px)}
+.hscene{height:var(--hs,100px);z-index:0}
+.host>.card,.host .hgrid,.host .rounds{position:relative;z-index:2}
+.htop{display:flex;align-items:center;justify-content:center;gap:1.2rem;padding:.5rem 0 .2rem;text-align:center}
+.htop h1{margin:0;font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:.2em;text-transform:uppercase;color:var(--cream);text-shadow:0 3px 18px #000a;line-height:1}
+.htop .hsub{letter-spacing:.5em;text-transform:uppercase;font-size:.68rem;color:var(--gold);margin-top:.35rem;padding-left:.5em}
+.htop .orn{height:clamp(36px,6vw,52px)}
+.tabs{gap:.3rem;padding:.4rem;background:#0b1a1af0;border:1px solid var(--line);border-radius:999px;top:.4rem;box-shadow:0 10px 24px #0007;backdrop-filter:blur(8px)}
+.tabs button{background:transparent;box-shadow:none;color:var(--ink);font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;padding:.7em 1em}
+.tabs button.on{background:linear-gradient(180deg,#fbe6c3,#e8b86a);color:#4a2a10;font-weight:700}
+.rounds{justify-content:center;gap:.4rem}
+.rounds button{background:#0c1b1bb3;border:1px solid var(--line);color:var(--ink);font-weight:500;padding:.45em 1em}
+.rounds button.on{background:linear-gradient(180deg,#d4604f,var(--red));border-color:transparent;color:#fff}
+.host .card{background:linear-gradient(160deg,#10292a,#0c1b1b);border:1px solid var(--line);box-shadow:0 10px 26px #0007}
+.host .card h3{color:var(--gold)}
+.hgrid{gap:.45rem}
+.hgrid .t{border-radius:12px;font-family:'Playfair Display',serif;font-size:1.05rem;border:1px solid #f0c9a355}
+.hgrid>.t:nth-child(5n+7){background:linear-gradient(160deg,#3f8e75,#1d5240);box-shadow:0 4px 0 #0f3025}
+.hgrid>.t:nth-child(5n+9){background:linear-gradient(160deg,#f6dfb8,#d9ae6a);color:#4a2a10;box-shadow:0 4px 0 #9a7332}
+.hgrid .t.peach{outline:3px solid var(--gold)}
+.hgrid .cat{color:var(--gold);font-family:'Playfair Display',serif;font-size:.85rem;letter-spacing:.04em}
+.hp{border-bottom:1px solid #ffffff14}

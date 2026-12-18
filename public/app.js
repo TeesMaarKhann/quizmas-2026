@@ -208,8 +208,8 @@ function pairGrid() {
 const D = (a, o = {}) => `data-do="${a}" ${Object.entries(o).map(([k, v]) => `data-${k}='${esc(typeof v === 'string' ? v : JSON.stringify(v))}'`).join(' ')}`;
 function hostView() {
   const tabs = ['game', 'players', 'extras'];
-  return `<div class="host"><div class="tabs">${tabs.map((t) => `<button class="${hostTab === t ? 'on' : ''}" ${D('tab', { t })}>${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
-  ${hostTab === 'game' ? hostGame() : hostTab === 'players' ? hostPlayers() : hostExtras()}</div>`;
+  return `<div class="host"><header class="htop">${X('tree', 'orn')}<div><h1>Quizmas</h1><div class="hsub">Host Console</div></div>${X('bell', 'orn')}</header><div class="tabs">${tabs.map((t) => `<button class="${hostTab === t ? 'on' : ''}" ${D('tab', { t })}>${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
+  ${hostTab === 'game' ? hostGame() : hostTab === 'players' ? hostPlayers() : hostExtras()}</div><div class="scene hscene"></div>`;
 }
 function timerBar() {
   return `<div class="card row"><div class="timer" data-timer></div>
