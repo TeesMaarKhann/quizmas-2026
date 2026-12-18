@@ -105,7 +105,8 @@ function startView() {
     </div>` : `
     <div class="form"><button class="big" data-do="mode" data-mode="player">Join as Player</button></div>`;
   return `<div class="corner"><button class="ghost sm" data-do="mode" data-mode="presenter">Presenter</button><button class="ghost sm" data-do="mode" data-mode="host">Host</button></div>
-  <div class="lights"></div><div class="start center"><div class="hero">${X('snowman','hs')}${X('tree','ht')}${X('santa','hs')}</div><div class="sub">The great family quiz</div><h1>Quizmas<span class="yr">2026</span></h1><div class="deco">${X('gift')}${X('candy')}${X('bell')}${X('ginger')}${X('candle')}</div>${form}</div>`;
+  <div class="start center"><div class="scene"><div class="sky"></div><div class="kick">The great family quiz</div><h1>Quizmas<span class="yr">2026</span></h1></div>
+  <div class="panel">${form}<div class="deco">${X('gift')}${X('candy')}${X('bell')}${X('ginger')}${X('candle')}</div></div></div>`;
 }
 
 /* ---------- player ---------- */
@@ -168,7 +169,7 @@ function presenterView() {
   const r = S.round, cq = S.cq, l = S.last || {};
   let m = '';
   if (r === 0) {
-    m = `<div class="center card" style="padding:3rem"><h1 style="font-size:3.5rem">Quizmas 2026</h1><div class="deco">${X('hat')}${X('tree')}${X('sleigh')}</div><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
+    m = `<div class="center card lobby" style="padding:3rem"><h1 style="font-size:3.5rem">Quizmas 2026</h1><div class="deco">${X('hat')}${X('tree')}${X('sleigh')}</div><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
     ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
   } else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
@@ -195,7 +196,7 @@ function presenterView() {
     const fs = S.finalists.length ? S.finalists : [];
     m = `<div class="card center"><h1>The Finale</h1><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="clock" data-fin="${id}">1:00</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
-  return `<div class="pres"><header class="topbar">${X('tree','orn')}${X('santa','orn')}<h1>Quizmas</h1>${X('snowman','orn')}${X('gift','orn')}</header><div class="lights"></div>
+  return `<div class="pres"><header class="scene"><div class="sky"></div><h1>Quizmas</h1><div class="rule"></div></header>
   <div class="pbody">${leaderboard()}<div class="main"><div class="roundname">${X('star','rs')}<span>${esc(S.rounds[r])}</span>${X('star','rs')}</div>${m}</div></div></div>`;
 }
 function pairGrid() {
