@@ -38,6 +38,14 @@ input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid v
 .buzzer{width:min(72vw,300px);height:min(72vw,300px);border-radius:50%;font-size:2rem;background:radial-gradient(circle at 35% 30%,#e65b55,var(--red) 60%,var(--red2));box-shadow:0 10px 0 #5e1717,0 18px 30px #000a;letter-spacing:.1em;margin:1rem auto}
 .buzzer:active{transform:translateY(8px);box-shadow:0 2px 0 #5e1717}
 .buzzer.off{filter:grayscale(.8) brightness(.6);pointer-events:none}
+.bell{background:none;box-shadow:none;border-radius:0;padding:0;width:min(70vw,280px);margin:.6rem auto;display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--gold)}
+.bell:active{transform:none;box-shadow:none}
+.bell svg{width:100%;height:auto;transform-origin:50% 6%;filter:drop-shadow(0 12px 18px #000a)}
+.bell .lbl{font-family:'Cinzel Decorative',Georgia,serif;font-size:1.5rem;letter-spacing:.12em}
+.bell:active svg{animation:swing .35s ease-in-out 2 alternate}
+.bell.ring svg{animation:swing .55s ease-in-out infinite alternate}
+.bell.off{filter:grayscale(.85) brightness(.55);pointer-events:none}.bell.off.ring{filter:none}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .opt{display:block;width:100%;text-align:left;margin:.5rem 0;padding:1em 1.2em;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:none;font-size:1.1rem}
 .opt.sel{background:var(--gold);color:#3a2808;border-color:var(--gold)}
 .out{position:fixed;inset:0;background:#000b;z-index:6;display:flex;align-items:center;justify-content:center;text-align:center}

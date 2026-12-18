@@ -34,7 +34,7 @@ function tone(f, d = .25, type = 'sine', vol = .15, at = 0) {
     const t = c.currentTime + at; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d); } catch {}
 }
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-const buzzSound = (id) => { const f = 330 + (hash(id) % 8) * 55; tone(f, .35, 'square', .12); tone(f * 1.5, .25, 'square', .08, .08); };
+const buzzSound = (id) => { const f = 520 + (hash(id) % 6) * 40; tone(f, 1.3, 'sine', .14); tone(f * 2.76, .8, 'sine', .06); tone(f * 5.4, .4, 'sine', .03); };
 const jingle = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .1, i * .1));
 const sad = () => [392, 330, 262].forEach((f, i) => tone(f, .3, 'sine', .1, i * .14));
 const cv = $('#confetti'); const cx = cv.getContext('2d'); let parts = [];
@@ -112,6 +112,15 @@ function startView() {
 }
 
 /* ---------- player ---------- */
+const BELL = `<svg viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#b9822a"/><stop offset=".35" stop-color="#f6d98a"/><stop offset=".7" stop-color="#e0b25a"/><stop offset="1" stop-color="#9a6a1f"/></linearGradient><radialGradient id="cl" cx=".35" cy=".3"><stop offset="0" stop-color="#f6d98a"/><stop offset="1" stop-color="#9a6a1f"/></radialGradient></defs>
+<path d="M100 38C72 38 64 68 62 98c-2 36-16 52-32 70h140c-16-18-30-34-32-70-2-30-10-60-38-60z" fill="url(#bg)"/>
+<path d="M78 70c-6 14-8 30-9 44" stroke="#fff" stroke-opacity=".45" stroke-width="7" stroke-linecap="round" fill="none"/>
+<rect x="24" y="164" width="152" height="16" rx="8" fill="#9a6a1f"/><rect x="24" y="164" width="152" height="6" rx="3" fill="#f6d98a" opacity=".5"/>
+<circle cx="100" cy="196" r="15" fill="url(#cl)"/>
+<circle cx="100" cy="36" r="9" fill="#9a6a1f"/>
+<path d="M100 34C84 10 56 18 62 34c4 10 26 6 38 0zM100 34C116 10 144 18 138 34c-4 10-26 6-38 0z" fill="#b33a35"/><circle cx="100" cy="34" r="8" fill="#8e2a2a"/>
+<path d="M92 40c-16 4-30 14-32 24 12 2 26-6 32-24zM108 40c16 4 30 14 32 24-12 2-26-6-32-24z" fill="#2e6b55"/>
+<circle cx="94" cy="46" r="5" fill="#d9453f"/><circle cx="106" cy="46" r="5" fill="#d9453f"/><circle cx="100" cy="52" r="5" fill="#d9453f"/></svg>`;
 function playerView() {
   const my = S.players.find((p) => p.id === S.pid);
   if (!my) return `<div class="start center"><h2>Reconnecting…</h2></div>`;
@@ -127,7 +136,7 @@ function playerView() {
     const first = S.buzz[0], mineIn = S.buzz.includes(my.id);
     body = `<div class="card center"><div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div>
       <div class="timer" data-timer></div>
-      <button class="buzzer ${S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'}" data-do="buzz">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'BUZZ'}</button>
+      <button class="bell ${S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'} ${mineIn ? 'ring' : ''}" data-do="buzz" aria-label="Ring the bell">${BELL}<span class="lbl">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'RUNG') : 'RING!'}</span></button>
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
   } else if (r === 2) {
     const dis = !S.open || S.locked;
