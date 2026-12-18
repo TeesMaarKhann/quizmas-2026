@@ -12,7 +12,6 @@ A live quiz game with one URL and three roles:
 6. Play round (host adds +30/-30 manually, then locks top 4) 7. Finale (per-finalist timers)
 
 Host screen: one focus screen (no tabs). Players, teams & pairs open as a slide-over sheet; round switcher and extras live in the header.
-**Extras** (lock buzzers, close question, undo, kick, reset).
 
 ## How it works
 GitHub Pages cannot connect devices to each other, so a tiny Cloudflare Worker + Durable Object holds the live game
