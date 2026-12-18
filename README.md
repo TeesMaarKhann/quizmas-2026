@@ -11,7 +11,7 @@ A live quiz game with one URL and three roles:
 4. Guesstimates (host awards +10) 5. Bollywood pairs (secret pairs: TT +10, TF 0, FF -10 each; grid reveal)
 6. Play round (host adds +30/-30 manually, then locks top 4) 7. Finale (per-finalist timers)
 
-Host tabs: **Game** (round, questions, timer incl. +/-10s), **Players** (score +/-, eliminate/revive, teams & pairs),
+Host screen: one focus screen (no tabs). Players, teams & pairs open as a slide-over sheet; round switcher and extras live in the header.
 **Extras** (lock buzzers, close question, undo, kick, reset).
 
 ## How it works
