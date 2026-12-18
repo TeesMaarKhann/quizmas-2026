@@ -196,7 +196,7 @@ function presenterView() {
     }
   } else if (r === 2) {
     m = !cq ? '<div class="pz-center"><div class="pz-hero sm">True<br>or False?</div></div>'
-      : `<div class="pz-center">${T}<div class="pz-q">${esc(cq.text)}</div>${S.revealed ? `<div class="pz-verdict ${cq.a ? 't' : 'f'}">${cq.a ? 'TRUE' : 'FALSE'}</div>${results()}` : progress()}</div>`;
+      : `<div class="pz-center">${S.revealed ? '' : T}<div class="pz-q">${esc(cq.text)}</div>${S.revealed ? `<div class="pz-verdict ${cq.a ? 't' : 'f'}">${cq.a ? '✔ TRUE' : '✘ FALSE'}</div>${results()}` : progress()}</div>`;
   } else if (r === 3) {
     m = !cq ? '<div class="pz-center"><div class="pz-hero sm">Who is<br>taller?</div></div>'
       : `<div class="pz-center">${T}<div class="pz-faces">${['a', 'b'].map((k) => `<div class="pz-face ${S.revealed ? (cq.ans === k ? 'win' : 'lose') : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('<div class="pz-vs">vs</div>')}</div>
