@@ -22,7 +22,7 @@ state and pushes it over WebSockets to every device. The page and the Worker dep
 ```bash
 npm install
 npx wrangler login
-npm run deploy      # prints your https://quizmas-2026.<you>.workers.dev link
+npm run deploy      # (bundles public/ into the Worker, then) prints your https://quizmas-2026.<you>.workers.dev link
 ```
 Run locally: `npm run dev` then open http://localhost:8787 . Tests: `npm test`.
 
