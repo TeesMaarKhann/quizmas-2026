@@ -121,17 +121,23 @@ export class Game {
       case 'round': s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
       case 'tile': {
         if (s.round !== 1) return false;
-        s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
+        const key = m.c + '-' + m.i;
+        if (s.used[key]) { // already played: show it closed, read-only
+          if (s.q && s.q.c === m.c && s.q.i === m.i) return false;
+          s.q = { c: m.c, i: m.i, done: true }; s.open = false; s.revealed = true; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(0); return true;
+        }
+        s.q = { c: m.c, i: m.i }; s.used[key] = true; this.newQuestion(now); return true;
       }
       case 'openQ': s.qi = m.qi; this.newQuestion(now); return true;
       case 'judge': { // round 1
-        if (s.round !== 1 || !s.q) return false;
+        if (s.round !== 1 || !s.q || s.q.done) return false;
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
         if (m.ok) { if (who) for (const x of this.teamOf(who)) pts(s, x, val); s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
         else { if (who) { if (s.penalty) for (const x of this.teamOf(who)) pts(s, x, -val / 2); s.buzz.shift(); s.last = { who, ok: false }; } }
         return true;
       }
       case 'closeQ': { if (s.round !== 1) return false; s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.last = null; this.resetTimer(this.secs(1)); return true; }
+      case 'resetQ': { if (s.round !== 1) return false; s.used = {}; s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.last = null; this.resetTimer(this.secs(1)); return true; }
       case 'reveal': return this.reveal(now);
       case 'award': { // round 4 winner
         pts(s, m.pid, m.d ?? Q.points.guess); s.last = { winner: m.pid }; return true;
