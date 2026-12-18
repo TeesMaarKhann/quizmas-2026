@@ -117,7 +117,7 @@ function playerView() {
   if (r === 0 || r === 1 && !S.q) {
     const others = S.players.filter((p) => p.id !== my.id);
     const team = S.teams.find((t) => t.includes(my.id));
-    body = `<div class="card center"><h3>${r === 0 ? 'Waiting for the host…' : 'Get ready'}</h3>
+    body = `<div class="card center">${r === 0 ? '<h3>Waiting for the host…</h3>' : `<div class="muted" style="font-size:.85rem;letter-spacing:.1em;text-transform:uppercase">Round ${r}</div><h2>${esc(S.rounds[r])}</h2>`}
       ${team ? `<p>Your team: <b>${team.map(name).join(' + ')}</b></p>` : '<p class="muted">Pick who you want to team up with. The host makes the final call.</p>'}
       <select id="pick" data-do="pick"><option value="">— pick a partner —</option>${others.map((p) => `<option value="${p.id}" ${S.myPick === p.id ? 'selected' : ''}>${esc(p.gameName)}</option>`).join('')}</select></div>`;
   } else if (r === 1) {
@@ -150,7 +150,7 @@ function playerView() {
   } else {
     body = `<div class="card center"><h2>Finale</h2><p>${S.finalists.includes(my.id) ? 'You made it! Watch the big screen.' : 'Thanks for playing! Cheer loud.'}</p></div>`;
   }
-  return `<div class="player"><div class="pbar"><div><b>${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">${esc(S.rounds[r])}</div></div><div class="score">${my.score}</div></div>${body}
+  return `<div class="player"><div class="pbar"><div><b>${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">${r ? `Round ${r} · ` : ''}${esc(S.rounds[r])}</div></div><div class="score">${my.score}</div></div>${body}
   <button class="ghost sm" data-do="logout" style="margin-top:auto;align-self:center">Leave</button></div>
   ${my.elim && r !== 0 ? '<div class="out"><div><h1>Eliminated 🎄</h1><p>Sit tight — the host can bring you back.</p></div></div>' : ''}`;
 }
@@ -193,7 +193,7 @@ function presenterView() {
     const fs = S.finalists.length ? S.finalists : [];
     m = `<div class="card center"><h1>The Finale</h1><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="clock" data-fin="${id}">1:00</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
-  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${esc(S.rounds[r])}</div></div>${m}</div>${leaderboard()}</div>`;
+  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r ? `<small style="font-size:.9rem;opacity:.7;letter-spacing:.1em;text-transform:uppercase">Round ${r}</small><br>` : ''}${esc(S.rounds[r])}</div></div>${m}</div>${leaderboard()}</div>`;
 }
 function pairGrid() {
   const g = S.r5grid, qn = g[0] ? g[0].per.length : 0;
