@@ -94,3 +94,20 @@ input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid v
 .hp.elim .n{text-decoration:line-through;opacity:.5}
 .ans{background:#2e6b5566;border:1px solid #6fe39a66;border-radius:12px;padding:.5rem .8rem;color:#bff5d3;font-weight:800}
 @media(max-width:900px){.pres{grid-template-columns:1fr}.tiles{gap:.3rem}}
+
+/* bottom timer dock */
+body{padding-bottom:84px}
+.tdock{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#0b1f1af2;border-top:1px solid var(--line);padding:.3rem 1rem calc(.4rem + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.tdock .trow{display:flex;align-items:center;justify-content:center;gap:1rem}
+.tdock .timer{font-size:1.6rem}
+.tdock .up{color:#ff7a6e;font-weight:800;min-width:6ch}
+.tbar{height:6px;border-radius:6px;background:#ffffff1a;overflow:hidden;margin-bottom:.3rem}
+.tbar i{display:block;height:100%;width:100%;background:var(--gold);transition:width .25s linear}
+.tbar i.low{background:#ff7a6e}
+.tdock.host .timer{font-size:1.5rem}
+body.timeup [data-do=ans],body.timeup [data-do=guess],body.timeup .buzzer,body.timeup #guess{pointer-events:none;opacity:.35}
+/* intro */
+.intro{padding:2.5rem 1.5rem;gap:.6rem}
+.intro .sub{letter-spacing:.35em;text-transform:uppercase;color:var(--peach);font-size:.85rem}
+.intro h1{font-size:clamp(2rem,6vw,4rem);text-align:center}
+.rules{text-align:left;font-size:clamp(1.1rem,2vw,1.6rem);line-height:1.5;max-width:44rem;margin:.6rem auto;padding-left:1.4rem}

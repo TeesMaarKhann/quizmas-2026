@@ -3,8 +3,20 @@ import Q from './questions.js';
 export const PIN = '7747';
 export const ROUNDS = ['Lobby', 'Grid Buzzer', 'True or False', 'Who is Taller?', 'Guesstimates', 'Bollywood Pairs', 'Play Round', 'Finale'];
 
+export const RULES = {
+  0: ['Lobby', ['Waiting for the game to begin.']],
+  1: ['Grid Buzzer', ['Teams of two share one score.', 'The host picks a tile (10–50 pts). Buzz in first to answer.', 'The host judges your answer: correct wins the tile value for your team.', 'You get 2 minutes per question.']],
+  2: ['True or False', ['A statement appears. Tap TRUE or FALSE.', 'Correct answers earn +10 points.', 'Your answer locks in when time is up, so be quick but sure.', 'You get 2 minutes per question.']],
+  3: ['Who is Taller?', ['Two faces appear. Tap who you think is taller.', 'Correct answers earn +10 points.', 'Careful: a wrong answer eliminates you!', 'You get 2 minutes per question.']],
+  4: ['Guesstimates', ['Type your best numeric guess.', 'Closest to the real number wins +10 points.', 'You get 2 minutes per question.']],
+  5: ['Bollywood Pairs', ['You are secretly paired with a partner.', 'Guess the film from its cast.', 'Both right: +10 each. Both wrong: −10 each. Split: 0.', 'Pairs are revealed at the end. You get 2 minutes per question.']],
+  6: ['Play Round', ['Eyes up! Head, Shoulders, Knees & Toes.', 'Follow the host. Points are added live.', 'The top 4 go through to the Finale.']],
+  7: ['Finale', ['Finalists each get their own clock.', 'Watch the big screen and cheer loud!']],
+};
+
 export const fresh = () => ({
-  round: 0,
+  round: 1,
+  intro: true,        // show the round name + rules page before questions start
   players: {},
   teams: [],          // round 1 teams [[pid,pid],..] (public)
   pairs: [],          // round 5 secret pairs
@@ -12,7 +24,7 @@ export const fresh = () => ({
   locked: false,
   elimWrong: true,    // round 3: wrong answer eliminates
   penalty: false,     // round 1: wrong answer costs points
-  timer: { running: false, endsAt: 0, remaining: 30000 },
+  timer: { running: false, endsAt: 0, remaining: 120000 },
   q: null,            // round 1 tile {c,i}
   qi: -1,             // question index for rounds 2-5
   used: {},
@@ -48,6 +60,7 @@ export class Game {
 
   newQuestion(now) {
     const s = this.s;
+    s.intro = false;
     s.buzz = []; s.answers = {}; s.open = true; s.revealed = false; s.last = null;
     this.resetTimer(this.secs(s.round));
     this.startTimer(now);
@@ -118,7 +131,7 @@ export class Game {
     if (mutating) this.snapshot();
     switch (m.t) {
       case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
-      case 'round': s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'round': s.round = m.n; s.intro = true; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
       case 'tile': {
         if (s.round !== 1) return false;
         s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
@@ -131,6 +144,7 @@ export class Game {
         else { if (who) { if (s.penalty) for (const x of this.teamOf(who)) pts(s, x, -val / 2); s.buzz.shift(); s.last = { who, ok: false }; } }
         return true;
       }
+      case 'begin': s.intro = false; return true;
       case 'reveal': return this.reveal(now);
       case 'award': { // round 4 winner
         pts(s, m.pid, m.d ?? Q.points.guess); s.last = { winner: m.pid }; return true;
@@ -233,7 +247,7 @@ export class Game {
       id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
     }));
     const v = {
-      t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,
+      t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, intro: s.intro, rules: RULES[s.round] || RULES[0], timerTotal: this.secs(s.round), players, teams: s.teams,
       locked: s.locked, open: s.open, revealed: s.revealed, timer: s.timer, buzz: s.buzz, qi: s.qi, q: s.q, used: s.used,
       finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
       answeredCount: Object.keys(s.answers).length,
