@@ -105,8 +105,7 @@ function startView() {
     </div>` : `
     <div class="form"><button class="big" data-do="mode" data-mode="player">Join as Player</button></div>`;
   return `<div class="corner"><button class="ghost sm" data-do="mode" data-mode="presenter">Presenter</button><button class="ghost sm" data-do="mode" data-mode="host">Host</button></div>
-  <div class="start center"><div class="scene"><div class="sky"></div><div class="kick">The great family quiz</div><h1>Quizmas<span class="yr">2026</span></h1></div>
-  <div class="panel">${form}<div class="deco">${X('gift')}${X('candy')}${X('bell')}${X('ginger')}${X('candle')}</div></div></div>`;
+  <div class="start center"><div class="scene"></div><div class="hero"><div class="kick">The great family quiz</div><h1>Quizmas<span class="yr">2026</span></h1></div><div class="panel">${form}<div class="deco">${X('gift')}${X('candy')}${X('bell')}${X('ginger')}${X('candle')}</div></div></div>`;
 }
 
 /* ---------- player ---------- */
@@ -196,8 +195,8 @@ function presenterView() {
     const fs = S.finalists.length ? S.finalists : [];
     m = `<div class="card center"><h1>The Finale</h1><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="clock" data-fin="${id}">1:00</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
-  return `<div class="pres"><header class="scene"><div class="sky"></div><h1>Quizmas</h1><div class="rule"></div></header>
-  <div class="pbody">${leaderboard()}<div class="main"><div class="roundname">${X('star','rs')}<span>${esc(S.rounds[r])}</span>${X('star','rs')}</div>${m}</div></div></div>`;
+  return `<div class="pres"><header class="ptop">${X('tree', 'orn')}<h1>Quizmas</h1>${X('bell', 'orn')}</header>
+  <div class="pbody">${leaderboard()}<div class="main"><div class="roundname">${X('star', 'rs')}<span>${esc(S.rounds[r])}</span>${X('star', 'rs')}</div>${m}</div></div><div class="scene"></div></div>`;
 }
 function pairGrid() {
   const g = S.r5grid, qn = g[0] ? g[0].per.length : 0;
