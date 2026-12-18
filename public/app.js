@@ -105,7 +105,7 @@ function startView() {
     </div>` : `
     <div class="form"><button class="big" data-do="mode" data-mode="player">Join as Player</button></div>`;
   return `<div class="corner"><button class="ghost sm" data-do="mode" data-mode="presenter">Presenter</button><button class="ghost sm" data-do="mode" data-mode="host">Host</button></div>
-  <div class="lights"></div><div class="start center"><div class="tree">🎄</div><div class="sub">The great family quiz</div><h1>Quizmas<span class="yr">2026</span></h1><div class="houses">🎁 ⛄ 🔔 🦌 🎁</div>${form}</div>`;
+  <div class="lights"></div><div class="start center"><div class="hero">${X('snowman','hs')}${X('tree','ht')}${X('santa','hs')}</div><div class="sub">The great family quiz</div><h1>Quizmas<span class="yr">2026</span></h1><div class="deco">${X('gift')}${X('candy')}${X('bell')}${X('ginger')}${X('candle')}</div>${form}</div>`;
 }
 
 /* ---------- player ---------- */
@@ -152,28 +152,29 @@ function playerView() {
   }
   return `<div class="player"><div class="pbar"><div><b>${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">${esc(S.rounds[r])}</div></div><div class="score">${my.score}</div></div>${body}
   <button class="ghost sm" data-do="logout" style="margin-top:auto;align-self:center">Leave</button></div>
-  ${my.elim && r !== 0 ? '<div class="out"><div><h1>Eliminated 🎄</h1><p>Sit tight — the host can bring you back.</p></div></div>' : ''}`;
+  ${my.elim && r !== 0 ? `<div class="out"><div>${X('hat', 'hs')}<h1>Eliminated</h1><p>Sit tight — the host can bring you back.</p></div></div>` : ''}`;
 }
-const BELL = '<svg class="bell" viewBox="0 0 100 110" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e8b84a"/><stop offset="1" stop-color="#a8741c"/></linearGradient></defs><path d="M50 6c-5 0-8 3-8 7-14 4-22 16-22 32 0 18-6 26-12 32v6h84v-6c-6-6-12-14-12-32 0-16-8-28-22-32 0-4-3-7-8-7z" fill="url(#bg)" stroke="#7a5212" stroke-width="2"/><path d="M34 40c-4 8-4 18-6 28" stroke="#fff9" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="92" r="9" fill="url(#bg)" stroke="#7a5212" stroke-width="2"/><path d="M14 84c14 6 58 6 72 0" stroke="#c0392b" stroke-width="5" fill="none"/></svg>';
+const X = (n, c = '') => `<img class="xi ${c}" src="img/xmas/${n}.png" alt="" draggable="false">`;
+const BELL = `<img class="bell" src="img/xmas/bell.png" alt="" draggable="false">`;
 const wait = () => '<div class="card center"><h3>Waiting for the next question…</h3></div>';
 
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>🏆 Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.gameName)}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
+  return `<div class="card lb"><h3>${X('holly','hl')} Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.gameName)}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function presenterView() {
   const r = S.round, cq = S.cq, l = S.last || {};
   let m = '';
   if (r === 0) {
-    m = `<div class="center card" style="padding:3rem"><h1 style="font-size:3.5rem">Quizmas 2026</h1><div class="houses">🎅 🎄 ⛄</div><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
+    m = `<div class="center card" style="padding:3rem"><h1 style="font-size:3.5rem">Quizmas 2026</h1><div class="deco">${X('hat')}${X('tree')}${X('sleigh')}</div><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
     ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
   } else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
     if (cq) m += `<div class="modal"><div class="qcard"><div class="qmeta"><span>${esc(cq.cat)}</span><span class="pts">${cq.val} pts</span></div><div class="qtext">${esc(cq.text)}</div><div class="timer big" data-timer></div>
       ${cq.a ? `<div class="ans">${esc(cq.a)}</div>` : ''}
-      <div class="buzzlist chips">${S.buzz.length ? S.buzz.map((id, i) => `<span class="b">🔔 ${i + 1}. ${esc(name(id))}</span>`).join('') : '<span class="muted">Waiting for a buzz…</span>'}</div></div></div>`;
+      <div class="buzzlist chips">${S.buzz.length ? S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('') : '<span class="muted">Waiting for a buzz…</span>'}</div></div></div>`;
   } else if (r === 2) {
     m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="qtext">${esc(cq.text)}</div>
       ${S.revealed ? `<h2 style="font-size:3rem">${cq.a ? 'TRUE' : 'FALSE'}</h2><h3>Got it</h3><div class="chips">${resultChips(l.correct, 'ok')}</div><h3>Missed</h3><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">True or False?</div>';
@@ -194,8 +195,8 @@ function presenterView() {
     const fs = S.finalists.length ? S.finalists : [];
     m = `<div class="card center"><h1>The Finale</h1><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="clock" data-fin="${id}">1:00</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
-  return `<div class="pres"><header class="topbar"><span class="orn">🎄</span><h1>Quizmas</h1><span class="orn">🎄</span></header><div class="lights"></div>
-  <div class="pbody">${leaderboard()}<div class="main"><div class="roundname">❄ ${esc(S.rounds[r])} ❄</div>${m}</div></div></div>`;
+  return `<div class="pres"><header class="topbar">${X('tree','orn')}${X('santa','orn')}<h1>Quizmas</h1>${X('snowman','orn')}${X('gift','orn')}</header><div class="lights"></div>
+  <div class="pbody">${leaderboard()}<div class="main"><div class="roundname">${X('star','rs')}<span>${esc(S.rounds[r])}</span>${X('star','rs')}</div>${m}</div></div></div>`;
 }
 function pairGrid() {
   const g = S.r5grid, qn = g[0] ? g[0].per.length : 0;
