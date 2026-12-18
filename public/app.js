@@ -176,7 +176,8 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter (big screen: one idea per screen, fits the viewport) ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<aside class="pz-lb"><h3>Leaderboard</h3><div class="pz-rows">${ps.map((p, i) => `<div class="pz-row ${p.elim ? 'elim' : ''}"><span class="rk r${i + 1}">${i + 1}</span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></aside>`;
+  const max = Math.max(1, ...ps.map((p) => p.score));
+  return `<aside class="pz-lb"><h3>Leaderboard</h3><div class="pz-rows">${ps.map((p, i) => `<div class="pz-row ${p.elim ? 'elim' : ''} ${i === 0 && p.score > 0 ? 'lead' : ''}"><i class="bar" style="width:${Math.max(0, Math.round(p.score / max * 100))}%"></i><span class="rk">${i + 1}</span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></aside>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function presenterView() {
