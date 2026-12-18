@@ -114,15 +114,12 @@ function playerView() {
   if (!my) return `<div class="start center"><h2>Reconnecting…</h2></div>`;
   const r = S.round, cq = S.cq;
   let body = '';
-  if (r === 0 || r === 1 && !S.q) {
-    const others = S.players.filter((p) => p.id !== my.id);
-    const team = S.teams.find((t) => t.includes(my.id));
-    body = `<div class="card center">${r === 0 ? '<h3>Waiting for the host…</h3>' : `<div class="muted" style="font-size:.85rem;letter-spacing:.1em;text-transform:uppercase">Round ${r}</div><h2>${esc(S.rounds[r])}</h2>`}
-      ${team ? `<p>Your team: <b>${team.map(name).join(' + ')}</b></p>` : '<p class="muted">Pick who you want to team up with. The host makes the final call.</p>'}
-      <select id="pick" data-do="pick"><option value="">— pick a partner —</option>${others.map((p) => `<option value="${p.id}" ${S.myPick === p.id ? 'selected' : ''}>${esc(p.gameName)}</option>`).join('')}</select></div>`;
+  if (r === 0) {
+    body = `<div class="card center"><h3>Waiting for the host…</h3><p class="muted">The host will assign your team.</p></div>`;
   } else if (r === 1) {
     const first = S.buzz[0], mineIn = S.buzz.includes(my.id);
-    body = `<div class="card center"><div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div>
+    const team = S.teams.find((t) => t.includes(my.id));
+    body = `<div class="card center">${team ? `<p>Your team: <b>${team.map(name).join(' + ')}</b></p>` : ''}<div class="muted">${cq ? esc(cq.cat) + ' · ' + cq.val : 'Get ready…'}</div>
       <div class="timer" data-timer></div>
       <button class="buzzer ${S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'}" data-do="buzz">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'BUZZ'}</button>
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
@@ -265,7 +262,7 @@ function hostPlayers() {
     <b style="min-width:3ch;text-align:right">${p.score}</b>
     <button class="sm ghost" ${D('sc', { pid: p.id, d: -10 })}>−10</button><button class="sm pine" ${D('sc', { pid: p.id, d: 10 })}>+10</button><button class="sm ghost" ${D('scp', { pid: p.id })}>±…</button>
     <button class="sm ${p.elim ? 'pine' : ''}" ${D('el', { pid: p.id, v: !p.elim })}>${p.elim ? 'Revive' : 'Eliminate'}</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}</div>`
-    + mk('teams', 3, 'Round 1 teams (public)', S.teams) + mk('pairs', 2, 'Round 5 pairs (secret until reveal)', S.pairs);
+    + mk('teams', 2, 'Round 1 teams of 2 (public)', S.teams) + mk('pairs', 2, 'Round 5 pairs (secret until reveal)', S.pairs);
 }
 function hostExtras() {
   return `<div class="card"><h3>Controls</h3><div class="row">
