@@ -106,7 +106,7 @@ function startView() {
       <button class="peach big" data-do="enter" data-role="${startMode}">Enter ${startMode}</button>
       <button class="ghost sm" data-do="back">Back</button>
     </div>` : `
-    <div class="form"><button class="big" data-do="mode" data-mode="player">Join as Player</button></div>`;
+    <div class="form"><button class="big pine" data-do="mode" data-mode="player">Join as Player</button></div>`;
   return `<div class="corner"><button class="ghost sm" data-do="mode" data-mode="presenter">Presenter</button><button class="ghost sm" data-do="mode" data-mode="host">Host</button></div>
   <div class="start center"><div class="sub">The great</div><h1>Quizmas<br>2026</h1><div class="houses">🎄🏠🎁</div>${form}</div>`;
 }
@@ -141,7 +141,7 @@ function playerView() {
   } else if (r === 2) {
     const dis = !S.open || S.locked;
     body = !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h2 class="serif" style="font-size:1.8rem;color:var(--ink)">${esc(cq.text)}</h2></div>
-      <div class="row"><button class="big pine grow ${S.myAnswer === true ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="true">TRUE</button><button class="big grow" ${dis ? 'disabled' : ''} data-do="ans" data-v="false">FALSE</button></div>
+      <div class="row"><button class="big pine grow ${S.myAnswer === true ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="true">TRUE</button><button class="big no grow" ${dis ? 'disabled' : ''} data-do="ans" data-v="false">FALSE</button></div>
       ${S.myAnswer !== undefined ? '<p class="center muted">Answer locked in ✔</p>' : ''}`;
   } else if (r === 3) {
     const dis = !S.open || S.locked;
