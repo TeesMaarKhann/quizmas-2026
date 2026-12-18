@@ -169,48 +169,58 @@ function playerView() {
 }
 const wait = () => '<div class="card center"><h3>Waiting for the next question…</h3></div>';
 
-/* ---------- presenter ---------- */
+/* ---------- presenter (big screen: one idea per screen, fits the viewport) ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.gameName)}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
+  return `<aside class="pz-lb"><h3>Leaderboard</h3><div class="pz-rows">${ps.map((p, i) => `<div class="pz-row ${p.elim ? 'elim' : ''}"><span class="rk r${i + 1}">${i + 1}</span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></aside>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function presenterView() {
   const r = S.round, cq = S.cq, l = S.last || {};
+  const live = S.players.filter((p) => !p.elim).length;
+  const T = '<div class="pz-timer" data-timer></div>';
+  const progress = () => `<div class="pz-dots">${Array.from({ length: live }, (_, i) => `<i class="${i < S.answeredCount ? 'on' : ''}"></i>`).join('')}</div><div class="pz-sub">${S.answeredCount} of ${live} answered</div>`;
+  const results = () => `<div class="pz-res"><div><h4>Got it</h4><div class="chips">${resultChips(l.correct, 'ok') || '<span class="muted">nobody</span>'}</div></div><div><h4>Missed</h4><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none') || ''}${!(l.wrong || []).length && !(l.none || []).length ? '<span class="muted">nobody</span>' : ''}</div></div></div>`;
   let m = '';
   if (r === 0) {
-    m = `<div class="center card" style="padding:3rem"><h1 style="font-size:3.5rem">Quizmas 2026</h1><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
-    ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
+    m = `<div class="pz-center"><div class="pz-hero">Quizmas<br>2026</div><div class="pz-sub">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</div>
+      <div class="pz-chips">${S.players.map((p) => `<span class="pz-chip">${esc(p.gameName)}</span>`).join('')}</div>
+      ${S.teams.length ? `<h4 class="pz-h">Teams</h4><div class="pz-chips">${S.teams.map((t) => `<span class="pz-chip alt">${t.map(name).map(esc).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
   } else if (r === 1) {
-    m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
-    if (cq) m = `<div class="card center"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div><div class="timer" data-timer></div>
-      ${cq.a ? `<div class="ans" style="font-size:1.8rem">${esc(cq.a)}</div>` : ''}
-      <div class="buzzlist chips">${S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('')}</div></div>` + m;
+    if (S.q && S.open && cq) {
+      m = `<div class="pz-center"><div class="pz-pill">${esc(cq.cat)} · ${cq.val} pts</div>${T}<div class="pz-q">${esc(cq.text)}</div>
+        ${S.buzz.length ? `<div class="pz-buzz">${S.buzz.map((id, i) => `<span class="${i === 0 ? 'first' : ''}">${i + 1}. ${esc(name(id))}</span>`).join('')}</div>` : '<div class="pz-sub pulse">Ring the bell!</div>'}</div>`;
+    } else {
+      const won = S.revealed && l.ok && cq ? `<div class="pz-banner">✔ ${esc(name(l.who))}${(S.teams.find((t) => t.includes(l.who)) || []).length > 1 ? '’s team' : ''} <b>+${l.val}</b><span>${esc(cq.a)}</span></div>` : '';
+      m = `${won}<div class="pz-board">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
+    }
   } else if (r === 2) {
-    m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="qtext">${esc(cq.text)}</div>
-      ${S.revealed ? `<h2 style="font-size:3rem">${cq.a ? 'TRUE' : 'FALSE'}</h2><h3>Got it</h3><div class="chips">${resultChips(l.correct, 'ok')}</div><h3>Missed</h3><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">True or False?</div>';
+    m = !cq ? '<div class="pz-center"><div class="pz-hero sm">True<br>or False?</div></div>'
+      : `<div class="pz-center">${T}<div class="pz-q">${esc(cq.text)}</div>${S.revealed ? `<div class="pz-verdict ${cq.a ? 't' : 'f'}">${cq.a ? 'TRUE' : 'FALSE'}</div>${results()}` : progress()}</div>`;
   } else if (r === 3) {
-    m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="faces">${['a', 'b'].map((k) => `<div class="face ${S.revealed && cq.ans === k ? 'win' : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('')}</div>
-      ${S.revealed ? `<h3>Eliminated</h3><div class="chips">${resultChips(l.out, 'bad') || '<span class="muted">Nobody!</span>'}</div><h3>Correct</h3><div class="chips">${resultChips(l.correct, 'ok')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Who is taller?</div>';
+    m = !cq ? '<div class="pz-center"><div class="pz-hero sm">Who is<br>taller?</div></div>'
+      : `<div class="pz-center">${T}<div class="pz-faces">${['a', 'b'].map((k) => `<div class="pz-face ${S.revealed ? (cq.ans === k ? 'win' : 'lose') : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('<div class="pz-vs">vs</div>')}</div>
+      ${S.revealed ? `<div class="pz-res"><div><h4>Eliminated</h4><div class="chips">${resultChips(l.out, 'bad') || '<span class="muted">nobody!</span>'}</div></div><div><h4>Correct</h4><div class="chips">${resultChips(l.correct, 'ok') || '<span class="muted">nobody</span>'}</div></div></div>` : progress()}</div>`;
   } else if (r === 4) {
     const rows = S.revealed && l.answers ? Object.entries(l.answers).map(([id, v]) => ({ id, v, d: Math.abs(v - cq.ans) })).sort((a, b) => a.d - b.d) : [];
-    m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="qtext">${esc(cq.text)}</div>
-      ${S.revealed ? `<h2 style="font-size:3rem">${esc(cq.ans)}</h2><div class="chips">${rows.map((x, i) => `<span class="chip ${i === 0 ? 'ok' : ''}">${esc(name(x.id))}: ${esc(x.v)}</span>`).join('')}</div>${l.winner ? `<h2>🏆 ${esc(name(l.winner))}</h2>` : ''}` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Guesstimates</div>';
+    m = !cq ? '<div class="pz-center"><div class="pz-hero sm">Guesstimates</div></div>'
+      : `<div class="pz-center">${T}<div class="pz-q">${esc(cq.text)}</div>${S.revealed ? `<div class="pz-verdict t">${esc(cq.ans)}</div>
+        <div class="pz-guesses">${rows.map((x, i) => `<span class="${i === 0 ? 'best' : ''}">${esc(name(x.id))} <b>${esc(x.v)}</b></span>`).join('')}</div>${l.winner ? `<div class="pz-banner">🏆 ${esc(name(l.winner))} <b>+10</b></div>` : ''}` : progress()}</div>`;
   } else if (r === 5) {
     if (S.r5grid) m = pairGrid();
-    else m = cq ? `<div class="card center"><div class="timer" data-timer></div><h3>Guess the film from the cast</h3><div class="qtext">${esc(cq.cast)}</div>
-      <div class="chips">${cq.opts.map((o, i) => `<span class="chip ${S.revealed && cq.ans === i ? 'ok' : ''}" style="font-size:1.4rem">${esc(o)}</span>`).join('')}</div><p class="muted">${S.answeredCount} answered</p></div>` : '<div class="card center qtext">Bollywood Pairs</div>';
+    else m = !cq ? '<div class="pz-center"><div class="pz-hero sm">Bollywood<br>Pairs</div></div>'
+      : `<div class="pz-center">${T}<div class="pz-sub">Guess the film from the cast</div><div class="pz-q">${esc(cq.cast)}</div>
+        <div class="pz-opts">${cq.opts.map((o, i) => `<span class="${S.revealed ? (cq.ans === i ? 'win' : 'lose') : ''}">${esc(o)}</span>`).join('')}</div>${S.revealed ? '' : progress()}</div>`;
   } else if (r === 6) {
-    m = `<div class="card center"><h1>Head · Shoulders · Knees · Toes</h1>${S.matches.length ? S.matches.map((mt) => `<div class="qtext">${esc(name(mt[0]))} <span style="color:var(--gold)">vs</span> ${esc(name(mt[1]))}</div>`).join('') : '<p class="serif" style="font-size:1.6rem">Top 4 face off — matches coming up…</p>'}</div>`;
+    m = `<div class="pz-center"><div class="pz-hero sm">Head · Shoulders<br>Knees · Toes</div>${S.matches.length ? S.matches.map((mt) => `<div class="pz-match">${esc(name(mt[0]))} <span>vs</span> ${esc(name(mt[1]))}</div>`).join('') : '<div class="pz-sub">Top 4 face off. Matches coming up…</div>'}</div>`;
   } else {
-    const fs = S.finalists.length ? S.finalists : [];
-    m = `<div class="card center"><h1>The Finale</h1><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="clock" data-fin="${id}">1:00</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
+    m = `<div class="pz-center"><div class="pz-hero sm">The Finale</div><div class="pz-faces fin">${S.finalists.map((id) => `<div class="pz-face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="pz-clock" data-fin="${id}">1:00</div></div>`).join('') || '<div class="pz-sub">Finalists being decided…</div>'}</div></div>`;
   }
-  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${esc(S.rounds[r])}</div></div>${m}</div>${leaderboard()}</div>`;
+  return `<div class="pz"><header class="pz-head"><div class="pz-brand">Quizmas 2026</div><div class="pz-round">${esc(S.rounds[r])}</div></header><main class="pz-main">${m}</main>${leaderboard()}</div>`;
 }
 function pairGrid() {
   const g = S.r5grid, qn = g[0] ? g[0].per.length : 0;
-  return `<div class="card"><h2 class="center">Pairs revealed!</h2><table class="grid5"><tr><th>Pair</th>${Array.from({ length: qn }, (_, i) => `<th>Q${i + 1}</th>`).join('')}<th>Pts</th></tr>
+  return `<div class="pz-center"><div class="pz-hero sm">Pairs revealed!</div><table class="grid5"><tr><th>Pair</th>${Array.from({ length: qn }, (_, i) => `<th>Q${i + 1}</th>`).join('')}<th>Pts</th></tr>
   ${g.map((x) => `<tr><td>${x.pair.map(name).map(esc).join(' + ')}</td>${x.per.map((c) => `<td class="${c}">${c}</td>`).join('')}<td><b>${x.delta > 0 ? '+' : ''}${x.delta}</b></td></tr>`).join('')}</table></div>`;
 }
 
