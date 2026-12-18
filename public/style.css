@@ -64,12 +64,12 @@ input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid v
 .grid5{width:100%;border-collapse:separate;border-spacing:6px}.grid5 td,.grid5 th{padding:.6rem;text-align:center;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .TT{color:#7bf0a6}.FF{color:#ff8b80}.TF{color:var(--peach)}
 /* presenter: big-screen layout */
-.pz{height:100vh;height:100dvh;display:grid;grid-template-columns:1fr clamp(300px,23vw,440px);grid-template-rows:auto 1fr;gap:0 2rem;padding:1.2rem 2rem 1.6rem;overflow:hidden}
+.pz{height:100vh;height:100dvh;display:grid;grid-template-columns:1fr clamp(300px,23vw,440px);grid-template-rows:auto 1fr auto;gap:0 2rem;padding:1.2rem 2rem 0;overflow:hidden}
 .pz-head{grid-column:1/2;display:flex;justify-content:space-between;align-items:baseline;padding:0 .5rem}
 .pz-brand{font-family:Nunito,system-ui,sans-serif;color:var(--gold);font-size:clamp(1rem,1.6vw,1.6rem);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 .pz-round{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;color:var(--peach);font-size:clamp(1.6rem,3vw,3rem)}
 .pz-main{grid-column:1/2;min-height:0;display:flex;flex-direction:column;gap:1rem}
-.pz-lb{grid-column:2/3;grid-row:1/3;align-self:stretch;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:1.2rem 1.2rem;display:flex;flex-direction:column;min-height:0}
+.pz-lb{grid-column:2/3;grid-row:1/4;align-self:stretch;margin-bottom:1.6rem;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:1.2rem 1.2rem;display:flex;flex-direction:column;min-height:0}
 .pz-lb h3{text-align:center;font-size:clamp(1.1rem,1.6vw,1.6rem);margin:.2rem 0 .8rem}
 .pz-rows{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly}
 .pz-row{display:flex;align-items:center;gap:.8rem;padding:.3rem .2rem;border-bottom:1px dashed #e0b25a33;font-size:clamp(1.1rem,1.9vw,2rem);font-weight:800}
@@ -116,7 +116,7 @@ input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid v
 .pz-opts{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:min(1100px,92%)}.pz-opts span{padding:.7em 1em;border-radius:22px;background:#ffffff14;font-weight:800;font-size:clamp(1.2rem,2.4vw,2.6rem);border:2px solid transparent}.pz-opts .win{background:#2e6b55;border-color:#6fe39a}.pz-opts .lose{opacity:.35}
 .pz-match{font-family:Nunito,system-ui,sans-serif;font-size:clamp(1.8rem,3.6vw,3.8rem)}.pz-match span{color:var(--gold);font-size:.6em}
 .pz .grid5{font-size:clamp(1.1rem,2vw,2.2rem);width:min(1000px,95%)}
-@media(max-width:900px){.pz{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;height:auto;min-height:100vh}.pz-lb{grid-column:1;grid-row:3}}
+@media(max-width:900px){.pz{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto;height:auto;min-height:100vh}.pz-lb{grid-column:1;grid-row:4}.pz-scene{margin-left:0}}
 /* host: calm single-focus screen ("Host Screen Setting") */
 body.hostmode{background:#0d221d}.hostmode .snow{display:none}
 .hs{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -212,3 +212,10 @@ input,select{background:#ffffff10;border:0;border-radius:16px}
 .pz-buzz .first{background:#e0b25a22;border:0;color:var(--gold)}
 .pz-verdict{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;border:0}
 .pz-round{font-family:Nunito,system-ui,sans-serif}
+
+/* presenter Christmas village (public/scene.js): soft 3D-look strip along the bottom, behind nothing, never over text */
+.pz-scene{grid-column:1/2;grid-row:3/4;width:calc(100% + 2rem);aspect-ratio:1400/300;max-height:30vh;margin:0 0 0 -2rem;overflow:hidden;pointer-events:none}
+.pz-svg{width:100%;height:100%;display:block}
+.pz-svg .tw{animation:twk 5s ease-in-out infinite alternate}.pz-svg .glow{animation:glw 6s ease-in-out infinite alternate}
+@keyframes twk{from{opacity:.55}to{opacity:.9}}@keyframes glw{from{opacity:.75}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pz-svg .tw,.pz-svg .glow{animation:none}}

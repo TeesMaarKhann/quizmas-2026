@@ -217,7 +217,7 @@ function presenterView() {
   } else {
     m = `<div class="pz-center"><div class="pz-hero sm">The Finale</div><div class="pz-faces fin">${S.finalists.map((id) => `<div class="pz-face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="pz-clock" data-fin="${id}">1:00</div></div>`).join('') || '<div class="pz-sub">Finalists being decided…</div>'}</div></div>`;
   }
-  return `<div class="pz"><header class="pz-head"><div class="pz-brand">Quizmas 2026</div><div class="pz-round">${esc(S.rounds[r])}</div></header><main class="pz-main">${m}</main>${leaderboard()}</div>`;
+  return `<div class="pz"><header class="pz-head"><div class="pz-brand">Quizmas 2026</div><div class="pz-round">${esc(S.rounds[r])}</div></header><main class="pz-main">${m}</main><div class="pz-scene">${SCENE}</div>${leaderboard()}</div>`;
 }
 function pairGrid() {
   const g = S.r5grid, qn = g[0] ? g[0].per.length : 0;

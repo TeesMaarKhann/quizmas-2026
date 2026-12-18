@@ -12,3 +12,9 @@ The host screen is ONE focus screen, not tabs. Keep to this unless the user chan
 - **Naming:** round 0 is called `The Lobby` (src/game.js `ROUNDS`).
 - Code: `hostView()` and helpers in `public/app.js`; styles in the `host` section of `public/style.css` (`.hs`, `.h-*` classes).
 - Deploy only when the user asks: `npm run deploy` (needs `CLOUDFLARE_API_TOKEN`; in Claude cloud sessions a dummy value works because the proxy injects the real one).
+
+## Presenter Screen Setting (saved design for the big screen)
+- **Look = same calm flat look as the host:** flat dark green, no snow overlay, Nunito 800 for headings/timer/scores, Cormorant Garamond only for the big question text and the hero title, soft translucent surfaces, no gold-bordered boxes, no glowing/saturated blocks (True/False are two soft cards; the correct one gets a gentle green tint + tick, the other fades).
+- **Layout:** fits the viewport with no scrolling (tested 1920x1080). Header = small `QUIZMAS 2026` left, round name right. Leaderboard is a right rail (rank medals for top 3, gold scores). One idea per screen: huge question + huge timer, buzz order with first buzzer boxed, answered dots, clear reveals.
+- **Christmas 3D village (`public/scene.js`, `SCENE`):** soft 3D-look SVG strip along the bottom of the main column: snow-capped houses with glowing windows, a tower, snowy pines with baubles, hanging baubles, candy canes, gifts, a reindeer, on a cream scalloped snow shelf. Elements are modelled on the user's reference images. Static except a very slow twinkle (off under reduced motion). It must never sit over text; keep it muted.
+- Player screen uses a Christmas bell buzzer (SVG in `public/app.js`, `BELL`), with "Quizmas 2026" + round name header.
