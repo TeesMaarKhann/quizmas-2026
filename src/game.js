@@ -26,6 +26,10 @@ export const fresh = () => ({
   matches: [],
   finalists: [],
   fin: {},            // pid -> {ms, endsAt|null}
+  scored: {},         // 'round-qi' -> true once points/eliminations were applied (no double awards)
+  awarded: {},        // round 4: qi -> winner pid
+  out3: [],           // players eliminated in round 3 (revived when the round ends)
+  banned: {},         // kicked pids (cannot auto-rejoin)
   seq: 0,
 });
 
@@ -33,7 +37,7 @@ const clamp = (n) => Math.max(0, n);
 const pts = (s, pid, d) => { if (s.players[pid]) s.players[pid].score += d; };
 
 export class Game {
-  constructor(state) { this.s = state || fresh(); this.undo = []; }
+  constructor(state) { this.s = { ...fresh(), ...(state || {}) }; this.undo = []; }
 
   // ---------- helpers ----------
   snapshot() { this.undo.push(JSON.stringify(this.s)); if (this.undo.length > 40) this.undo.shift(); }
@@ -67,6 +71,7 @@ export class Game {
     }
     if (m.role === 'player') {
       let p = m.pid && s.players[m.pid];
+      if (!p && m.pid && s.banned[m.pid]) return { err: 'kicked' };
       if (!p) {
         const realName = String(m.realName || '').trim().slice(0, 40);
         const gameName = String(m.gameName || '').trim().slice(0, 20);
@@ -103,7 +108,7 @@ export class Game {
       if (s.round === 5 ? s.revealed : false) return false;
       let v = m.v;
       if (s.round === 2) v = v === true; else if (s.round === 3) v = v === 'a' ? 'a' : 'b';
-      else if (s.round === 4) { v = Number(v); if (!isFinite(v)) return false; }
+      else if (s.round === 4) { if (v === null || v === '' || typeof v === 'string' && !v.trim()) return false; v = Number(v); if (!isFinite(v)) return false; }
       else if (s.round === 5) { v = Number(v); }
       s.answers[pid] = v;
       if (s.round === 5) { (s.r5[s.qi] = s.r5[s.qi] || {})[pid] = v; }
@@ -113,12 +118,26 @@ export class Game {
   }
 
   hostAct(m, now) {
+    if (m.t === 'undo') {
+      const j = this.undo.pop(); if (!j) return false;
+      const cur = this.s.players; this.s = { ...fresh(), ...JSON.parse(j) };
+      // players who joined after the snapshot must survive an undo
+      for (const [id, p] of Object.entries(cur)) if (!this.s.players[id] && !this.s.banned[id]) this.s.players[id] = p;
+      return true;
+    }
+    const before = JSON.stringify(this.s);
+    const r = this.hostDo(m, now);
+    // only real state changes take an undo slot; timer buttons don't
+    if (r && m.t !== 'timer' && m.t !== 'fin' && JSON.stringify(this.s) !== before) { this.undo.push(before); if (this.undo.length > 40) this.undo.shift(); }
+    return r;
+  }
+
+  hostDo(m, now) {
     const s = this.s;
-    const mutating = !['undo', 'tick'].includes(m.t);
-    if (mutating) this.snapshot();
     switch (m.t) {
-      case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
-      case 'round': s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'round': {
+        if (s.round === 3 && m.n !== 3) { for (const id of s.out3) if (s.players[id]) s.players[id].elim = false; s.out3 = []; }
+        s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true; }
       case 'tile': {
         if (s.round !== 1) return false;
         s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
@@ -133,9 +152,10 @@ export class Game {
       }
       case 'reveal': return this.reveal(now);
       case 'award': { // round 4 winner
-        pts(s, m.pid, m.d ?? Q.points.guess); s.last = { winner: m.pid }; return true;
+        if (s.round !== 4 || s.qi < 0 || !s.players[m.pid] || s.awarded[s.qi]) return false;
+        s.awarded[s.qi] = m.pid; pts(s, m.pid, m.d ?? Q.points.guess); s.last = { ...(s.last || {}), winner: m.pid }; return true;
       }
-      case 'finalize5': return this.finalize5();
+      case 'finalize5': if (s.r5grid) return false; return this.finalize5();
       case 'finalize6': {
         const top = Object.values(s.players).filter((p) => !p.elim).sort((a, b) => b.score - a.score).slice(0, 4).map((p) => p.id);
         s.finalists = top; for (const p of Object.values(s.players)) p.elim = !top.includes(p.id);
@@ -158,7 +178,7 @@ export class Game {
       }
       case 'score': pts(s, m.pid, Number(m.d) || 0); return true;
       case 'elim': if (s.players[m.pid]) s.players[m.pid].elim = !!m.v; return true;
-      case 'kick': delete s.players[m.pid]; s.teams = s.teams.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); s.pairs = s.pairs.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); return true;
+      case 'kick': s.banned[m.pid] = true; delete s.players[m.pid]; s.teams = s.teams.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); s.pairs = s.pairs.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); return true;
       case 'team': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); const ids = (m.ids || []).filter((x) => s.players[x]); if (ids.length < 2) return false;
         for (const arr of [g]) for (let i = arr.length - 1; i >= 0; i--) { arr[i] = arr[i].filter((x) => !ids.includes(x)); if (!arr[i].length) arr.splice(i, 1); }
         g.push(ids); return true; }
@@ -188,22 +208,23 @@ export class Game {
     const s = this.s; const r = s.round;
     if (s.revealed) return false;
     s.open = false; s.revealed = true; this.pauseTimer(now);
+    const key = r + '-' + s.qi; const first = !s.scored[key]; s.scored[key] = true; // re-reveals never re-award
     const live = Object.values(s.players).filter((p) => !p.elim);
     if (r === 2) {
       const q = Q.tf[s.qi]; if (!q) return false;
       const correct = [], wrong = [], none = [];
-      for (const p of live) { if (!(p.id in s.answers)) none.push(p.id); else if (s.answers[p.id] === q.a) { correct.push(p.id); pts(s, p.id, Q.points.tf); } else wrong.push(p.id); }
+      for (const p of live) { if (!(p.id in s.answers)) none.push(p.id); else if (s.answers[p.id] === q.a) { correct.push(p.id); if (first) pts(s, p.id, Q.points.tf); } else wrong.push(p.id); }
       s.last = { correct, wrong, none };
     } else if (r === 3) {
       const q = Q.taller[s.qi]; if (!q) return false;
       const correct = [], wrong = [], none = [], out = [];
       for (const p of live) {
         if (!(p.id in s.answers)) { none.push(p.id); continue; }
-        if (s.answers[p.id] === q.ans) { correct.push(p.id); pts(s, p.id, Q.points.taller); }
-        else { wrong.push(p.id); if (s.elimWrong) { p.elim = true; out.push(p.id); } }
+        if (s.answers[p.id] === q.ans) { correct.push(p.id); if (first) pts(s, p.id, Q.points.taller); }
+        else { wrong.push(p.id); if (s.elimWrong && first) { p.elim = true; out.push(p.id); s.out3.push(p.id); } }
       }
       s.last = { correct, wrong, none, out };
-    } else if (r === 4) { s.last = { answers: { ...s.answers } }; }
+    } else if (r === 4) { s.last = { answers: { ...s.answers }, ...(s.awarded[s.qi] ? { winner: s.awarded[s.qi] } : {}) }; }
     else if (r === 5) { s.last = { shown: true }; }
     return true;
   }

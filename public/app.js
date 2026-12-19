@@ -23,6 +23,7 @@ function connect() {
     else if (m.t === 'joined') { me.pid = m.pid; saveMe(); }
     else if (m.t === 'badpin') { alert('Wrong PIN'); logout(); }
     else if (m.t === 'nojoin') { logout(); }
+    else if (m.t === 'kicked') { alert('You were removed from the game'); logout(); }
   };
   ws.onclose = () => setTimeout(connect, 1500);
 }
