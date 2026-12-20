@@ -11,6 +11,21 @@ const now = () => Date.now() + off;
 const slug = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const photo = (n, cls = '') => `<div class="ph ${cls}"><img src="img/${slug(n)}.jpg" alt="" onerror="this.remove()"><span style="position:absolute"></span>${esc(String(n)[0] || '?')}</div>`;
 
+const avatar = (p, cls = '') => `<div class="av ${cls}" ${p.photo ? `style="background-image:url(${p.photo})"` : ''}>${p.photo ? '' : esc(String(p.gameName || '?')[0].toUpperCase())}</div>`;
+function resizePhoto(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const N = 160, c = document.createElement('canvas'); c.width = c.height = N;
+      const s = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, N, N);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+let pendingPhoto = null;
+
 /* ---------- connection ---------- */
 function connect() {
   if (!me) return;
@@ -20,7 +35,7 @@ function connect() {
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (m.t === 'state') { prev = S; S = m; off = m.now - Date.now(); onState(); render(); }
-    else if (m.t === 'joined') { me.pid = m.pid; saveMe(); }
+    else if (m.t === 'joined') { me.pid = m.pid; saveMe(); if (pendingPhoto) { send({ t: 'photo', d: pendingPhoto }); pendingPhoto = null; } }
     else if (m.t === 'badpin') { alert('Wrong PIN'); logout(); }
     else if (m.t === 'nojoin') { logout(); }
   };
@@ -95,6 +110,7 @@ function startView() {
     <div class="form">
       <input id="rn" placeholder="Your real name" autocomplete="off">
       <input id="gn" placeholder="Game name (shown everywhere)" maxlength="20" autocomplete="off">
+      <label class="pick-photo"><div class="av big" id="pvw">📷</div><span>Add your photo (optional)</span><input id="pf" type="file" accept="image/*" capture="user" hidden></label>
       <button class="peach big" data-do="join">Join the game</button>
       <button class="ghost sm" data-do="back">Back</button>
     </div>` : startMode ? `
@@ -150,8 +166,10 @@ function playerView() {
   } else {
     body = `<div class="card center"><h2>Finale</h2><p>${S.finalists.includes(my.id) ? 'You made it! Watch the big screen.' : 'Thanks for playing! Cheer loud.'}</p></div>`;
   }
-  return `<div class="player"><div class="pbar"><div><b>${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">${esc(S.rounds[r])}</div></div><div class="score">${my.score}</div></div>${body}
+  const rank = [...S.players].sort((x, y) => y.score - x.score).findIndex((p) => p.id === my.id) + 1;
+  return `<div class="player" style="padding-bottom:120px"><div class="pbar"><div class="serif" style="font-size:1.1rem;color:var(--peach)">${esc(S.rounds[r])}</div></div>${body}
   <button class="ghost sm" data-do="logout" style="margin-top:auto;align-self:center">Leave</button></div>
+  <div class="mebar"><div class="me"><label class="avl" title="Change photo">${avatar(my, 'md')}<input id="pf2" type="file" accept="image/*" capture="user" hidden></label><div><b style="font-size:1.15rem">${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">Rank ${rank} of ${S.players.length}</div></div><div class="score">${my.score}</div></div></div>
   ${my.elim && r !== 0 ? '<div class="out"><div><h1>Eliminated 🎄</h1><p>Sit tight — the host can bring you back.</p></div></div>' : ''}`;
 }
 const wait = () => '<div class="card center"><h3>Waiting for the next question…</h3></div>';
@@ -159,7 +177,7 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.gameName)}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
+  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span>${avatar(p, i === 0 ? 'lg' : '')}<span class="dot ${p.online ? 'on' : ''}"></span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function presenterView() {
@@ -278,8 +296,17 @@ function hostExtras() {
 }
 
 /* ---------- events ---------- */
-document.addEventListener('change', (e) => {
+document.addEventListener('change', async (e) => {
   const el = e.target;
+  if (el.id === 'pf' || el.id === 'pf2') {
+    const f = el.files && el.files[0]; if (!f) return;
+    try {
+      const d = await resizePhoto(f);
+      if (el.id === 'pf') { pendingPhoto = d; const v = $('#pvw'); v.textContent = ''; v.style.backgroundImage = `url(${d})`; }
+      else send({ t: 'photo', d });
+    } catch { alert('Could not read that photo'); }
+    return;
+  }
   if (el.dataset && el.dataset.do === 'pick') send({ t: 'pick', pid: el.value || null });
   else if (el.dataset && el.dataset.do === 'sel') pairSel[el.dataset.kind][el.dataset.i] = el.value;
   else if (el.dataset && el.dataset.do === 'cfgc') send({ t: 'cfg', k: el.dataset.k, v: el.checked });
