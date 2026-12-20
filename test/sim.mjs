@@ -11,7 +11,7 @@ const ids = [A, B, C, D].map((x) => x.pid);
 h({ t: 'team', kind: 'teams', ids: [ids[0], ids[1]] }); h({ t: 'round', n: 1 }); h({ t: 'tile', c: 0, i: 2 });
 assert(g.handle(A, { t: 'buzz' }, t)); assert(!g.handle(A, { t: 'buzz' }, t)); g.handle(C, { t: 'buzz' }, t);
 h({ t: 'judge', ok: true });
-assert.equal(g.s.players[ids[0]].score, 30); assert.equal(g.s.players[ids[1]].score, 30);
+assert.equal(g.s.players[ids[0]].score, 30); assert.equal(g.s.players[ids[1]].score, 30); // correct answer: points go to the player and their partner
 // round 2
 h({ t: 'round', n: 2 }); h({ t: 'openQ', qi: 1 });
 g.handle(A, { t: 'answer', v: true }, t); g.handle(B, { t: 'answer', v: false }, t); h({ t: 'reveal' });
@@ -20,6 +20,7 @@ assert.equal(g.s.players[ids[0]].score, 40); assert.deepEqual(g.s.last.wrong, [i
 h({ t: 'round', n: 3 }); h({ t: 'openQ', qi: 0 });
 g.handle(A, { t: 'answer', v: 'a' }, t); g.handle(B, { t: 'answer', v: 'b' }, t); h({ t: 'reveal' });
 assert(g.s.players[ids[1]].elim && !g.s.players[ids[0]].elim);
+h({ t: 'round', n: 4 }); assert(!g.s.players[ids[1]].elim); h({ t: 'undo' }); assert(g.s.players[ids[1]].elim); // eliminated in round 3 only
 h({ t: 'undo' }); assert(!g.s.players[ids[1]].elim);
 // round 5 pairs
 h({ t: 'round', n: 5 }); h({ t: 'team', kind: 'pairs', ids: [ids[0], ids[2]] });
