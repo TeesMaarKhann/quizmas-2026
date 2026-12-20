@@ -27,7 +27,7 @@ function resizePhoto(file) {
     img.onerror = rej; img.src = url;
   });
 }
-let pendingPhoto = null;
+let pendingPhoto = null, qDismissed = null;
 
 /* ---------- connection ---------- */
 function connect() {
@@ -191,9 +191,16 @@ function presenterView() {
     ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
   } else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
-    if (cq) m = `<div class="card center"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div><div class="timer" data-timer></div>
-      ${cq.a ? `<div class="ans" style="font-size:1.8rem">${esc(cq.a)}</div>` : ''}
-      <div class="buzzlist chips">${S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('')}</div></div>` + m;
+    const qkey = S.q ? S.q.c + '-' + S.q.i : null;
+    if (cq && qkey !== qDismissed) {
+      const who = (id) => { const p = S.players.find((x) => x.id === id); return p ? `<span class="b">${avatar(p, 'sm')}${esc(p.gameName)}</span>` : ''; };
+      m += `<div class="qpop"><div class="qcard center"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div><div class="timer" data-timer></div>
+        ${cq.a ? `<div class="ans" style="font-size:1.8rem">${esc(cq.a)}</div>` : ''}
+        <div class="buzzlist">${S.buzz.map((id, i) => `<div class="brow ${i === 0 ? 'first' : ''}"><span class="bn">${i + 1}</span>${who(id)}</div>`).join('')}</div>
+        <button class="peach" data-do="qclose">Back to grid</button></div></div>`;
+    } else if (cq) {
+      m = `<div class="row" style="justify-content:center"><button class="ghost" data-do="qopen">Show question${S.buzz.length ? ' · ' + esc(name(S.buzz[0])) + ' buzzed' : ''}</button></div>` + m;
+    }
   } else if (r === 2) {
     m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="qtext">${esc(cq.text)}</div>
       ${S.revealed ? `<h2 style="font-size:3rem">${cq.a ? 'TRUE' : 'FALSE'}</h2><h3>Got it</h3><div class="chips">${resultChips(l.correct, 'ok')}</div><h3>Missed</h3><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">True or False?</div>';
@@ -319,6 +326,8 @@ document.addEventListener('click', (e) => {
   const a = el.dataset.do; const P = (k) => { try { return JSON.parse(el.dataset[k]); } catch { return el.dataset[k]; } };
   const dbg = el.dataset;
   switch (a) {
+    case 'qclose': qDismissed = S.q ? S.q.c + '-' + S.q.i : null; render(); break;
+    case 'qopen': qDismissed = null; render(); break;
     case 'mode': startMode = el.dataset.mode; render(); break;
     case 'back': startMode = null; render(); break;
     case 'join': { const rn = $('#rn').value.trim(), gn = $('#gn').value.trim(); if (!rn || !gn) return alert('Enter both names'); ac(); me = { role: 'player', realName: rn, gameName: gn, pid: null }; saveMe(); render(); connect(); break; }
