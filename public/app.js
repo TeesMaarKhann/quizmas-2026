@@ -209,7 +209,7 @@ function presenterView() {
     m = `<div class="center" style="min-height:60vh"><div class="reveal" style="font-size:clamp(4rem,12vw,10rem)">Vyayam</div></div>`;
   } else {
     const fs = S.finalists.length ? S.finalists : [];
-    m = `<div class="card center"><h1>The Finale</h1><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="clock" data-fin="${id}">3:00</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
+    m = `<div class="card center"><h1>The Finale</h1><div class="timer" data-timer style="font-size:clamp(4rem,10vw,8rem)"></div><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
   return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div>${leaderboard()}</div>`;
 }
@@ -276,8 +276,7 @@ function hostGame() {
       <p class="muted">Add points manually with +10 / −10 on the scores panel.</p>
       <button class="peach" ${D('finalize6')}>Lock top 4 → Finale (eliminates the rest)</button></div>`;
   } else {
-    b = `<div class="card"><h3>Finalist clocks</h3>${S.finalists.map((id) => `<div class="hp"><span class="n">${esc(name(id))}</span><span class="timer" data-fin="${id}">3:00</span>
-      <button class="sm pine" ${D('fin', { pid: id, op: 'start' })}>Start</button><button class="sm" ${D('fin', { pid: id, op: 'pause' })}>Pause</button><button class="sm ghost" ${D('fin', { pid: id, op: 'add', ms: -10000 })}>−10s</button><button class="sm ghost" ${D('fin', { pid: id, op: 'add', ms: 10000 })}>+10s</button><button class="sm ghost" ${D('fin', { pid: id, op: 'reset' })}>Reset</button></div>`).join('') || '<p class="muted">Finish Round 6 first.</p>'}</div>`;
+    b = timerBar() + `<div class="card"><h3>Finalists</h3><div class="chips">${S.finalists.map((id) => `<span class="chip">${esc(name(id))}</span>`).join('') || '<p class="muted">Finish Round 6 first.</p>'}</div></div>`;
   }
   return roundBtns + b;
 }

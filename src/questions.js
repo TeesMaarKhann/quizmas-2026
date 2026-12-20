@@ -69,6 +69,6 @@ export default {
     { cast: 'Salman Khan, Kareena Kapoor, Harshaali Malhotra', opts: ['Sultan', 'Bajrangi Bhaijaan', 'Tiger Zinda Hai', 'Dabangg'], ans: 1 },
   ],
   // Seconds per question
-  seconds: { 1: 180, 2: 180, 3: 180, 4: 180, 5: 180 },
+  seconds: { 1: 180, 2: 180, 3: 180, 4: 180, 5: 180, 7: 180 },
   points: { tf: 10, taller: 10, guess: 10, pairBoth: 10, pairNone: -10 },
 };
