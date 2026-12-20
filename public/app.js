@@ -123,17 +123,13 @@ function playerView() {
   if (!my) return `<div class="start center"><h2>Reconnecting…</h2></div>`;
   const r = S.round, cq = S.cq;
   let body = '';
-  if (r === 0 || r === 1 && !S.q) {
-    const others = S.players.filter((p) => p.id !== my.id);
-    const team = S.teams.find((t) => t.includes(my.id));
-    body = `<div class="card center"><h3>${r === 0 ? 'Waiting for the host…' : 'Get ready'}</h3>
-      ${team ? `<p>Your team: <b>${team.map(name).join(' + ')}</b></p>` : '<p class="muted">Pick who you want to team up with. The host makes the final call.</p>'}
-      <select id="pick" data-do="pick"><option value="">— pick a partner —</option>${others.map((p) => `<option value="${p.id}" ${S.myPick === p.id ? 'selected' : ''}>${esc(p.gameName)}</option>`).join('')}</select></div>`;
-  } else if (r === 1) {
+  if (r === 0 || r === 1) {
     const first = S.buzz[0], mineIn = S.buzz.includes(my.id);
-    body = `<div class="card center"><div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div>
-      <div class="timer" data-timer></div>
-      <button class="buzzer ${S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'}" data-do="buzz">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'BUZZ'}</button>
+    const team = S.teams.find((t) => t.includes(my.id));
+    const live = r === 1 && S.q;
+    body = `<div class="card center">${live ? `<div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div><div class="timer" data-timer></div>` : `<h3>${r === 0 ? 'Waiting for the host…' : 'Get ready'}</h3>`}
+      ${team ? `<p>Your partner: <b>${team.filter((id) => id !== my.id).map(name).map(esc).join(' + ')}</b></p>` : ''}
+      <button class="buzzer ${live && S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'}" data-do="buzz">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'BUZZ'}</button>
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
   } else if (r === 2) {
     const dis = !S.open || S.locked;
@@ -276,10 +272,10 @@ function hostPlayers() {
   const opts = (sel) => `<option value="">—</option>` + S.players.map((p) => `<option value="${p.id}">${esc(p.gameName)}</option>`).join('');
   const mk = (kind, n, title, list) => `<div class="card"><h3>${title}</h3>${list.map((t, i) => `<div class="row"><span class="chip">${t.map(name).map(esc).join(' + ')}</span><button class="sm ghost" ${D('unteam', { kind, i })}>✕</button></div>`).join('') || '<p class="muted">none</p>'}
     <div class="row" style="margin-top:.6rem">${Array.from({ length: n }, (_, i) => `<select data-sel="${kind}.${i}" style="width:auto;flex:1" data-do="sel" data-kind="${kind}" data-i="${i}">${opts()}</select>`).join('')}<button class="sm peach" ${D('mkteam', { kind })}>Add</button></div></div>`;
-  return `<div class="card"><h3>Players (${S.players.length})</h3>${S.players.map((p) => `<div class="hp ${p.elim ? 'elim' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${esc(p.realName)}${S.picks[p.id] ? ' · wants ' + esc(name(S.picks[p.id])) : ''}</span></span>
+  return `<div class="card"><h3>Players (${S.players.length})</h3>${S.players.map((p) => `<div class="hp ${p.elim ? 'elim' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${esc(p.realName)}</span></span>
     <b style="min-width:3ch;text-align:right">${p.score}</b>
     <button class="sm ${p.elim ? 'pine' : ''}" ${D('el', { pid: p.id, v: !p.elim })}>${p.elim ? 'Revive' : 'Eliminate'}</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}</div>`
-    + mk('teams', 3, 'Round 1 teams (public)', S.teams) + mk('pairs', 2, 'Round 5 pairs (secret until reveal)', S.pairs);
+    + mk('teams', 2, 'Partners (shown to players)', S.teams) + mk('pairs', 2, 'Round 5 pairs (secret until reveal)', S.pairs);
 }
 function hostExtras() {
   return `<div class="card"><h3>Controls</h3><div class="row">

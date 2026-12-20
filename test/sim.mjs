@@ -11,11 +11,11 @@ const ids = [A, B, C, D].map((x) => x.pid);
 h({ t: 'team', kind: 'teams', ids: [ids[0], ids[1]] }); h({ t: 'round', n: 1 }); h({ t: 'tile', c: 0, i: 2 });
 assert(g.handle(A, { t: 'buzz' }, t)); assert(!g.handle(A, { t: 'buzz' }, t)); g.handle(C, { t: 'buzz' }, t);
 h({ t: 'judge', ok: true });
-assert.equal(g.s.players[ids[0]].score, 30); assert.equal(g.s.players[ids[1]].score, 30);
+assert.equal(g.s.players[ids[0]].score, 0); assert.equal(g.s.players[ids[1]].score, 0); // round 1 points are added manually by the host
 // round 2
 h({ t: 'round', n: 2 }); h({ t: 'openQ', qi: 1 });
 g.handle(A, { t: 'answer', v: true }, t); g.handle(B, { t: 'answer', v: false }, t); h({ t: 'reveal' });
-assert.equal(g.s.players[ids[0]].score, 40); assert.deepEqual(g.s.last.wrong, [ids[1]]);
+assert.equal(g.s.players[ids[0]].score, 10); assert.deepEqual(g.s.last.wrong, [ids[1]]);
 // round 3: elimination
 h({ t: 'round', n: 3 }); h({ t: 'openQ', qi: 0 });
 g.handle(A, { t: 'answer', v: 'a' }, t); g.handle(B, { t: 'answer', v: 'b' }, t); h({ t: 'reveal' });

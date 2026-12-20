@@ -127,8 +127,8 @@ export class Game {
       case 'judge': { // round 1
         if (s.round !== 1 || !s.q) return false;
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
-        if (m.ok) { if (who) for (const x of this.teamOf(who)) pts(s, x, val); s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
-        else { if (who) { if (s.penalty) for (const x of this.teamOf(who)) pts(s, x, -val / 2); s.buzz.shift(); s.last = { who, ok: false }; } }
+        if (m.ok) { s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
+        else { if (who) { s.buzz.shift(); s.last = { who, ok: false }; } }
         return true;
       }
       case 'reveal': return this.reveal(now);
@@ -159,7 +159,7 @@ export class Game {
       case 'score': pts(s, m.pid, Number(m.d) || 0); return true;
       case 'elim': if (s.players[m.pid]) s.players[m.pid].elim = !!m.v; return true;
       case 'kick': delete s.players[m.pid]; s.teams = s.teams.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); s.pairs = s.pairs.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); return true;
-      case 'team': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); const ids = (m.ids || []).filter((x) => s.players[x]); if (ids.length < 2) return false;
+      case 'team': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); const ids = [...new Set(m.ids || [])].filter((x) => s.players[x]); if (ids.length !== 2) return false; // partners are always exactly two, never repeated
         for (const arr of [g]) for (let i = arr.length - 1; i >= 0; i--) { arr[i] = arr[i].filter((x) => !ids.includes(x)); if (!arr[i].length) arr.splice(i, 1); }
         g.push(ids); return true; }
       case 'unteam': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); g.splice(m.i, 1); return true; }
