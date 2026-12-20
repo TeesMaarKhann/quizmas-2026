@@ -38,7 +38,7 @@ setInterval(() => { if (ws && ws.readyState === 1) { offRtt = Math.min(offRtt * 
 let AC; const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
 function tone(f, d = .25, type = 'sine', vol = .15, at = 0) {
   try { const c = ac(); if (c.state !== 'running') c.resume(); const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(c.destination);
-    const t = c.currentTime + at; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d); } catch {}
+    const t = c.currentTime + at; const v = Math.min(vol * 3.5, 1); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d); } catch {}
 }
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const buzzSound = (id) => { const f = 330 + (hash(id) % 8) * 55; tone(f, .35, 'square', .12); tone(f * 1.5, .25, 'square', .08, .08); };
@@ -46,7 +46,14 @@ const plusSound = () => { tone(784, .18, 'triangle', .18); tone(1175, .3, 'trian
 const minusSound = () => { tone(330, .18, 'sawtooth', .12); tone(196, .35, 'sawtooth', .12, .1); };
 const answerSound = () => { tone(660, .12, 'triangle', .18); tone(880, .2, 'triangle', .16, .08); };
 // Browsers keep sound off until the page is tapped once (and again after an auto-reload), so unlock on any tap and show a hint until then.
-const unlock = () => { try { const c = ac(); if (c.state !== 'running') c.resume(); } catch {} };
+let unlocked = false;
+const unlock = () => { try {
+  const c = ac(); if (c.state !== 'running') c.resume();
+  if (!unlocked) { unlocked = true; // play a short confirmation ding, and keep a silent media element going so iPhones/iPads ignore the mute switch
+    tone(880, .25, 'triangle', .2); tone(1320, .35, 'triangle', .2, .12);
+    const a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA='); a.loop = true; a.play().catch(() => {});
+  }
+} catch {} };
 ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
 const hint = document.createElement('div'); hint.id = 'soundhint'; hint.textContent = '🔊 Tap anywhere to turn sound on'; hint.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--gold);color:#3a2808;padding:.5em 1.2em;border-radius:999px;font-weight:800;z-index:30;display:none;box-shadow:0 6px 20px #000a';
 document.body.appendChild(hint);
