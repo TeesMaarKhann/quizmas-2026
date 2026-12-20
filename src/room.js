@@ -1,4 +1,5 @@
 import { Game } from './game.js';
+import { BUILD } from './assets.gen.js';
 
 // One Durable Object holds the whole game. Every device (phones, presenter laptop, host iPad)
 // connects to it over a WebSocket; the state is persisted so a crash/refresh loses nothing.
@@ -51,7 +52,7 @@ export class Room {
     this.game.onlineIds = [...this.socks.values()].map((x) => x.pid).filter(Boolean);
     for (const [ws, meta] of this.socks) {
       if (!meta.role) continue;
-      try { ws.send(JSON.stringify(this.game.view(meta, now))); } catch {}
+      try { ws.send(JSON.stringify({ ...this.game.view(meta, now), build: BUILD })); } catch {}
     }
   }
 }

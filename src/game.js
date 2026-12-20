@@ -67,10 +67,14 @@ export class Game {
     }
     if (m.role === 'player') {
       let p = m.pid && s.players[m.pid];
+      const norm = (x) => String(x || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      // Same real name = same person: bring back their existing profile (score, partner, game name) instead of making a new one.
+      if (!p && norm(m.realName)) p = Object.values(s.players).find((x) => norm(x.realName) === norm(m.realName));
       if (!p) {
-        const realName = String(m.realName || '').trim().slice(0, 40);
+        const realName = String(m.realName || '').trim().replace(/\s+/g, ' ').slice(0, 40);
         const gameName = String(m.gameName || '').trim().slice(0, 20);
-        if (!realName || !gameName) return { err: 'nojoin' };
+        if (!realName) return { err: 'nojoin' };
+        if (!gameName) return { err: 'needgame' };
         const pid = 'p' + Math.random().toString(36).slice(2, 8);
         p = { id: pid, realName, gameName, score: 0, elim: false };
         s.players[pid] = p;

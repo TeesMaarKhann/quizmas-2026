@@ -19,11 +19,13 @@ function connect() {
   ws.onopen = () => { send({ t: 'hello', ...me }); offRtt = Infinity; syncClock(); };
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
+    if (m.build) { if (!window.__build) window.__build = m.build; else if (window.__build !== m.build) return location.reload(); } // new version deployed: pick it up automatically
     if (m.t === 'pong') { const t1 = Date.now(), rtt = t1 - m.c; if (rtt < offRtt) { offRtt = rtt; off = m.s - (m.c + rtt / 2); } }
     else if (m.t === 'state') { prev = S; S = m; if (offRtt === Infinity) off = m.now - Date.now(); onState(); render(); }
     else if (m.t === 'joined') { me.pid = m.pid; saveMe(); }
     else if (m.t === 'badpin') { alert('Wrong PIN'); logout(); }
     else if (m.t === 'nojoin') { logout(); }
+    else if (m.t === 'needgame') { logout(); alert('New here? Enter a game name too.'); }
   };
   ws.onclose = () => setTimeout(connect, 1500);
 }
@@ -108,7 +110,7 @@ function startView() {
   const form = startMode === 'player' ? `
     <div class="form">
       <input id="rn" placeholder="Your real name" autocomplete="off">
-      <input id="gn" placeholder="Game name (shown everywhere)" maxlength="20" autocomplete="off">
+      <input id="gn" placeholder="Game name (new players only)" maxlength="20" autocomplete="off">
       <button class="peach big" data-do="join">Join the game</button>
       <button class="ghost sm" data-do="back">Back</button>
     </div>` : startMode ? `
@@ -312,7 +314,7 @@ document.addEventListener('click', (e) => {
   switch (a) {
     case 'mode': startMode = el.dataset.mode; render(); break;
     case 'back': startMode = null; render(); break;
-    case 'join': { const rn = $('#rn').value.trim(), gn = $('#gn').value.trim(); if (!rn || !gn) return alert('Enter both names'); ac(); me = { role: 'player', realName: rn, gameName: gn, pid: null }; saveMe(); render(); connect(); break; }
+    case 'join': { const rn = $('#rn').value.trim(), gn = $('#gn').value.trim(); if (!rn) return alert('Enter your real name'); ac(); me = { role: 'player', realName: rn, gameName: gn, pid: null }; saveMe(); render(); connect(); break; }
     case 'enter': { const pin = $('#pin').value.trim(); if (!pin) return; ac(); me = { role: el.dataset.role, pin }; saveMe(); render(); connect(); break; }
     case 'logout': logout(); break;
     case 'buzz': break; // handled on pointerdown for speed
