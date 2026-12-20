@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let lastHtml = '', ws, S = null, prev = null, off = 0, offRtt = Infinity, hostTab = 'game',  startMode = null, pairSel = { teams: ['', '', ''], pairs: ['', ''] };
+let lastHtml = '', ws, S = null, prev = null, off = 0, offRtt = Infinity, hostTab = 'game',  startMode = null, pairSel = { teams: [], pairs: [] };
 let me = null; try { me = JSON.parse(localStorage.getItem('q26') || 'null'); } catch {}
 const saveMe = () => localStorage.setItem('q26', JSON.stringify(me));
 const logout = () => { localStorage.removeItem('q26'); me = null; S = null; try { ws.onclose = null; ws.close(); } catch {} render(); };
@@ -126,7 +126,6 @@ function render() {
     if (o.sc !== el.dataset.sc) el.classList.add(Number(el.dataset.sc) > Number(o.sc) ? 'up' : 'down');
   });
   if (keep.guess !== undefined && $('#guess')) $('#guess').value = keep.guess;
-  document.querySelectorAll('[data-sel]').forEach((el) => { const [k, i] = el.dataset.sel.split('.'); el.value = pairSel[k][i] || ''; });
 }
 
 function startView() {
@@ -296,13 +295,21 @@ function hostGame() {
   return roundBtns + b;
 }
 function hostPlayers() {
-  const opts = (sel) => `<option value="">—</option>` + S.players.map((p) => `<option value="${p.id}">${esc(p.gameName)}</option>`).join('');
-  const mk = (kind, n, title, list) => `<div class="card"><h3>${title}</h3>${list.map((t, i) => `<div class="row"><span class="chip">${t.map(name).map(esc).join(' + ')}</span><button class="sm ghost" ${D('unteam', { kind, i })}>✕</button></div>`).join('') || '<p class="muted">none</p>'}
-    <div class="row" style="margin-top:.6rem">${Array.from({ length: n }, (_, i) => `<select data-sel="${kind}.${i}" style="width:auto;flex:1" data-do="sel" data-kind="${kind}" data-i="${i}">${opts()}</select>`).join('')}<button class="sm peach" ${D('mkteam', { kind })}>Add</button></div></div>`;
+  // Tap-to-pair: tap two un-paired players and they become partners. Paired players leave the picker, so nobody can be picked twice.
+  const mk = (kind, title, list, hint) => {
+    const used = new Set(list.flat()), sel = pairSel[kind].filter((id) => !used.has(id) && S.players.some((p) => p.id === id));
+    pairSel[kind] = sel;
+    const free = S.players.filter((p) => !used.has(p.id));
+    return `<div class="card"><h3>${title}</h3><p class="muted" style="margin-top:0">${hint}</p>
+    ${list.map((t, i) => `<div class="row" style="margin-bottom:.4rem"><span class="chip ok" style="font-size:1.05rem">${t.map(name).map(esc).join(' &nbsp;+&nbsp; ')}</span><button class="sm ghost" ${D('unteam', { kind, i })}>✕ Split</button></div>`).join('') || '<p class="muted">No partners yet</p>'}
+    <h3 style="font-size:1rem;margin-top:.8rem">Not paired yet (${free.length}) — tap two</h3>
+    <div class="row">${free.map((p) => `<button class="${sel.includes(p.id) ? 'peach' : 'ghost'}" style="font-size:1.05rem;padding:.7em 1.1em" ${D('pickp', { kind, pid: p.id })}>${sel.includes(p.id) ? '✓ ' : ''}${esc(p.gameName)}</button>`).join('') || '<span class="muted">Everyone is paired 🎉</span>'}</div>
+    ${free.length >= 2 ? `<div class="row" style="margin-top:.7rem"><button class="sm ghost" ${D('autopair', { kind })}>🎲 Pair the rest randomly</button></div>` : ''}</div>`;
+  };
   return `<div class="card"><h3>Players (${S.players.length})</h3>${S.players.map((p) => `<div class="hp ${p.elim ? 'elim' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${esc(p.realName)}</span></span>
     <b style="min-width:3ch;text-align:right">${p.score}</b>
     <button class="sm ${p.elim ? 'pine' : ''}" ${D('el', { pid: p.id, v: !p.elim })}>${p.elim ? 'Revive' : 'Eliminate'}</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}</div>`
-    + mk('teams', 2, 'Partners (shown to players)', S.teams) + mk('pairs', 2, 'Round 5 pairs (secret until reveal)', S.pairs);
+    + mk('teams', 'Partners (shown to players)', S.teams, 'Tap one player, then their partner. They pair up straight away.') + mk('pairs', 'Bollywood Pairs (secret until reveal)', S.pairs, 'Only for the Bollywood Pairs round. Same tap-two method.');
 }
 function hostExtras() {
   return `<div class="card"><h3>Controls</h3><div class="row">
@@ -318,7 +325,6 @@ function hostExtras() {
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.do === 'pick') send({ t: 'pick', pid: el.value || null });
-  else if (el.dataset && el.dataset.do === 'sel') pairSel[el.dataset.kind][el.dataset.i] = el.value;
   else if (el.dataset && el.dataset.do === 'cfgc') send({ t: 'cfg', k: el.dataset.k, v: el.checked });
 });
 document.addEventListener('pointerdown', (e) => {
@@ -354,7 +360,12 @@ document.addEventListener('click', (e) => {
     case 'scp': { const d = Number(prompt('Points to add (negative to subtract):', '10')); if (d) send({ t: 'score', pid: el.dataset.pid, d }); break; }
     case 'el': send({ t: 'elim', pid: el.dataset.pid, v: el.dataset.v === 'true' }); break;
     case 'kick': if (confirm('Kick this player?')) send({ t: 'kick', pid: el.dataset.pid }); break;
-    case 'mkteam': { const ids = pairSel[el.dataset.kind].filter(Boolean); if (ids.length >= 2) { send({ t: 'team', kind: el.dataset.kind, ids }); pairSel[el.dataset.kind] = pairSel[el.dataset.kind].map(() => ''); } break; }
+    case 'pickp': { const k = el.dataset.kind, id = el.dataset.pid, a = pairSel[k];
+      if (a.includes(id)) pairSel[k] = a.filter((x) => x !== id); else a.push(id);
+      if (pairSel[k].length === 2) { send({ t: 'team', kind: k, ids: pairSel[k] }); pairSel[k] = []; }
+      render(); break; }
+    case 'autopair': { const k = el.dataset.kind, used = new Set((k === 'pairs' ? S.pairs : S.teams).flat()); const ids = S.players.map((p) => p.id).filter((id) => !used.has(id)).sort(() => Math.random() - .5);
+      for (let n = 0; n + 1 < ids.length; n += 2) send({ t: 'team', kind: k, ids: [ids[n], ids[n + 1]] }); pairSel[k] = []; break; }
     case 'unteam': send({ t: 'unteam', kind: el.dataset.kind, i: Number(el.dataset.i) }); break;
     case 'lock': send({ t: 'lock', v: el.dataset.v === 'true' }); break;
     case 'openq': send({ t: 'open', v: el.dataset.v === 'true' }); break;
