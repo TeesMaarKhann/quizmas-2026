@@ -244,7 +244,7 @@ function hostGame() {
     b = `<div class="hgrid">${S.bank.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.bank.grid.map((c, ci) => `<button class="t sm ${S.used[ci + '-' + i] ? 'used ghost' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'peach' : ''}" ${D('tile', { c: ci, i })}>${(i + 1) * 10}</button>`).join('')).join('')}</div>`;
     if (cq) b = `<div class="card"><div class="muted">${esc(cq.cat)} · ${cq.val}</div><h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${esc(cq.text)}</h3><div class="ans">Answer: ${esc(cq.a)}</div>
       <p>Buzz order: ${S.buzz.map((id, i) => `<span class="chip ${i === 0 ? 'ok' : ''}">${i + 1}. ${esc(name(id))}</span>`).join('') || '<span class="muted">nobody yet</span>'}</p>
-      <div class="row"><button class="pine" ${S.buzz.length ? '' : 'disabled'} ${D('judge', { ok: true })}>✔ Correct</button><button ${D('judge', { ok: false })}>✘ Wrong / next buzzer</button><button class="ghost" ${D('clearBuzz')}>Clear buzzes</button><button class="ghost" ${D('reveal')}>Reveal answer</button></div></div>` + b;
+      <div class="row"><button class="pine" ${S.buzz.length ? '' : 'disabled'} ${D('judge', { ok: true })}>✔ Correct</button><button ${D('judge', { ok: false })}>✘ Wrong / next buzzer</button><button class="ghost" ${D('clearBuzz')}>Clear buzzes</button><button class="ghost" ${D('reveal')}>Reveal answer</button><button class="peach" ${D('closeQ')}>▦ Back to grid</button></div></div>` + b;
     b = timerBar() + b;
   } else if (r >= 2 && r <= 5) {
     const label = { 2: 'Q', 3: 'Q', 4: 'Q', 5: 'Q' }[r];
@@ -338,7 +338,7 @@ document.addEventListener('click', (e) => {
     case 'undo': send({ t: 'undo' }); break;
     case 'reset': if (confirm('Reset all scores and the round?')) send({ t: 'reset' }); break;
     case 'wipe': if (confirm('Remove ALL players and state?')) send({ t: 'wipe' }); break;
-    default: if (['clearBuzz', 'finalize5', 'finalize6', 'draw6'].includes(a)) send({ t: a });
+    default: if (['clearBuzz', 'closeQ', 'finalize5', 'finalize6', 'draw6'].includes(a)) send({ t: a });
   }
 });
 

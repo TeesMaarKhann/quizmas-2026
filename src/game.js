@@ -129,6 +129,9 @@ export class Game {
         if (s.round !== 1) return false;
         s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
       }
+      case 'closeQ': // round 1: put the question away and show the grid again
+        if (s.round !== 1) return false;
+        this.pauseTimer(now); s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.last = null; return true;
       case 'openQ': s.qi = m.qi; this.newQuestion(now); return true;
       case 'judge': { // round 1
         if (s.round !== 1 || !s.q) return false;
