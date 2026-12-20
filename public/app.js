@@ -156,8 +156,8 @@ function playerView() {
   } else if (r === 4) {
     const dis = !S.open || S.locked;
     body = !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h2 class="serif" style="font-size:1.7rem;color:var(--ink)">${esc(cq.text)}</h2></div>
-      <input id="guess" type="number" inputmode="decimal" placeholder="Your best guess" ${dis ? 'disabled' : ''}>
-      <button class="peach big" ${dis ? 'disabled' : ''} data-do="guess">Submit guess</button>
+      <input id="guess" type="text" maxlength="60" autocomplete="off" placeholder="Type your answer (words or numbers)" ${dis ? 'disabled' : ''}>
+      <button class="peach big" ${dis ? 'disabled' : ''} data-do="guess">Submit answer</button>
       ${S.myAnswer !== undefined ? `<p class="center muted">You answered ${esc(S.myAnswer)}</p>` : ''}`;
   } else if (r === 5) {
     const dis = !S.open || S.locked;
@@ -198,9 +198,9 @@ function presenterView() {
     m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="faces">${['a', 'b'].map((k) => `<div class="face ${S.revealed && cq.ans === k ? 'win' : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('')}</div>
       ${S.revealed ? `<h3>Eliminated</h3><div class="chips">${resultChips(l.out, 'bad') || '<span class="muted">Nobody!</span>'}</div><h3>Correct</h3><div class="chips">${resultChips(l.correct, 'ok')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Who is taller?</div>';
   } else if (r === 4) {
-    const rows = S.revealed && l.answers ? Object.entries(l.answers).map(([id, v]) => ({ id, v, d: Math.abs(v - cq.ans) })).sort((a, b) => a.d - b.d) : [];
+    const rows = S.revealed && l.answers ? Object.entries(l.answers).map(([id, v]) => ({ id, v })) : []; // vibe round: every answer shown as typed, no ranking
     m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="qtext">${esc(cq.text)}</div>
-      ${S.revealed ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.ans)}</div><div class="chips">${rows.map((x, i) => `<span class="chip ${i === 0 ? 'ok' : ''}">${esc(name(x.id))}: ${esc(x.v)}</span>`).join('')}</div>${l.winner ? `<h2>🏆 ${esc(name(l.winner))}</h2>` : ''}` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Guesstimates</div>';
+      ${S.revealed ? `<div class="chips">${rows.map((x) => `<span class="chip" style="font-size:1.6rem;padding:.4em 1em">${esc(name(x.id))}: <b>${esc(x.v)}</b></span>`).join('')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Guesstimates</div>';
   } else if (r === 5) {
     if (S.r5grid) m = pairGrid();
     else m = cq ? `<div class="card center"><div class="timer" data-timer></div><h3>Guess the film from the cast</h3><div class="qtext">${esc(cq.cast)}</div>
@@ -320,7 +320,7 @@ document.addEventListener('click', (e) => {
     case 'logout': logout(); break;
     case 'buzz': break; // handled on pointerdown for speed
     case 'ans': send({ t: 'answer', v: el.dataset.v === 'true' ? true : el.dataset.v === 'false' ? false : isNaN(el.dataset.v) ? el.dataset.v : Number(el.dataset.v) }); break;
-    case 'guess': { const v = $('#guess').value; if (v !== '') send({ t: 'answer', v: Number(v) }); break; }
+    case 'guess': { const v = $('#guess').value; if (v.trim() !== '') send({ t: 'answer', v: v.trim() }); break; }
     case 'tab': hostTab = el.dataset.t; render(); break;
     case 'round': send({ t: 'round', n: P('n') }); break;
     case 'tile': send({ t: 'tile', c: P('c'), i: P('i') }); break;

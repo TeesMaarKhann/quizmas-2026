@@ -114,7 +114,7 @@ export class Game {
       if ((s.round === 2 || s.round === 3) && pid in s.answers) return false; // first answer is final in rounds 2 and 3
       let v = m.v;
       if (s.round === 2) v = v === true; else if (s.round === 3) v = v === 'a' ? 'a' : 'b';
-      else if (s.round === 4) { v = Number(v); if (!isFinite(v)) return false; }
+      else if (s.round === 4) { v = String(v ?? '').trim().slice(0, 60); if (!v) return false; } // vibe round: any text
       else if (s.round === 5) { v = Number(v); }
       s.answers[pid] = v;
       if (s.round === 5) { (s.r5[s.qi] = s.r5[s.qi] || {})[pid] = v; }
