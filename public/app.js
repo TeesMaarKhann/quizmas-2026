@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let ws, S = null, prev = null, off = 0, hostTab = 'game',  startMode = null, pairSel = { teams: ['', '', ''], pairs: ['', ''] };
+let ws, S = null, prev = null, off = 0, offRtt = Infinity, hostTab = 'game',  startMode = null, pairSel = { teams: ['', '', ''], pairs: ['', ''] };
 let me = null; try { me = JSON.parse(localStorage.getItem('q26') || 'null'); } catch {}
 const saveMe = () => localStorage.setItem('q26', JSON.stringify(me));
 const logout = () => { localStorage.removeItem('q26'); me = null; S = null; try { ws.onclose = null; ws.close(); } catch {} render(); };
@@ -16,16 +16,21 @@ function connect() {
   if (!me) return;
   try { ws && (ws.onclose = null, ws.close()); } catch {}
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-  ws.onopen = () => send({ t: 'hello', ...me });
+  ws.onopen = () => { send({ t: 'hello', ...me }); offRtt = Infinity; syncClock(); };
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
-    if (m.t === 'state') { prev = S; S = m; off = m.now - Date.now(); onState(); render(); }
+    if (m.t === 'pong') { const t1 = Date.now(), rtt = t1 - m.c; if (rtt < offRtt) { offRtt = rtt; off = m.s - (m.c + rtt / 2); } }
+    else if (m.t === 'state') { prev = S; S = m; if (offRtt === Infinity) off = m.now - Date.now(); onState(); render(); }
     else if (m.t === 'joined') { me.pid = m.pid; saveMe(); }
     else if (m.t === 'badpin') { alert('Wrong PIN'); logout(); }
     else if (m.t === 'nojoin') { logout(); }
   };
   ws.onclose = () => setTimeout(connect, 1500);
 }
+
+// Clock sync: ping the server a few times and keep the offset from the lowest-latency round trip.
+function syncClock() { for (let i = 0; i < 6; i++) setTimeout(() => send({ t: 'ping', c: Date.now() }), i * 250); }
+setInterval(() => { if (ws && ws.readyState === 1) { offRtt = Math.min(offRtt * 1.5 + 5, 1e9); syncClock(); } }, 20000);
 
 /* ---------- sound + confetti (subtle) ---------- */
 let AC; const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
@@ -129,7 +134,7 @@ function playerView() {
     const live = r === 1 && S.q;
     body = `<div class="card center">${live ? `<div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div><div class="timer" data-timer></div>` : `<h3>${r === 0 ? 'Waiting for the host…' : 'Get ready'}</h3>`}
       ${team ? `<p>Your partner: <b>${team.filter((id) => id !== my.id).map(name).map(esc).join(' + ')}</b></p>` : ''}
-      <button class="buzzer ${live && S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'}" data-do="buzz">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'BUZZ'}</button>
+      <button class="buzzer ${live && S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'}" data-do="buzz"><svg class="bell" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset=".25" stop-color="#f6d77a"/><stop offset=".5" stop-color="#ffefb0"/><stop offset=".75" stop-color="#d9a73a"/><stop offset="1" stop-color="#7a4d0e"/></linearGradient><radialGradient id="cl" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#9b6a17"/></radialGradient><radialGradient id="rb" cx=".4" cy=".3"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#9c1f1f"/></radialGradient></defs><ellipse cx="100" cy="208" rx="62" ry="8" fill="#0007"/><g class="swing"><path d="M100 28c-14 0-22 10-22 24 0 8-2 14-6 28-6 22-22 40-34 56-4 5-2 12 5 12h114c7 0 9-7 5-12-12-16-28-34-34-56-4-14-6-20-6-28 0-14-8-24-22-24z" fill="url(#bg)" stroke="#6b4309" stroke-width="2"/><path d="M60 150c26 8 54 8 80 0" fill="none" stroke="#8a5a12" stroke-width="3" opacity=".6"/><path d="M84 60c-4 20-10 44-26 76" fill="none" stroke="#fff8d6" stroke-width="5" stroke-linecap="round" opacity=".65"/><ellipse cx="100" cy="172" rx="58" ry="9" fill="#8a5a12"/><ellipse cx="100" cy="169" rx="56" ry="7" fill="#e8bb55"/><circle cx="100" cy="184" r="14" fill="url(#cl)" stroke="#6b4309" stroke-width="1.5"/><path d="M100 36c-16-22-44-18-40 0 4 14 30 10 40 0zM100 36c16-22 44-18 40 0-4 14-30 10-40 0z" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><path d="M100 38l-14 30M100 38l14 30" stroke="#b72b2b" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="38" r="9" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><g transform="translate(70 70)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><g transform="translate(110 70) scale(-1 1)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><circle cx="97" cy="76" r="5" fill="#d33"/><circle cx="106" cy="78" r="5" fill="#d33"/></g></svg><span class="bl">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'RING!'}</span></button>
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
   } else if (r === 2) {
     const dis = !S.open || S.locked;
@@ -175,9 +180,9 @@ function presenterView() {
     ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
   } else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
-    if (cq) m = `<div class="card center"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div><div class="timer" data-timer></div>
+    if (cq) m += `<div class="qpop-wrap"><div class="card center qpop"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div><div class="timer" data-timer></div>
       ${S.revealed && cq.a ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.a)}</div>${l.ok && l.who ? `<div class="chips">${resultChips([l.who], 'ok')}</div>` : ''}` : ''}
-      <div class="buzzlist chips">${S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('')}</div></div>` + m;
+      <div class="buzzlist chips">${S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('')}</div></div></div>`;
   } else if (r === 2) {
     m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="qtext">${esc(cq.text)}</div>
       ${S.revealed ? `<div class="tag">Answer</div><div class="reveal">${cq.a ? 'TRUE' : 'FALSE'}</div><h3>Got it</h3><div class="chips">${resultChips(l.correct, 'ok')}</div><h3>Missed</h3><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">True or False?</div>';
@@ -294,6 +299,12 @@ document.addEventListener('change', (e) => {
   else if (el.dataset && el.dataset.do === 'sel') pairSel[el.dataset.kind][el.dataset.i] = el.value;
   else if (el.dataset && el.dataset.do === 'cfgc') send({ t: 'cfg', k: el.dataset.k, v: el.checked });
 });
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('[data-do=buzz]'); if (!el || !S || S.role !== 'player' || el.classList.contains('off')) return;
+  const ct = now(); // stamp the tap itself, not when the message reaches the server
+  buzzSound(S.pid); if (navigator.vibrate) navigator.vibrate(60); send({ t: 'buzz', ct });
+  el.classList.add('rung');
+});
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-do]'); if (!el || el.tagName === 'SELECT' || el.type === 'checkbox') return;
   const a = el.dataset.do; const P = (k) => { try { return JSON.parse(el.dataset[k]); } catch { return el.dataset[k]; } };
@@ -304,7 +315,7 @@ document.addEventListener('click', (e) => {
     case 'join': { const rn = $('#rn').value.trim(), gn = $('#gn').value.trim(); if (!rn || !gn) return alert('Enter both names'); ac(); me = { role: 'player', realName: rn, gameName: gn, pid: null }; saveMe(); render(); connect(); break; }
     case 'enter': { const pin = $('#pin').value.trim(); if (!pin) return; ac(); me = { role: el.dataset.role, pin }; saveMe(); render(); connect(); break; }
     case 'logout': logout(); break;
-    case 'buzz': buzzSound(S.pid); if (navigator.vibrate) navigator.vibrate(60); send({ t: 'buzz' }); break;
+    case 'buzz': break; // handled on pointerdown for speed
     case 'ans': send({ t: 'answer', v: el.dataset.v === 'true' ? true : el.dataset.v === 'false' ? false : isNaN(el.dataset.v) ? el.dataset.v : Number(el.dataset.v) }); break;
     case 'guess': { const v = $('#guess').value; if (v !== '') send({ t: 'answer', v: Number(v) }); break; }
     case 'tab': hostTab = el.dataset.t; render(); break;

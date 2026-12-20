@@ -115,3 +115,15 @@ input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid v
 .lb .p.up{animation:flashUp 1.2s}.lb .p.down{animation:flashDown 1.2s}
 @keyframes flashUp{0%,40%{background:#6fe39a44;transform:scale(1.04)}}
 @keyframes flashDown{0%,40%{background:#b33a3555;transform:scale(.98)}}
+
+/* christmas bell buzzer */
+.buzzer{background:none!important;box-shadow:none!important;border-radius:0;width:min(72vw,300px);height:auto;padding:0;display:flex;flex-direction:column;align-items:center;gap:.2rem;letter-spacing:.1em;font-size:1.6rem;color:var(--gold);margin:.5rem auto;touch-action:manipulation}
+.buzzer:active{transform:none;box-shadow:none}
+.buzzer .bell{width:100%;filter:drop-shadow(0 12px 14px #000a)}
+.buzzer .swing{transform-origin:100px 30px}
+.buzzer:active .swing,.buzzer.rung .swing{animation:ring .7s}
+.buzzer.off{filter:grayscale(.85) brightness(.55)}
+@keyframes ring{0%{transform:rotate(0)}15%{transform:rotate(16deg)}35%{transform:rotate(-13deg)}55%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+/* round 1 question pop-up over the grid */
+.qpop-wrap{position:fixed;inset:0;z-index:8;background:#000a;display:flex;align-items:center;justify-content:center;padding:2rem}
+.qpop-wrap .qpop{width:min(1000px,100%);max-height:90vh;overflow:auto;border:2px solid var(--gold);background:#0f2a24;box-shadow:0 20px 60px #000c}

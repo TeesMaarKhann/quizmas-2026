@@ -31,6 +31,7 @@ export class Room {
     await this.load();
     let m; try { m = JSON.parse(raw); } catch { return; }
     const now = Date.now();
+    if (m.t === 'ping') { ws.send(JSON.stringify({ t: 'pong', c: m.c, s: now })); return; } // clock sync for the buzzer
     if (m.t === 'hello') {
       const r = this.game.hello(meta, m);
       if (r.err) { ws.send(JSON.stringify({ t: r.err })); return; }

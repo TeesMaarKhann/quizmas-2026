@@ -95,8 +95,14 @@ export class Game {
     if (m.t === 'pick') { s.picks[pid] = m.pid && s.players[m.pid] && m.pid !== pid ? m.pid : null; return true; }
     if (p.elim && s.round !== 0) return false;
     if (m.t === 'buzz') {
-      if (s.round !== 1 || !this.canAnswer(now) || s.buzz.includes(pid) || p.elim) return false;
-      s.buzz.push(pid); return true;
+      // The phone stamps the tap with its server-synced clock (ct); the server trusts it only
+      // within 1.5s of arrival, then orders buzzes by that stamp (accurate to a few ms, not by network lag).
+      const stamp = typeof m.ct === 'number' && m.ct <= now && m.ct >= now - 1500 ? m.ct : now;
+      if (s.round !== 1 || !this.canAnswer(stamp) || s.buzz.includes(pid) || p.elim) return false;
+      s.buzzT = s.buzzT || {}; s.buzzT[pid] = stamp;
+      const at = s.buzz.findIndex((x) => (s.buzzT[x] ?? 0) > stamp);
+      if (at < 0) s.buzz.push(pid); else s.buzz.splice(at, 0, pid);
+      return true;
     }
     if (m.t === 'answer') {
       if (![2, 3, 4, 5].includes(s.round) || !this.canAnswer(now)) return false;
