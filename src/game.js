@@ -23,6 +23,8 @@ export const fresh = () => ({
   revealed: false,
   last: null,         // result of last reveal
   r5grid: null,
+  r5rev: {},          // pair index -> { p: partners revealed, a: answers revealed }
+  r5cur: null,        // pair index currently on the presenter screen
   matches: [],
   finalists: [],
   fin: {},            // pid -> {ms, endsAt|null}
@@ -131,7 +133,7 @@ export class Game {
       case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
       case 'round': // elimination in round 3 only lasts for round 3: everyone is back from round 4 on
         if (s.round === 3 && m.n !== 3) for (const p of Object.values(s.players)) if (p.elimR3) { p.elim = false; delete p.elimR3; }
-        s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+        s.round = m.n; s.r5cur = null; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
       case 'tile': {
         if (s.round !== 1) return false;
         s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
@@ -156,6 +158,17 @@ export class Game {
         pts(s, m.pid, m.d ?? Q.points.guess); s.last = { winner: m.pid }; return true;
       }
       case 'finalize5': return this.finalize5();
+      case 'r5partners': { // reveal who a team's partners are
+        const i = Number(m.i); if (!s.pairs[i]) return false;
+        s.r5rev = s.r5rev || {}; s.r5rev[i] = { ...(s.r5rev[i] || {}), p: true }; s.r5cur = i; return true;
+      }
+      case 'r5answers': { // reveal a team's answers and add their score (once)
+        const i = Number(m.i); if (!s.pairs[i]) return false;
+        s.r5rev = s.r5rev || {}; const rv = s.r5rev[i] = { ...(s.r5rev[i] || {}), p: true };
+        if (!rv.a) { rv.a = true; for (const id of s.pairs[i]) pts(s, id, this.r5team(i).total); }
+        s.r5cur = i; return true;
+      }
+      case 'r5back': s.r5cur = null; return true;
       case 'finalize6': {
         const top = Object.values(s.players).filter((p) => !p.elim).sort((a, b) => b.score - a.score).slice(0, 4).map((p) => p.id);
         s.finalists = top; for (const p of Object.values(s.players)) p.elim = !top.includes(p.id);
@@ -233,6 +246,19 @@ export class Game {
     return true;
   }
 
+  // Round 5 results for one pair: each question's two answers, a code (TT / TF / FF) and the pair's points.
+  r5team(i) {
+    const s = this.s; const pair = s.pairs[i] || []; let total = 0;
+    const rows = Q.film.map((q, qi) => {
+      const ans = pair.map((id) => (s.r5[qi] || {})[id]);
+      const ok = ans.map((a) => a === q.ans); const good = ok.filter(Boolean).length;
+      const code = good === pair.length ? 'TT' : good === 0 ? 'FF' : 'TF';
+      const pt = code === 'TT' ? Q.points.pairBoth : code === 'FF' ? Q.points.pairNone : 0; total += pt;
+      return { cast: q.cast, correct: q.opts[q.ans], ans: ans.map((a) => (a === undefined ? null : q.opts[a])), ok, pt };
+    });
+    return { rows, total };
+  }
+
   finalize5() {
     const s = this.s; const grid = [];
     for (const pair of s.pairs) {
@@ -285,6 +311,19 @@ export class Game {
     if (host) {
       v.bank = { grid: Q.grid.cats.map((c) => ({ name: c.name, qs: c.qs })), tf: Q.tf, taller: Q.taller, guess: Q.guess, film: Q.film };
       v.r5answered = Object.fromEntries(Object.entries(s.r5).map(([k, o]) => [k, Object.keys(o).length]));
+    }
+    // Round 5 team-by-team reveal (pairs stay secret until the host reveals them)
+    if (s.round === 5 && s.pairs.length) {
+      const rev = s.r5rev || {}; const nm = (id) => (s.players[id] ? s.players[id].gameName : '?');
+      if (host || role === 'presenter') {
+        v.r5 = { cur: s.r5cur, teams: s.pairs.map((pr, i) => { const r = rev[i] || {}; return { i, p: !!r.p, a: !!r.a, names: host || r.p ? pr.map(nm) : null, total: r.a ? this.r5team(i).total : null }; }) };
+        const c = s.r5cur;
+        if (c !== null && c !== undefined && s.pairs[c] && (rev[c] || {}).p) { v.r5.show = { i: c, names: s.pairs[c].map(nm), a: !!(rev[c] || {}).a }; if (v.r5.show.a) Object.assign(v.r5.show, this.r5team(c)); }
+      } else if (role === 'player') {
+        const i = s.pairs.findIndex((pr) => pr.includes(meta.pid)); const r = rev[i] || {};
+        if (i >= 0 && r.p) { const pr = s.pairs[i]; const me = pr.indexOf(meta.pid);
+          v.r5me = { partner: nm(pr[1 - me]), a: !!r.a }; if (r.a) { const t = this.r5team(i); v.r5me.total = t.total; v.r5me.rows = t.rows.map((x) => ({ cast: x.cast, correct: x.correct, mine: x.ans[me], theirs: x.ans[1 - me], mineOk: x.ok[me], theirsOk: x.ok[1 - me], pt: x.pt })); } }
+      }
     }
     return v;
   }
