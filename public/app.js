@@ -41,7 +41,7 @@ function tone(f, d = .25, type = 'sine', vol = .15, at = 0) {
     const t = c.currentTime + at; const v = Math.min(vol * 3.5, 1); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d); } catch {}
 }
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-const buzzSound = (id) => { const f = 330 + (hash(id) % 8) * 55; tone(f, .35, 'square', .12); tone(f * 1.5, .25, 'square', .08, .08); };
+const buzzSound = (id) => { const f = 880 + (hash(id) % 6) * 60; tone(f, .9, 'sine', .2); tone(f * 2.4, .6, 'sine', .1); tone(f * 3.9, .35, 'sine', .06); }; // bell ring, a slightly different pitch per player
 const plusSound = () => { tone(784, .18, 'triangle', .18); tone(1175, .3, 'triangle', .16, .09); };
 const minusSound = () => { tone(330, .18, 'sawtooth', .12); tone(196, .35, 'sawtooth', .12, .1); };
 const answerSound = () => { tone(660, .12, 'triangle', .18); tone(880, .2, 'triangle', .16, .08); };
@@ -76,11 +76,10 @@ function stepConf() {
 function onState() {
   if (!prev) return;
   const role = S.role;
-  // every + / − on a score makes a sound (rising ding for plus, low drop for minus)
-  { const pm = Object.fromEntries(prev.players.map((p) => [p.id, p.score]));
-    const ds = S.players.filter((p) => p.id in pm && (role === 'player' ? p.id === S.pid : true)).map((p) => p.score - pm[p.id]).filter((d) => d);
+  // score + / − sounds play on the presenter (laptop) only; buzzer and answer sounds play on each player's own phone
+  if (role === 'presenter') { const pm = Object.fromEntries(prev.players.map((p) => [p.id, p.score]));
+    const ds = S.players.filter((p) => p.id in pm).map((p) => p.score - pm[p.id]).filter((d) => d);
     if (ds.some((d) => d > 0)) plusSound(); else if (ds.length) minusSound(); }
-  if (role === 'presenter' && S.buzz.length > prev.buzz.length) buzzSound(S.buzz[S.buzz.length - 1]);
   if ((role === 'presenter' || role === 'player') && S.revealed && !prev.revealed) {
     const l = S.last || {};
     if (role === 'player') { const mine = S.pid; if (l.correct && l.correct.includes(mine)) { jingle(); } else if (l.wrong && l.wrong.includes(mine)) sad(); }
