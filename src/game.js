@@ -176,7 +176,11 @@ export class Game {
         s.matches = []; for (let i = 0; i + 1 < top.length; i += 2) s.matches.push([top[i], top[i + 1]]);
         return true;
       }
-      case 'score': pts(s, m.pid, Number(m.d) || 0); return true;
+      case 'score': { // round 1: the player's partner gets the same points
+        const d = Number(m.d) || 0;
+        for (const x of (s.round === 1 ? this.teamOf(m.pid) : [m.pid])) pts(s, x, d);
+        return true;
+      }
       case 'elim': if (s.players[m.pid]) s.players[m.pid].elim = !!m.v; return true;
       case 'kick': delete s.players[m.pid]; s.teams = s.teams.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); s.pairs = s.pairs.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); return true;
       case 'team': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); const ids = [...new Set(m.ids || [])].filter((x) => s.players[x]); if (ids.length !== 2) return false; // partners are always exactly two, never repeated

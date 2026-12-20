@@ -232,7 +232,7 @@ function hostView() {
 }
 function hostScores() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card hscores"><div class="bar"><h3 style="margin:0">Scores</h3><span class="muted">tap +10 / −10</span></div>${ps.map((p, i) => `<div class="pp ${p.elim ? 'elim' : ''}"><span class="rk">${i + 1}</span><span class="n"><b>${esc(p.gameName)}</b><small>${esc(p.realName)}</small></span><span class="pts">${p.score}</span>
+  return `<div class="card hscores"><div class="bar"><h3 style="margin:0">Scores</h3><span class="muted">${S.round === 1 ? 'partner gets the same' : 'tap +10 / −10'}</span></div>${ps.map((p, i) => `<div class="pp ${p.elim ? 'elim' : ''}"><span class="rk">${i + 1}</span><span class="n"><b>${esc(p.gameName)}</b><small>${esc(p.realName)}</small></span><span class="pts">${p.score}</span>
     <button class="pm ghost" ${D('sc', { pid: p.id, d: -10 })}>−10</button><button class="pm pine" ${D('sc', { pid: p.id, d: 10 })}>+10</button><button class="sm ghost" ${D('scp', { pid: p.id })}>±…</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}
     <div class="row" style="margin-top:.7rem"><button class="sm ghost" ${D('undo')}>↶ Undo last</button><button class="sm ghost" ${D('tab', { t: 'players' })}>Manage players &amp; teams ›</button></div></div>`;
 }
