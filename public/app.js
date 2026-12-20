@@ -37,13 +37,20 @@ setInterval(() => { if (ws && ws.readyState === 1) { offRtt = Math.min(offRtt * 
 /* ---------- sound + confetti (subtle) ---------- */
 let AC; const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
 function tone(f, d = .25, type = 'sine', vol = .15, at = 0) {
-  try { const c = ac(), o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(c.destination);
+  try { const c = ac(); if (c.state !== 'running') c.resume(); const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(c.destination);
     const t = c.currentTime + at; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d); } catch {}
 }
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const buzzSound = (id) => { const f = 330 + (hash(id) % 8) * 55; tone(f, .35, 'square', .12); tone(f * 1.5, .25, 'square', .08, .08); };
 const plusSound = () => { tone(784, .18, 'triangle', .18); tone(1175, .3, 'triangle', .16, .09); };
 const minusSound = () => { tone(330, .18, 'sawtooth', .12); tone(196, .35, 'sawtooth', .12, .1); };
+const answerSound = () => { tone(660, .12, 'triangle', .18); tone(880, .2, 'triangle', .16, .08); };
+// Browsers keep sound off until the page is tapped once (and again after an auto-reload), so unlock on any tap and show a hint until then.
+const unlock = () => { try { const c = ac(); if (c.state !== 'running') c.resume(); } catch {} };
+['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
+const hint = document.createElement('div'); hint.id = 'soundhint'; hint.textContent = '🔊 Tap anywhere to turn sound on'; hint.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--gold);color:#3a2808;padding:.5em 1.2em;border-radius:999px;font-weight:800;z-index:30;display:none;box-shadow:0 6px 20px #000a';
+document.body.appendChild(hint);
+setInterval(() => { hint.style.display = (me && S && (!AC || AC.state !== 'running')) ? 'block' : 'none'; }, 500);
 const jingle = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .1, i * .1));
 const sad = () => [392, 330, 262].forEach((f, i) => tone(f, .3, 'sine', .1, i * .14));
 const cv = $('#confetti'); const cx = cv.getContext('2d'); let parts = [];
@@ -325,8 +332,8 @@ document.addEventListener('click', (e) => {
     case 'enter': { const pin = $('#pin').value.trim(); if (!pin) return; ac(); me = { role: el.dataset.role, pin }; saveMe(); render(); connect(); break; }
     case 'logout': logout(); break;
     case 'buzz': break; // handled on pointerdown for speed
-    case 'ans': send({ t: 'answer', v: el.dataset.v === 'true' ? true : el.dataset.v === 'false' ? false : isNaN(el.dataset.v) ? el.dataset.v : Number(el.dataset.v) }); break;
-    case 'guess': { const v = $('#guess').value; if (v.trim() !== '') send({ t: 'answer', v: v.trim() }); break; }
+    case 'ans': answerSound(); send({ t: 'answer', v: el.dataset.v === 'true' ? true : el.dataset.v === 'false' ? false : isNaN(el.dataset.v) ? el.dataset.v : Number(el.dataset.v) }); break;
+    case 'guess': { const v = $('#guess').value; if (v.trim() !== '') answerSound(), send({ t: 'answer', v: v.trim() }); break; }
     case 'tab': hostTab = el.dataset.t; render(); break;
     case 'round': send({ t: 'round', n: P('n') }); break;
     case 'tile': send({ t: 'tile', c: P('c'), i: P('i') }); break;
