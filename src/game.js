@@ -189,7 +189,8 @@ export class Game {
     if (s.revealed) return false;
     s.open = false; s.revealed = true; this.pauseTimer(now);
     const live = Object.values(s.players).filter((p) => !p.elim);
-    if (r === 2) {
+    if (r === 1) { s.last = s.last || { shown: true }; }
+    else if (r === 2) {
       const q = Q.tf[s.qi]; if (!q) return false;
       const correct = [], wrong = [], none = [];
       for (const p of live) { if (!(p.id in s.answers)) none.push(p.id); else if (s.answers[p.id] === q.a) { correct.push(p.id); pts(s, p.id, Q.points.tf); } else wrong.push(p.id); }

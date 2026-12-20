@@ -94,3 +94,18 @@ input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid v
 .hp.elim .n{text-decoration:line-through;opacity:.5}
 .ans{background:#2e6b5566;border:1px solid #6fe39a66;border-radius:12px;padding:.5rem .8rem;color:#bff5d3;font-weight:800}
 @media(max-width:900px){.pres{grid-template-columns:1fr}.tiles{gap:.3rem}}
+
+/* host scores + reveal */
+.hcols{display:grid;grid-template-columns:1fr 440px;gap:.8rem;align-items:start}
+.hmain{display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.hscores{position:sticky;top:3.6rem}
+@media(max-width:900px){.hcols{grid-template-columns:1fr}.hscores{position:static}}
+.bar{display:flex;gap:.5rem;align-items:center;justify-content:space-between}
+.pp{display:flex;align-items:center;gap:.5rem;padding:.55rem .3rem;border-bottom:1px dashed var(--line)}
+.pp .n{flex:1;min-width:0;line-height:1.15}.pp .n small{display:block;opacity:.6}
+.pp .pts{font-family:'Cinzel Decorative';color:var(--gold);font-size:1.5rem;min-width:3.2ch;text-align:right}
+.pp .pm{width:3rem;height:3rem;padding:0;display:flex;align-items:center;justify-content:center}
+.pp.elim .n{text-decoration:line-through;opacity:.5}
+.pp .rk{width:1.4rem;color:var(--gold);font-weight:800}
+.reveal{font-family:'Cinzel Decorative',Georgia,serif;color:var(--gold);font-size:clamp(2rem,4.5vw,3.6rem);margin:.2rem;text-shadow:0 0 24px #e0b25a55;text-align:center}
+.tag{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:#6fe39a;font-weight:800}
