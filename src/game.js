@@ -111,6 +111,7 @@ export class Game {
     if (m.t === 'answer') {
       if (![2, 3, 4, 5].includes(s.round) || !this.canAnswer(now)) return false;
       if (s.round === 5 ? s.revealed : false) return false;
+      if ((s.round === 2 || s.round === 3) && pid in s.answers) return false; // first answer is final in rounds 2 and 3
       let v = m.v;
       if (s.round === 2) v = v === true; else if (s.round === 3) v = v === 'a' ? 'a' : 'b';
       else if (s.round === 4) { v = Number(v); if (!isFinite(v)) return false; }

@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let ws, S = null, prev = null, off = 0, offRtt = Infinity, hostTab = 'game',  startMode = null, pairSel = { teams: ['', '', ''], pairs: ['', ''] };
+let lastHtml = '', ws, S = null, prev = null, off = 0, offRtt = Infinity, hostTab = 'game',  startMode = null, pairSel = { teams: ['', '', ''], pairs: ['', ''] };
 let me = null; try { me = JSON.parse(localStorage.getItem('q26') || 'null'); } catch {}
 const saveMe = () => localStorage.setItem('q26', JSON.stringify(me));
 const logout = () => { localStorage.removeItem('q26'); me = null; S = null; try { ws.onclose = null; ws.close(); } catch {} render(); };
@@ -74,11 +74,12 @@ function onState() {
 /* ---------- timer ticking ---------- */
 const left = (t) => t.running ? Math.max(0, t.endsAt - now()) : t.remaining;
 const fmt = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-setInterval(() => {
+function tickTimers() {
   if (!S) return;
   document.querySelectorAll('[data-timer]').forEach((el) => { const ms = left(S.timer); el.textContent = fmt(ms); el.classList.toggle('low', S.timer.running && ms < 6000); });
   document.querySelectorAll('[data-fin]').forEach((el) => { const f = S.fin[el.dataset.fin]; if (f) el.textContent = fmt(f.endsAt ? Math.max(0, f.endsAt - now()) : f.ms); });
-}, 200);
+}
+setInterval(tickTimers, 200);
 
 /* ---------- render ---------- */
 function render() {
@@ -91,9 +92,13 @@ function render() {
   else html = playerView();
   // avoid clobbering typing: skip re-render of start form while typing
   if (!me && app.querySelector('input:focus')) return;
+  if (html === lastHtml) return; // nothing visible changed: don't rebuild the page (that caused flicker)
+  lastHtml = html;
+  const sy = window.scrollY;
   const old = {};
   app.querySelectorAll('.lb .p[data-pid]').forEach((el) => { old[el.dataset.pid] = { y: el.getBoundingClientRect().top, sc: el.dataset.sc }; });
   app.innerHTML = html;
+  tickTimers(); window.scrollTo(0, sy);
   // animate leaderboard rows sliding to their new rank (FLIP)
   app.querySelectorAll('.lb .p[data-pid]').forEach((el) => {
     const o = old[el.dataset.pid]; if (!o) return;
@@ -139,14 +144,15 @@ function playerView() {
       <button class="buzzer ${live && S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'}" data-do="buzz"><svg class="bell" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset=".25" stop-color="#f6d77a"/><stop offset=".5" stop-color="#ffefb0"/><stop offset=".75" stop-color="#d9a73a"/><stop offset="1" stop-color="#7a4d0e"/></linearGradient><radialGradient id="cl" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#9b6a17"/></radialGradient><radialGradient id="rb" cx=".4" cy=".3"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#9c1f1f"/></radialGradient></defs><ellipse cx="100" cy="208" rx="62" ry="8" fill="#0007"/><g class="swing"><path d="M100 28c-14 0-22 10-22 24 0 8-2 14-6 28-6 22-22 40-34 56-4 5-2 12 5 12h114c7 0 9-7 5-12-12-16-28-34-34-56-4-14-6-20-6-28 0-14-8-24-22-24z" fill="url(#bg)" stroke="#6b4309" stroke-width="2"/><path d="M60 150c26 8 54 8 80 0" fill="none" stroke="#8a5a12" stroke-width="3" opacity=".6"/><path d="M84 60c-4 20-10 44-26 76" fill="none" stroke="#fff8d6" stroke-width="5" stroke-linecap="round" opacity=".65"/><ellipse cx="100" cy="172" rx="58" ry="9" fill="#8a5a12"/><ellipse cx="100" cy="169" rx="56" ry="7" fill="#e8bb55"/><circle cx="100" cy="184" r="14" fill="url(#cl)" stroke="#6b4309" stroke-width="1.5"/><path d="M100 36c-16-22-44-18-40 0 4 14 30 10 40 0zM100 36c16-22 44-18 40 0-4 14-30 10-40 0z" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><path d="M100 38l-14 30M100 38l14 30" stroke="#b72b2b" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="38" r="9" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><g transform="translate(70 70)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><g transform="translate(110 70) scale(-1 1)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><circle cx="97" cy="76" r="5" fill="#d33"/><circle cx="106" cy="78" r="5" fill="#d33"/></g></svg><span class="bl">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'RING!'}</span></button>
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
   } else if (r === 2) {
-    const dis = !S.open || S.locked;
+    const dis = !S.open || S.locked || S.myAnswer !== undefined;
     body = !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h2 class="serif" style="font-size:1.8rem;color:var(--ink)">${esc(cq.text)}</h2></div>
-      <div class="row"><button class="big pine grow ${S.myAnswer === true ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="true">TRUE</button><button class="big grow" ${dis ? 'disabled' : ''} data-do="ans" data-v="false">FALSE</button></div>
-      ${S.myAnswer !== undefined ? '<p class="center muted">Answer locked in ✔</p>' : ''}`;
+      <div class="row"><button class="big pine grow ${S.myAnswer === true ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="true">TRUE</button><button class="big grow ${S.myAnswer === false ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="false">FALSE</button></div>
+      <p class="center muted" style="visibility:${S.myAnswer !== undefined ? 'visible' : 'hidden'}">Answer locked in ✔ (final)</p>`;
   } else if (r === 3) {
-    const dis = !S.open || S.locked;
+    const dis = !S.open || S.locked || S.myAnswer !== undefined;
     body = !cq ? wait() : `<div class="card center"><h3>Who is taller?</h3><div class="timer" data-timer></div></div>
-      ${['a', 'b'].map((k) => `<button class="opt ${S.myAnswer === k ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="${k}">${esc(cq[k])}</button>`).join('')}`;
+      ${['a', 'b'].map((k) => `<button class="opt ${S.myAnswer === k ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="${k}">${esc(cq[k])}</button>`).join('')}
+      <p class="center muted" style="visibility:${S.myAnswer !== undefined ? 'visible' : 'hidden'}">Answer locked in ✔ (final)</p>`;
   } else if (r === 4) {
     const dis = !S.open || S.locked;
     body = !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h2 class="serif" style="font-size:1.7rem;color:var(--ink)">${esc(cq.text)}</h2></div>
