@@ -11,7 +11,10 @@ const now = () => Date.now() + off;
 const slug = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const photo = (n, cls = '') => `<div class="ph ${cls}"><img src="img/${slug(n)}.jpg" alt="" onerror="this.remove()"><span style="position:absolute"></span>${esc(String(n)[0] || '?')}</div>`;
 
-const avatar = (p, cls = '') => `<div class="av ${cls}" ${p.photo ? `style="background-image:url(${p.photo})"` : ''}>${p.photo ? '' : esc(String(p.gameName || '?')[0].toUpperCase())}</div>`;
+const avatar = (p, cls = '') => {
+  const src = p.photo || p.pic;
+  return `<div class="av ${cls}">${esc(String(p.gameName || '?')[0].toUpperCase())}${src ? `<img src="${src}" alt="" onerror="this.remove()">` : ''}</div>`;
+};
 function resizePhoto(file) {
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
@@ -177,7 +180,7 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span>${avatar(p, i === 0 ? 'lg' : '')}<span class="dot ${p.online ? 'on' : ''}"></span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
+  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span>${avatar(p, i < 4 ? 'lg' + (i === 0 ? ' first' : '') : '')}<span class="dot ${p.online ? 'on' : ''}"></span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function presenterView() {

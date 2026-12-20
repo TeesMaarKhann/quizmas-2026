@@ -3,6 +3,11 @@ import Q from './questions.js';
 export const PIN = '7747';
 export const ROUNDS = ['Lobby', 'Grid Buzzer', 'True or False', 'Who is Taller?', 'Guesstimates', 'Bollywood Pairs', 'Play Round', 'Finale'];
 
+// Final players: if a player's real name starts with one of these, the presenter/player screens
+// fall back to public/img/players/<name>.jpg when they haven't uploaded their own photo.
+export const FINAL = ['vedant', 'ishita', 'aaryan', 'tejas', 'aneesh', 'kanaka', 'nishad', 'krisha', 'atharva', 'sharmishta', 'isha', 'madhumita', 'aalok'];
+const picOf = (realName) => { const f = String(realName || '').trim().toLowerCase().split(/\s+/)[0].replace(/[^a-z]/g, ''); return FINAL.includes(f) ? 'img/players/' + f + '.jpg' : undefined; };
+
 export const fresh = () => ({
   round: 0,
   players: {},
@@ -238,6 +243,7 @@ export class Game {
     const players = Object.values(s.players).map((p) => ({
       id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
       photo: (role === 'presenter' || p.id === meta.pid) ? p.photo : undefined,
+      pic: (role === 'presenter' || p.id === meta.pid) ? picOf(p.realName) : undefined,
     }));
     const v = {
       t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,
