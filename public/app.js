@@ -113,7 +113,6 @@ function startView() {
     <div class="form">
       <input id="rn" placeholder="Your real name" autocomplete="off">
       <input id="gn" placeholder="Game name (shown everywhere)" maxlength="20" autocomplete="off">
-      <label class="pick-photo"><div class="av big" id="pvw">📷</div><span>Add your photo (optional)</span><input id="pf" type="file" accept="image/*" capture="user" hidden></label>
       <button class="peach big" data-do="join">Join the game</button>
       <button class="ghost sm" data-do="back">Back</button>
     </div>` : startMode ? `
