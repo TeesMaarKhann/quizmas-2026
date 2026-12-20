@@ -206,7 +206,7 @@ function presenterView() {
     else m = cq ? `<div class="card center"><div class="timer" data-timer></div><h3>Guess the film from the cast</h3><div class="qtext">${esc(cq.cast)}</div>
       <div class="chips">${cq.opts.map((o, i) => `<span class="chip ${S.revealed && cq.ans === i ? 'ok' : ''}" style="font-size:1.4rem">${esc(o)}</span>`).join('')}</div>${S.revealed ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.opts[cq.ans])}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Bollywood Pairs</div>';
   } else if (r === 6) {
-    m = `<div class="center" style="min-height:60vh"><div class="reveal" style="font-size:clamp(4rem,12vw,10rem)">Vyayam</div></div>`;
+    m = `<div class="center" style="min-height:60vh;gap:.4rem"><div class="reveal" style="font-size:clamp(3rem,9vw,7rem)">Vyayam</div>${S.finalists.length ? `<div class="faces finalfaces" style="margin-top:1rem">${S.finalists.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('')}</div>` : ''}</div>`;
   } else {
     const fs = S.finalists.length ? S.finalists : [];
     m = `<div class="card center"><h1>The Finale</h1><div class="timer" data-timer style="font-size:clamp(4rem,10vw,8rem)"></div><div class="faces finalfaces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
