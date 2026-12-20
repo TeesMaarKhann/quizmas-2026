@@ -259,9 +259,11 @@ function pairGrid() {
 
 /* ---------- host ---------- */
 const D = (a, o = {}) => `data-do="${a}" ${Object.entries(o).map(([k, v]) => `data-${k}='${esc(typeof v === 'string' ? v : JSON.stringify(v))}'`).join(' ')}`;
+let guideShown = {};
 function guideCard() {
-  const cq = S.cq; if (!cq || S.round < 1 || S.round > 5) return '';
-  return `<div class="card guide"><h3>💍 Newlywed Guide</h3>${cq.guide ? cq.guide.split(/\n\n/).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="muted">No guide added for this question.</p>'}</div>`;
+  const r = S.round; if (r < 1) return '';
+  const open = !!guideShown[r];
+  return `<div class="card guide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">💍 Newlywed Guide</h3><button class="sm ${open ? 'peach' : 'ghost'}" ${D('guidetoggle')}>${open ? 'Hide' : 'Show'}</button></div>${open ? (S.guide ? S.guide.split(/\n\n/).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="muted">No guide added for this round yet.</p>') : ''}</div>`;
 }
 function hostView() {
   const tabs = ['game', 'players', 'extras'];
@@ -380,6 +382,7 @@ document.addEventListener('click', (e) => {
     case 'reveal': send({ t: 'reveal' }); break;
     case 'award': send({ t: 'award', pid: el.dataset.pid }); break;
     case 'tm': send({ t: 'timer', op: el.dataset.op, ms: el.dataset.ms ? Number(el.dataset.ms) : undefined }); break;
+    case 'guidetoggle': guideShown[S.round] = !guideShown[S.round]; render(); break;
     case 'r5p': send({ t: 'r5partners', i: Number(el.dataset.i) }); break;
     case 'r5a': send({ t: 'r5answers', i: Number(el.dataset.i) }); break;
     case 'r5b': send({ t: 'r5back' }); break;

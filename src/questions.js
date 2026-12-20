@@ -68,6 +68,8 @@ export default {
     { cast: 'Hrithik Roshan, Farhan Akhtar, Abhay Deol, Katrina Kaif', opts: ['Dhoom 2', 'Zindagi Na Milegi Dobara', 'Kaho Naa Pyaar Hai', 'Krrish'], ans: 1 },
     { cast: 'Salman Khan, Kareena Kapoor, Harshaali Malhotra', opts: ['Sultan', 'Bajrangi Bhaijaan', 'Tiger Zinda Hai', 'Dabangg'], ans: 1 },
   ],
+  // Newlywed Guide: one host-only note per round (key = round number). Paste each round's text here; blank lines separate paragraphs.
+  guides: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '', 7: '' },
   // Seconds per question
   seconds: { 1: 180, 2: 180, 3: 180, 4: 180, 5: 180, 7: 180 },
   points: { tf: 10, taller: 10, guess: 10, pairBoth: 10, pairNone: -10 },
