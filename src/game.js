@@ -12,7 +12,7 @@ export const fresh = () => ({
   locked: false,
   elimWrong: true,    // round 3: wrong answer eliminates
   penalty: false,     // round 1: wrong answer costs points
-  timer: { running: false, endsAt: 0, remaining: 30000 },
+  timer: { running: false, endsAt: 0, remaining: 180000 },
   q: null,            // round 1 tile {c,i}
   qi: -1,             // question index for rounds 2-5
   used: {},
@@ -148,7 +148,7 @@ export class Game {
       case 'finalize6': {
         const top = Object.values(s.players).filter((p) => !p.elim).sort((a, b) => b.score - a.score).slice(0, 4).map((p) => p.id);
         s.finalists = top; for (const p of Object.values(s.players)) p.elim = !top.includes(p.id);
-        s.fin = Object.fromEntries(top.map((id) => [id, { ms: 60000, endsAt: null }]));
+        s.fin = Object.fromEntries(top.map((id) => [id, { ms: 180000, endsAt: null }]));
         return true;
       }
       case 'draw': {
@@ -181,7 +181,7 @@ export class Game {
         if (m.op === 'start' && !f.endsAt) f.endsAt = now + f.ms;
         else if (m.op === 'pause' && f.endsAt) { f.ms = clamp(f.endsAt - now); f.endsAt = null; }
         else if (m.op === 'add') { if (f.endsAt) f.endsAt += m.ms; else f.ms = clamp(f.ms + m.ms); }
-        else if (m.op === 'reset') { f.ms = m.ms ?? 60000; f.endsAt = null; }
+        else if (m.op === 'reset') { f.ms = m.ms ?? 180000; f.endsAt = null; }
         return true; }
       case 'lock': s.locked = !!m.v; return true;
       case 'open': s.open = !!m.v; return true;

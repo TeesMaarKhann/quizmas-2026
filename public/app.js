@@ -201,7 +201,7 @@ function presenterView() {
     m = `<div class="card center"><h1>Head · Shoulders · Knees · Toes</h1>${S.matches.length ? S.matches.map((mt) => `<div class="qtext">${esc(name(mt[0]))} <span style="color:var(--gold)">vs</span> ${esc(name(mt[1]))}</div>`).join('') : '<p class="serif" style="font-size:1.6rem">Top 4 face off — matches coming up…</p>'}</div>`;
   } else {
     const fs = S.finalists.length ? S.finalists : [];
-    m = `<div class="card center"><h1>The Finale</h1><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="clock" data-fin="${id}">1:00</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
+    m = `<div class="card center"><h1>The Finale</h1><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div><div class="clock" data-fin="${id}">3:00</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
   return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${esc(S.rounds[r])}</div></div>${m}</div>${leaderboard()}</div>`;
 }
@@ -268,7 +268,7 @@ function hostGame() {
       <p class="muted">Add the +30 / −30 in the Players tab.</p>
       <button class="peach" ${D('finalize6')}>Lock top 4 → Finale (eliminates the rest)</button></div>`;
   } else {
-    b = `<div class="card"><h3>Finalist clocks</h3>${S.finalists.map((id) => `<div class="hp"><span class="n">${esc(name(id))}</span><span class="timer" data-fin="${id}">1:00</span>
+    b = `<div class="card"><h3>Finalist clocks</h3>${S.finalists.map((id) => `<div class="hp"><span class="n">${esc(name(id))}</span><span class="timer" data-fin="${id}">3:00</span>
       <button class="sm pine" ${D('fin', { pid: id, op: 'start' })}>Start</button><button class="sm" ${D('fin', { pid: id, op: 'pause' })}>Pause</button><button class="sm ghost" ${D('fin', { pid: id, op: 'add', ms: -10000 })}>−10s</button><button class="sm ghost" ${D('fin', { pid: id, op: 'add', ms: 10000 })}>+10s</button><button class="sm ghost" ${D('fin', { pid: id, op: 'reset' })}>Reset</button></div>`).join('') || '<p class="muted">Finish Round 6 first.</p>'}</div>`;
   }
   return roundBtns + b;
