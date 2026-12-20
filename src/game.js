@@ -147,7 +147,7 @@ export class Game {
       case 'judge': { // round 1
         if (s.round !== 1 || !s.q) return false;
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
-        if (m.ok) { s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
+        if (m.ok) { if (who) for (const x of this.teamOf(who)) pts(s, x, val); s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
         else { if (who) { s.buzz.shift(); s.last = { who, ok: false }; } }
         return true;
       }
