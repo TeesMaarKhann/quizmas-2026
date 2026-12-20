@@ -129,7 +129,9 @@ export class Game {
     if (mutating) this.snapshot();
     switch (m.t) {
       case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
-      case 'round': s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'round': // elimination in round 3 only lasts for round 3: everyone is back from round 4 on
+        if (s.round === 3 && m.n !== 3) for (const p of Object.values(s.players)) if (p.elimR3) { p.elim = false; delete p.elimR3; }
+        s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
       case 'tile': {
         if (s.round !== 1) return false;
         s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
@@ -215,7 +217,7 @@ export class Game {
       for (const p of live) {
         if (!(p.id in s.answers)) { none.push(p.id); continue; }
         if (s.answers[p.id] === q.ans) { correct.push(p.id); pts(s, p.id, Q.points.taller); }
-        else { wrong.push(p.id); if (s.elimWrong) { p.elim = true; out.push(p.id); } }
+        else { wrong.push(p.id); if (s.elimWrong) { p.elim = true; p.elimR3 = true; out.push(p.id); } }
       }
       s.last = { correct, wrong, none, out };
     } else if (r === 4) { s.last = { answers: { ...s.answers } }; }

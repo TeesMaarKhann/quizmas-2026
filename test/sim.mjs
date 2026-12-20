@@ -20,6 +20,7 @@ assert.equal(g.s.players[ids[0]].score, 10); assert.deepEqual(g.s.last.wrong, [i
 h({ t: 'round', n: 3 }); h({ t: 'openQ', qi: 0 });
 g.handle(A, { t: 'answer', v: 'a' }, t); g.handle(B, { t: 'answer', v: 'b' }, t); h({ t: 'reveal' });
 assert(g.s.players[ids[1]].elim && !g.s.players[ids[0]].elim);
+h({ t: 'round', n: 4 }); assert(!g.s.players[ids[1]].elim); h({ t: 'undo' }); assert(g.s.players[ids[1]].elim); // eliminated in round 3 only
 h({ t: 'undo' }); assert(!g.s.players[ids[1]].elim);
 // round 5 pairs
 h({ t: 'round', n: 5 }); h({ t: 'team', kind: 'pairs', ids: [ids[0], ids[2]] });
