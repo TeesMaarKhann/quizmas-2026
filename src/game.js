@@ -250,6 +250,11 @@ export class Game {
     else if (r === 3 && s.qi >= 0) { const e = Q.taller[s.qi]; cq = { a: e.a, b: e.b }; if (host || s.revealed) cq.ans = e.ans; }
     else if (r === 4 && s.qi >= 0) { const e = Q.guess[s.qi]; cq = { text: e.q }; if (host || s.revealed) cq.ans = e.ans; }
     else if (r === 5 && s.qi >= 0) { const e = Q.film[s.qi]; cq = { cast: e.cast, opts: e.opts }; if (host || s.revealed) cq.ans = e.ans; }
+    // Newlywed Guide: host-only note for the current question (optional `g` field in questions.js)
+    if (cq && host) {
+      const cur = r === 1 && s.q ? Q.grid.cats[s.q.c].qs[s.q.i] : r >= 2 && r <= 5 ? this.questionList(r)[s.qi] : null;
+      if (cur && cur.g) cq.guide = cur.g;
+    }
     v.cq = cq;
     // answers visibility
     if (host || (s.revealed && role === 'presenter')) v.answers = s.answers;

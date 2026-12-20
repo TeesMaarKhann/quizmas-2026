@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let ws, S = null, prev = null, off = 0, hostTab = 'game', guideOpen = false, startMode = null, pairSel = { teams: ['', '', ''], pairs: ['', ''] };
+let ws, S = null, prev = null, off = 0, hostTab = 'game',  startMode = null, pairSel = { teams: ['', '', ''], pairs: ['', ''] };
 let me = null; try { me = JSON.parse(localStorage.getItem('q26') || 'null'); } catch {}
 const saveMe = () => localStorage.setItem('q26', JSON.stringify(me));
 const logout = () => { localStorage.removeItem('q26'); me = null; S = null; try { ws.onclose = null; ws.close(); } catch {} render(); };
@@ -212,15 +212,14 @@ function pairGrid() {
 
 /* ---------- host ---------- */
 const D = (a, o = {}) => `data-do="${a}" ${Object.entries(o).map(([k, v]) => `data-${k}='${esc(typeof v === 'string' ? v : JSON.stringify(v))}'`).join(' ')}`;
-// Text shown in the host's "Newlywed Guide" pop-up. Edit freely; blank lines separate paragraphs.
-const NEWLYWED_GUIDE = `Newlywed Guide\n\n(Add your quirks and notes here.)`;
-function guideModal() {
-  return `<div class="modal"><div class="backdrop" ${D('guideclose')}></div><div class="card modal-box"><h3>Newlywed Guide</h3>${NEWLYWED_GUIDE.replace(/^Newlywed Guide\n\n/, '').split(/\n\n/).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('')}<button class="peach" ${D('guideclose')}>Close</button></div></div>`;
+function guideCard() {
+  const cq = S.cq; if (!cq || S.round < 1 || S.round > 5) return '';
+  return `<div class="card guide"><h3>💍 Newlywed Guide</h3>${cq.guide ? cq.guide.split(/\n\n/).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="muted">No guide added for this question.</p>'}</div>`;
 }
 function hostView() {
   const tabs = ['game', 'players', 'extras'];
-  return `<div class="host"><div class="tabs"><button class="peach" ${D('guide')}>💍 Newlywed Guide</button>${tabs.map((t) => `<button class="${hostTab === t ? 'on' : ''}" ${D('tab', { t })}>${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
-  ${guideOpen ? guideModal() : ''}${hostTab === 'game' ? `<div class="hcols"><div class="hmain">${hostGame()}</div>${hostScores()}</div>` : hostTab === 'players' ? hostPlayers() : hostExtras()}</div>`;
+  return `<div class="host"><div class="tabs">${tabs.map((t) => `<button class="${hostTab === t ? 'on' : ''}" ${D('tab', { t })}>${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
+  ${hostTab === 'game' ? `<div class="hcols"><div class="hmain">${hostGame()}${guideCard()}</div>${hostScores()}</div>` : hostTab === 'players' ? hostPlayers() : hostExtras()}</div>`;
 }
 function hostScores() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
@@ -312,8 +311,6 @@ document.addEventListener('click', (e) => {
     case 'buzz': buzzSound(S.pid); if (navigator.vibrate) navigator.vibrate(60); send({ t: 'buzz' }); break;
     case 'ans': send({ t: 'answer', v: el.dataset.v === 'true' ? true : el.dataset.v === 'false' ? false : isNaN(el.dataset.v) ? el.dataset.v : Number(el.dataset.v) }); break;
     case 'guess': { const v = $('#guess').value; if (v !== '') send({ t: 'answer', v: Number(v) }); break; }
-    case 'guide': guideOpen = true; render(); break;
-    case 'guideclose': guideOpen = false; render(); break;
     case 'tab': hostTab = el.dataset.t; render(); break;
     case 'round': send({ t: 'round', n: P('n') }); break;
     case 'tile': send({ t: 'tile', c: P('c'), i: P('i') }); break;
