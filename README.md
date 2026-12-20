@@ -7,9 +7,16 @@ A live quiz game with one URL and three roles:
 - **Host / TeesMaarKhann** (iPad): subtle link top-right, PIN `7747`.
 
 ## Rounds
-1. Grid buzzer (5x5, 10-50 pts, teams of two, timer, host judges) 2. True/False 3. Who is taller (wrong = eliminated)
-4. Guesstimates (host awards +10) 5. Bollywood pairs (secret pairs: TT +10, TF 0, FF -10 each; grid reveal)
-6. Play round (host adds +30/-30 manually, then locks top 4) 7. Finale (per-finalist timers)
+Each round opens on an **Intro** slide (intro + rules, from `src/questions.js`); the host's **Intro** button brings it back.
+1. Griddle (5x5 grid buzzer, 10-50 pts, teams of two, host judges, no timer)
+2. Dino-mite or Dino-might-not (Dino-Might / Dino-Might-Not, +10)
+3. Foot Fetish (who is taller; wrong **or no answer** = eliminated)
+4. Guess-mates (host awards +10 to the closest)
+5. Bollywood Couples (secret pairs: TT +10, TF 0, FF -10 each; grid reveal)
+6. Girls do it, so do Boys / Vyayam (host adds +30/-30 manually, then locks top 4; no timer)
+7. Finale (solve the puzzle on screen, first to solve wins; no timer)
+
+Rounds 2-5 run a 2-minute timer (shown top-right on the presenter screen and on the host screen); rounds 1, 6, 7 have none.
 
 Host tabs: **Game** (round, questions, timer incl. +/-10s), **Players** (score +/-, eliminate/revive, teams & pairs),
 **Extras** (lock buzzers, close question, undo, kick, reset).

@@ -31,4 +31,12 @@ const vp = g.view(A, t); assert(!('pairs' in vp) && !vp.bank);
 h({ t: 'round', n: 4 }); h({ t: 'openQ', qi: 0 }); assert.equal(g.view(A, t).cq.ans, undefined); assert.equal(g.view(H, t).cq.ans, 379);
 // finalize6
 h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
+// intro slides, timers, no-answer elimination (round 3)
+h({ t: 'round', n: 3 }); assert(g.s.intro && g.view(A, t).intro.rules.length && g.view(A, t).hasTimer);
+h({ t: 'openQ', qi: 1 }); assert(!g.s.intro && g.s.timer.remaining === 120000 && g.s.timer.running);
+h({ t: 'intro' }); assert(g.s.intro && !g.s.open);
+h({ t: 'openQ', qi: 1 }); g.handle(C, { t: 'answer', v: 'a' }, t); h({ t: 'reveal' });
+assert(g.s.players[ids[2]].elim === false); assert(g.s.players[ids[0]].elim && g.s.last.out.includes(ids[0]));  // A never answered
+h({ t: 'round', n: 1 }); assert(g.s.intro && !g.view(A, t).hasTimer); h({ t: 'tile', c: 0, i: 0 }); assert(!g.s.timer.running && g.canAnswer(t + 1e9));
+h({ t: 'round', n: 7 }); assert(!g.s.intro && !g.view(A, t).intro && !g.view(A, t).hasTimer);
 console.log('sim ok');

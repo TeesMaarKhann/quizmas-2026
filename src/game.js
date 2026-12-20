@@ -1,7 +1,7 @@
 import Q from './questions.js';
 
 export const PIN = '7747';
-export const ROUNDS = ['Lobby', 'Grid Buzzer', 'True or False', 'Who is Taller?', 'Guesstimates', 'Bollywood Pairs', 'Play Round', 'Finale'];
+export const ROUNDS = ['Lobby', 'Griddle', 'Dino-mite or Dino-might-not', 'Foot Fetish', 'Guess-mates', 'Bollywood Couples', 'Girls do it, so do Boys (Vyayam)', 'Finale'];
 
 export const fresh = () => ({
   round: 0,
@@ -10,6 +10,7 @@ export const fresh = () => ({
   pairs: [],          // round 5 secret pairs
   picks: {},          // pid -> preferred partner pid
   locked: false,
+  intro: false,       // showing the round's intro slide
   elimWrong: true,    // round 3: wrong answer eliminates
   penalty: false,     // round 1: wrong answer costs points
   timer: { running: false, endsAt: 0, remaining: 30000 },
@@ -25,7 +26,6 @@ export const fresh = () => ({
   r5grid: null,
   matches: [],
   finalists: [],
-  fin: {},            // pid -> {ms, endsAt|null}
   seq: 0,
 });
 
@@ -39,7 +39,8 @@ export class Game {
   snapshot() { this.undo.push(JSON.stringify(this.s)); if (this.undo.length > 40) this.undo.shift(); }
   teamOf(pid) { const t = this.s.teams.find((t) => t.includes(pid)); return t || [pid]; }
   questionList(round) { return { 2: Q.tf, 3: Q.taller, 4: Q.guess, 5: Q.film }[round] || []; }
-  secs(round) { return (Q.seconds[round] || 20) * 1000; }
+  hasTimer(round) { return !!Q.seconds[round]; }   // rounds 2-5 only
+  secs(round) { return (Q.seconds[round] || 0) * 1000; }
 
   startTimer(now) { const t = this.s.timer; if (t.running) return; t.running = true; t.endsAt = now + t.remaining; }
   pauseTimer(now) { const t = this.s.timer; if (!t.running) return; t.remaining = clamp(t.endsAt - now); t.running = false; }
@@ -48,14 +49,14 @@ export class Game {
 
   newQuestion(now) {
     const s = this.s;
-    s.buzz = []; s.answers = {}; s.open = true; s.revealed = false; s.last = null;
+    s.buzz = []; s.answers = {}; s.open = true; s.revealed = false; s.last = null; s.intro = false;
     this.resetTimer(this.secs(s.round));
-    this.startTimer(now);
+    if (this.hasTimer(s.round)) this.startTimer(now);
   }
 
   canAnswer(now) {
     const s = this.s;
-    return s.open && !s.locked && !(s.timer.running && now >= s.timer.endsAt);
+    return s.open && !s.locked && !(this.hasTimer(s.round) && s.timer.running && now >= s.timer.endsAt);
   }
 
   // ---------- connection / players ----------
@@ -118,7 +119,8 @@ export class Game {
     if (mutating) this.snapshot();
     switch (m.t) {
       case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
-      case 'round': s.round = m.n; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'round': s.round = m.n; s.intro = !!Q.intros[m.n]; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'intro': { if (!Q.intros[s.round]) return false; s.intro = true; s.open = false; this.pauseTimer(now); return true; }
       case 'tile': {
         if (s.round !== 1) return false;
         s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
@@ -139,7 +141,7 @@ export class Game {
       case 'finalize6': {
         const top = Object.values(s.players).filter((p) => !p.elim).sort((a, b) => b.score - a.score).slice(0, 4).map((p) => p.id);
         s.finalists = top; for (const p of Object.values(s.players)) p.elim = !top.includes(p.id);
-        s.fin = Object.fromEntries(top.map((id) => [id, { ms: 60000, endsAt: null }]));
+        s.intro = false;
         return true;
       }
       case 'draw': {
@@ -168,12 +170,6 @@ export class Game {
         else if (m.op === 'add') this.addTime(m.ms, now); else if (m.op === 'reset') this.resetTimer(m.ms ?? this.secs(s.round));
         return true;
       }
-      case 'fin': { const f = s.fin[m.pid]; if (!f) return false;
-        if (m.op === 'start' && !f.endsAt) f.endsAt = now + f.ms;
-        else if (m.op === 'pause' && f.endsAt) { f.ms = clamp(f.endsAt - now); f.endsAt = null; }
-        else if (m.op === 'add') { if (f.endsAt) f.endsAt += m.ms; else f.ms = clamp(f.ms + m.ms); }
-        else if (m.op === 'reset') { f.ms = m.ms ?? 60000; f.endsAt = null; }
-        return true; }
       case 'lock': s.locked = !!m.v; return true;
       case 'open': s.open = !!m.v; return true;
       case 'cfg': if (m.k === 'elimWrong' || m.k === 'penalty') s[m.k] = !!m.v; return true;
@@ -198,7 +194,7 @@ export class Game {
       const q = Q.taller[s.qi]; if (!q) return false;
       const correct = [], wrong = [], none = [], out = [];
       for (const p of live) {
-        if (!(p.id in s.answers)) { none.push(p.id); continue; }
+        if (!(p.id in s.answers)) { none.push(p.id); if (s.elimWrong) { p.elim = true; out.push(p.id); } continue; }  // no answer in time = eliminated
         if (s.answers[p.id] === q.ans) { correct.push(p.id); pts(s, p.id, Q.points.taller); }
         else { wrong.push(p.id); if (s.elimWrong) { p.elim = true; out.push(p.id); } }
       }
@@ -235,7 +231,8 @@ export class Game {
     const v = {
       t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,
       locked: s.locked, open: s.open, revealed: s.revealed, timer: s.timer, buzz: s.buzz, qi: s.qi, q: s.q, used: s.used,
-      finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
+      finalists: s.finalists, matches: s.matches, last: s.last,
+      hasTimer: this.hasTimer(s.round), hasIntro: !!Q.intros[s.round], intro: s.intro && Q.intros[s.round] ? { title: ROUNDS[s.round], ...Q.intros[s.round] } : null, r5grid: s.r5grid,
       answeredCount: Object.keys(s.answers).length,
     };
     if (host) { Object.assign(v, { pairs: s.pairs, picks: s.picks, elimWrong: s.elimWrong, penalty: s.penalty, cfg: { total: { 2: Q.tf.length, 3: Q.taller.length, 4: Q.guess.length, 5: Q.film.length } } }); }
