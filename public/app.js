@@ -175,7 +175,7 @@ function presenterView() {
   const r = S.round, cq = S.cq, l = S.last || {};
   let m = '';
   if (r === 0) {
-    m = `<div class="center card" style="padding:3rem"><h1 style="font-size:3.5rem">Quizmas 2026</h1><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
+    m = `<div class="center card" style="padding:3rem"><p class="serif" style="font-size:2rem;letter-spacing:.3em;text-transform:uppercase;color:var(--peach);margin:0">Welcome to</p><h1 style="font-size:clamp(3rem,7vw,5.5rem);margin:.1em 0">Quizmas 2026</h1><p class="serif" style="font-size:2rem;font-style:italic;margin:.2em 0 1rem">One day I will write for Splitsvilla</p><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
     ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
   } else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
