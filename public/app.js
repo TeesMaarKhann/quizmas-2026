@@ -84,7 +84,16 @@ function render() {
   else html = playerView();
   // avoid clobbering typing: skip re-render of start form while typing
   if (!me && app.querySelector('input:focus')) return;
+  const old = {};
+  app.querySelectorAll('.lb .p[data-pid]').forEach((el) => { old[el.dataset.pid] = { y: el.getBoundingClientRect().top, sc: el.dataset.sc }; });
   app.innerHTML = html;
+  // animate leaderboard rows sliding to their new rank (FLIP)
+  app.querySelectorAll('.lb .p[data-pid]').forEach((el) => {
+    const o = old[el.dataset.pid]; if (!o) return;
+    const dy = o.y - el.getBoundingClientRect().top;
+    if (dy) { el.style.transition = 'none'; el.style.transform = `translateY(${dy}px)`; el.style.zIndex = 2; el.getBoundingClientRect(); el.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; }
+    if (o.sc !== el.dataset.sc) el.classList.add(Number(el.dataset.sc) > Number(o.sc) ? 'up' : 'down');
+  });
   if (keep.guess !== undefined && $('#guess')) $('#guess').value = keep.guess;
   document.querySelectorAll('[data-sel]').forEach((el) => { const [k, i] = el.dataset.sel.split('.'); el.value = pairSel[k][i] || ''; });
 }
@@ -159,7 +168,7 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.gameName)}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
+  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.gameName)}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function presenterView() {
