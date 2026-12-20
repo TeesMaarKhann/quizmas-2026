@@ -209,7 +209,7 @@ function presenterView() {
     m = `<div class="center" style="min-height:60vh"><div class="reveal" style="font-size:clamp(4rem,12vw,10rem)">Vyayam</div></div>`;
   } else {
     const fs = S.finalists.length ? S.finalists : [];
-    m = `<div class="card center"><h1>The Finale</h1><div class="timer" data-timer style="font-size:clamp(4rem,10vw,8rem)"></div><div class="faces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
+    m = `<div class="card center"><h1>The Finale</h1><div class="timer" data-timer style="font-size:clamp(4rem,10vw,8rem)"></div><div class="faces finalfaces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
   return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div>${leaderboard()}</div>`;
 }
@@ -270,13 +270,9 @@ function hostGame() {
       <button class="peach" ${S.r5grid ? 'disabled' : ''} ${D('finalize5')}>Finish round &amp; reveal pairs grid</button></div>`;
     if (r === 3) b += `<div class="card row"><label><input type="checkbox" ${S.elimWrong ? 'checked' : ''} ${D('cfgc', { k: 'elimWrong' })} style="width:auto"> Wrong answer eliminates</label></div>`;
   } else if (r === 6) {
-    b = `<div class="card"><p>Top 4 right now: ${[...S.players].filter((p) => !p.elim).sort((a, b) => b.score - a.score).slice(0, 4).map((p) => esc(p.gameName) + ' (' + p.score + ')').join(', ')}</p>
-      <div class="row"><button ${D('draw6')}>🎲 Draw matches</button></div>
-      ${S.matches.map((mt) => `<p class="serif" style="font-size:1.5rem">${esc(name(mt[0]))} vs ${esc(name(mt[1]))}</p>`).join('')}
-      <p class="muted">Add points manually with +10 / −10 on the scores panel.</p>
-      <button class="peach" ${D('finalize6')}>Lock top 4 → Finale (eliminates the rest)</button></div>`;
+    b = `<div class="card"><h3>Pick the finalists</h3><p class="muted">Add players to the Finale by hand. Add points with the scores panel.</p>${S.players.map((p) => { const on = S.finalists.includes(p.id); return `<div class="hp"><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${p.score} pts</span></span><button class="sm ${on ? 'pine' : 'ghost'}" ${D('fnl', { pid: p.id, v: !on })}>${on ? '✓ In the Finale' : '+ Add to Finale'}</button></div>`; }).join('') || '<p class="muted">Nobody yet</p>'}</div>`;
   } else {
-    b = timerBar() + `<div class="card"><h3>Finalists</h3><div class="chips">${S.finalists.map((id) => `<span class="chip">${esc(name(id))}</span>`).join('') || '<p class="muted">Finish Round 6 first.</p>'}</div></div>`;
+    b = timerBar() + `<div class="card"><h3>Finalists</h3><div class="chips">${S.finalists.map((id) => `<span class="chip">${esc(name(id))}</span>`).join('') || '<p class="muted">Pick finalists in the Play round first.</p>'}</div></div>`;
   }
   return roundBtns + b;
 }
@@ -333,6 +329,7 @@ document.addEventListener('click', (e) => {
     case 'reveal': send({ t: 'reveal' }); break;
     case 'award': send({ t: 'award', pid: el.dataset.pid }); break;
     case 'tm': send({ t: 'timer', op: el.dataset.op, ms: el.dataset.ms ? Number(el.dataset.ms) : undefined }); break;
+    case 'fnl': send({ t: 'finalist', pid: el.dataset.pid, v: el.dataset.v === 'true' }); break;
     case 'fin': send({ t: 'fin', pid: el.dataset.pid, op: el.dataset.op, ms: el.dataset.ms ? Number(el.dataset.ms) : undefined }); break;
     case 'sc': send({ t: 'score', pid: el.dataset.pid, d: Number(el.dataset.d) }); break;
     case 'scp': { const d = Number(prompt('Points to add (negative to subtract):', '10')); if (d) send({ t: 'score', pid: el.dataset.pid, d }); break; }

@@ -136,6 +136,10 @@ export class Game {
         if (s.round !== 1) return false;
         s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
       }
+      case 'finalist': { // host hand-picks who plays the Finale
+        if (!s.players[m.pid]) return false;
+        s.finalists = s.finalists.filter((x) => x !== m.pid); if (m.v) s.finalists.push(m.pid); return true;
+      }
       case 'closeQ': // round 1: put the question away and show the grid again
         if (s.round !== 1) return false;
         this.pauseTimer(now); s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.last = null; return true;
