@@ -180,7 +180,7 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span>${avatar(p, i < 4 ? 'lg' + (i === 0 ? ' first' : '') : '')}<span class="dot ${p.online ? 'on' : ''}"></span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
+  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}"><span class="rank">${i + 1}</span>${avatar(p, 'lg')}<span class="dot ${p.online ? 'on' : ''}"></span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function presenterView() {
