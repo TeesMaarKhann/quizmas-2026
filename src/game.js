@@ -4,7 +4,7 @@ export const PIN = '7747';
 export const ROUNDS = ['Lobby', 'Grid Buzzer', 'True or False', 'Who is Taller?', 'Guesstimates', 'Bollywood Pairs', 'Play Round', 'Finale'];
 
 // Final players: if a player's real name starts with one of these, the presenter/player screens
-// fall back to public/img/players/<name>.jpg when they haven't uploaded their own photo.
+// show public/img/players/<name>.jpg as their photo.
 export const FINAL = ['vedant', 'ishita', 'aaryan', 'tejas', 'aneesh', 'kanaka', 'nishad', 'krisha', 'atharva', 'sharmishta', 'isha', 'madhumita', 'aalok'];
 const picOf = (realName) => { const f = String(realName || '').trim().toLowerCase().split(/\s+/)[0].replace(/[^a-z]/g, ''); return FINAL.includes(f) ? 'img/players/' + f + '.jpg' : undefined; };
 
@@ -97,12 +97,6 @@ export class Game {
   playerAct(pid, m, now) {
     const s = this.s; const p = s.players[pid];
     if (!p) return false;
-    if (m.t === 'photo') {
-      const d = m.d;
-      if (d === null) { delete p.photo; return true; }
-      if (typeof d !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d) || d.length > 60000) return false;
-      p.photo = d; return true;
-    }
     if (m.t === 'pick') { s.picks[pid] = m.pid && s.players[m.pid] && m.pid !== pid ? m.pid : null; return true; }
     if (p.elim && s.round !== 0) return false;
     if (m.t === 'buzz') {
@@ -242,8 +236,7 @@ export class Game {
     const online = new Set(this.onlineIds || []);
     const players = Object.values(s.players).map((p) => ({
       id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
-      photo: (role === 'presenter' || p.id === meta.pid) ? p.photo : undefined,
-      pic: (role === 'presenter' || p.id === meta.pid) ? picOf(p.realName) : undefined,
+            pic: (role === 'presenter' || p.id === meta.pid) ? picOf(p.realName) : undefined,
     }));
     const v = {
       t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,

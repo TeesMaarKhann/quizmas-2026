@@ -12,22 +12,10 @@ const slug = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const photo = (n, cls = '') => `<div class="ph ${cls}"><img src="img/${slug(n)}.jpg" alt="" onerror="this.remove()"><span style="position:absolute"></span>${esc(String(n)[0] || '?')}</div>`;
 
 const avatar = (p, cls = '') => {
-  const src = p.photo || p.pic;
+  const src = p.pic;
   return `<div class="av ${cls}">${esc(String(p.gameName || '?')[0].toUpperCase())}${src ? `<img src="${src}" alt="" onerror="this.remove()">` : ''}</div>`;
 };
-function resizePhoto(file) {
-  return new Promise((res, rej) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const N = 160, c = document.createElement('canvas'); c.width = c.height = N;
-      const s = Math.min(img.width, img.height);
-      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, N, N);
-      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.72));
-    };
-    img.onerror = rej; img.src = url;
-  });
-}
-let pendingPhoto = null, qDismissed = null;
+let qDismissed = null;
 
 /* ---------- connection ---------- */
 function connect() {
@@ -38,7 +26,7 @@ function connect() {
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (m.t === 'state') { prev = S; S = m; off = m.now - Date.now(); onState(); render(); }
-    else if (m.t === 'joined') { me.pid = m.pid; saveMe(); if (pendingPhoto) { send({ t: 'photo', d: pendingPhoto }); pendingPhoto = null; } }
+    else if (m.t === 'joined') { me.pid = m.pid; saveMe(); }
     else if (m.t === 'badpin') { alert('Wrong PIN'); logout(); }
     else if (m.t === 'nojoin') { logout(); }
   };
@@ -171,7 +159,7 @@ function playerView() {
   const rank = [...S.players].sort((x, y) => y.score - x.score).findIndex((p) => p.id === my.id) + 1;
   return `<div class="player" style="padding-bottom:120px"><div class="pbar"><div class="serif" style="font-size:1.1rem;color:var(--peach)">${esc(S.rounds[r])}</div></div>${body}
   <button class="ghost sm" data-do="logout" style="margin-top:auto;align-self:center">Leave</button></div>
-  <div class="mebar"><div class="me"><label class="avl" title="Change photo">${avatar(my, 'md')}<input id="pf2" type="file" accept="image/*" capture="user" hidden></label><div><b style="font-size:1.15rem">${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">Rank ${rank} of ${S.players.length}</div></div><div class="score">${my.score}</div></div></div>
+  <div class="mebar"><div class="me">${avatar(my, 'md')}<div><b style="font-size:1.15rem">${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">Rank ${rank} of ${S.players.length}</div></div><div class="score">${my.score}</div></div></div>
   ${my.elim && r !== 0 ? '<div class="out"><div><h1>Eliminated 🎄</h1><p>Sit tight — the host can bring you back.</p></div></div>' : ''}`;
 }
 const wait = () => '<div class="card center"><h3>Waiting for the next question…</h3></div>';
@@ -305,17 +293,8 @@ function hostExtras() {
 }
 
 /* ---------- events ---------- */
-document.addEventListener('change', async (e) => {
+document.addEventListener('change', (e) => {
   const el = e.target;
-  if (el.id === 'pf' || el.id === 'pf2') {
-    const f = el.files && el.files[0]; if (!f) return;
-    try {
-      const d = await resizePhoto(f);
-      if (el.id === 'pf') { pendingPhoto = d; const v = $('#pvw'); v.textContent = ''; v.style.backgroundImage = `url(${d})`; }
-      else send({ t: 'photo', d });
-    } catch { alert('Could not read that photo'); }
-    return;
-  }
   if (el.dataset && el.dataset.do === 'pick') send({ t: 'pick', pid: el.value || null });
   else if (el.dataset && el.dataset.do === 'sel') pairSel[el.dataset.kind][el.dataset.i] = el.value;
   else if (el.dataset && el.dataset.do === 'cfgc') send({ t: 'cfg', k: el.dataset.k, v: el.checked });
