@@ -154,11 +154,12 @@ function playerView() {
   if (!my) return `<div class="start center"><h2>Reconnecting…</h2></div>`;
   const r = S.round, cq = S.cq;
   let body = '';
-  if (r === 0 || r === 1) {
+  if (S.intro && S.introText) body = introCard(false);
+  else if (r === 0 || r === 1) {
     const first = S.buzz[0], mineIn = S.buzz.includes(my.id);
     const team = S.teams.find((t) => t.includes(my.id));
     const live = r === 1 && S.q;
-    body = `<div class="card center">${live ? `<div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div><div class="timer" data-timer></div>` : `<h3>${r === 0 ? 'Waiting for the host…' : 'Get ready'}</h3>`}
+    body = `<div class="card center">${live ? `<div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div>` : `<h3>${r === 0 ? 'Waiting for the host…' : 'Get ready'}</h3>`}
       ${team ? `<p>Your partner: <b>${team.filter((id) => id !== my.id).map(name).map(esc).join(' + ')}</b></p>` : ''}
       <button class="buzzer ${live && S.open && !S.locked && !mineIn && !my.elim ? '' : 'off'}" data-do="buzz"><svg class="bell" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset=".25" stop-color="#f6d77a"/><stop offset=".5" stop-color="#ffefb0"/><stop offset=".75" stop-color="#d9a73a"/><stop offset="1" stop-color="#7a4d0e"/></linearGradient><radialGradient id="cl" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#9b6a17"/></radialGradient><radialGradient id="rb" cx=".4" cy=".3"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#9c1f1f"/></radialGradient></defs><ellipse cx="100" cy="208" rx="62" ry="8" fill="#0007"/><g class="swing"><path d="M100 28c-14 0-22 10-22 24 0 8-2 14-6 28-6 22-22 40-34 56-4 5-2 12 5 12h114c7 0 9-7 5-12-12-16-28-34-34-56-4-14-6-20-6-28 0-14-8-24-22-24z" fill="url(#bg)" stroke="#6b4309" stroke-width="2"/><path d="M60 150c26 8 54 8 80 0" fill="none" stroke="#8a5a12" stroke-width="3" opacity=".6"/><path d="M84 60c-4 20-10 44-26 76" fill="none" stroke="#fff8d6" stroke-width="5" stroke-linecap="round" opacity=".65"/><ellipse cx="100" cy="172" rx="58" ry="9" fill="#8a5a12"/><ellipse cx="100" cy="169" rx="56" ry="7" fill="#e8bb55"/><circle cx="100" cy="184" r="14" fill="url(#cl)" stroke="#6b4309" stroke-width="1.5"/><path d="M100 36c-16-22-44-18-40 0 4 14 30 10 40 0zM100 36c16-22 44-18 40 0-4 14-30 10-40 0z" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><path d="M100 38l-14 30M100 38l14 30" stroke="#b72b2b" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="38" r="9" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><g transform="translate(70 70)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><g transform="translate(110 70) scale(-1 1)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><circle cx="97" cy="76" r="5" fill="#d33"/><circle cx="106" cy="78" r="5" fill="#d33"/></g></svg><span class="bl">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'RING!'}</span></button>
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
@@ -196,42 +197,47 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>Leaderboard</h3>${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.gameName)}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div>`;
+  return `<div class="card lb"><h3>Leaderboard</h3><div class="lbl">${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="av"><span>${esc(String(p.gameName)[0] || '?')}</span><img src="img/${p.pk || slug(p.gameName)}.jpg" alt="" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='img/'+'${slug(p.gameName)}.jpg'}else{this.remove()}"></span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
+function introCard(big) {
+  const t = S.introText; if (!t) return '';
+  return `<div class="card center intro" ${big ? '' : 'style="padding:1rem"'}><div class="tag">Intro &amp; rules</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.intro)}</p>${t.rules.length ? `<h3>Rules</h3><ul>${t.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
+}
 function presenterView() {
   const r = S.round, cq = S.cq, l = S.last || {};
   let m = '';
-  if (r === 0) {
+  if (S.intro && S.introText) m = introCard(true);
+  else if (r === 0) {
     m = `<div class="center card" style="padding:3rem"><p class="serif" style="font-size:2rem;letter-spacing:.3em;text-transform:uppercase;color:var(--peach);margin:0">Welcome to</p><h1 style="font-size:clamp(3rem,7vw,5.5rem);margin:.1em 0">Quizmas 2026</h1><p class="serif" style="font-size:2rem;font-style:italic;margin:.2em 0 1rem">One day I will write for Splitsvilla</p><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
     ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
   } else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
-    if (cq) m += `<div class="qpop-wrap"><div class="card center qpop"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div><div class="timer" data-timer></div>
+    if (cq) m += `<div class="qpop-wrap"><div class="card center qpop"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div>
       ${S.revealed && cq.a ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.a)}</div>${l.ok && l.who ? `<div class="chips">${resultChips([l.who], 'ok')}</div>` : ''}` : ''}
       <div class="buzzlist chips">${S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('')}</div></div></div>`;
   } else if (r === 2) {
-    m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="qtext">${esc(cq.text)}</div>
+    m = cq ? `<div class="card center"><div class="qtext">${esc(cq.text)}</div>
       ${S.revealed ? `<div class="tag">Answer</div><div class="reveal">${cq.a ? 'TRUE' : 'FALSE'}</div><h3>Got it</h3><div class="chips">${resultChips(l.correct, 'ok')}</div><h3>Missed</h3><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">True or False?</div>';
   } else if (r === 3) {
-    m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="faces">${['a', 'b'].map((k) => `<div class="face ${S.revealed && cq.ans === k ? 'win' : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('')}</div>
+    m = cq ? `<div class="card center"><div class="faces">${['a', 'b'].map((k) => `<div class="face ${S.revealed && cq.ans === k ? 'win' : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('')}</div>
       ${S.revealed ? `<h3>Eliminated</h3><div class="chips">${resultChips(l.out, 'bad') || '<span class="muted">Nobody!</span>'}</div><h3>Correct</h3><div class="chips">${resultChips(l.correct, 'ok')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Who is taller?</div>';
   } else if (r === 4) {
     const rows = S.revealed && l.answers ? Object.entries(l.answers).map(([id, v]) => ({ id, v })) : []; // vibe round: every answer shown as typed, no ranking
-    m = cq ? `<div class="card center"><div class="timer" data-timer></div><div class="qtext">${esc(cq.text)}</div>
+    m = cq ? `<div class="card center"><div class="qtext">${esc(cq.text)}</div>
       ${S.revealed ? `<div class="chips">${rows.map((x) => `<span class="chip" style="font-size:1.6rem;padding:.4em 1em">${esc(name(x.id))}: <b>${esc(x.v)}</b></span>`).join('')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Guesstimates</div>';
   } else if (r === 5) {
     if (S.r5 && S.r5.show) m = r5Screen(S.r5);
     else if (S.r5grid) m = pairGrid();
-    else m = cq ? `<div class="card center"><div class="timer" data-timer></div><h3>Guess the film from the cast</h3><div class="qtext">${esc(cq.cast)}</div>
+    else m = cq ? `<div class="card center"><h3>Guess the film from the cast</h3><div class="qtext">${esc(cq.cast)}</div>
       <div class="chips">${cq.opts.map((o, i) => `<span class="chip ${S.revealed && cq.ans === i ? 'ok' : ''}" style="font-size:1.4rem">${esc(o)}</span>`).join('')}</div>${S.revealed ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.opts[cq.ans])}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Bollywood Pairs</div>';
   } else if (r === 6) {
     m = `<div class="center" style="min-height:60vh;gap:.4rem"><div class="reveal" style="font-size:clamp(3rem,9vw,7rem)">Vyayam</div>${S.finalists.length ? `<div class="faces finalfaces" style="margin-top:1rem">${S.finalists.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('')}</div>` : ''}</div>`;
   } else {
     const fs = S.finalists.length ? S.finalists : [];
-    m = `<div class="card center"><h1>The Finale</h1><div class="timer" data-timer style="font-size:clamp(4rem,10vw,8rem)"></div><div class="faces finalfaces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
+    m = `<div class="card center"><h1>The Finale</h1><div class="faces finalfaces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
-  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div>${leaderboard()}</div>`;
+  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div><div class="side">${r >= 2 && r <= 5 && !S.intro ? '<div class="card center timerbox"><div class="timer" data-timer></div></div>' : ''}${leaderboard()}</div></div>`;
 }
 function r5Phone(me) {
   const sg = (x) => (x > 0 ? '+' + x : String(x));
@@ -284,6 +290,7 @@ function timerBar() {
 function hostGame() {
   const r = S.round, cq = S.cq, l = S.last || {};
   let b = '';
+  const introBar = r >= 1 ? (S.intro ? `<div class="card row" style="border-color:var(--gold)"><span class="grow">📜 <b>Intro &amp; rules are on screen.</b> Start when everyone has read them.</span><button class="peach" ${D('intro', { v: false })}>▶ Start round</button></div>` : `<div class="row"><button class="sm ghost" ${D('intro', { v: true })}>📜 Show intro &amp; rules</button></div>`) : '';
   const roundBtns = `<div class="rounds">${S.rounds.map((n, i) => `<button class="${r === i ? 'on' : ''}" ${D('round', { n: i })}>${i}. ${n}</button>`).join('')}</div>`;
   const qlist = (key, label) => { const n = S.cfg.total[r]; return `<div class="row">${Array.from({ length: n }, (_, i) => `<button class="sm ${S.qi === i ? 'peach' : 'ghost'}" ${D('openQ', { qi: i })}>${label} ${i + 1}</button>`).join('')}</div>`; };
   const ansList = () => Object.entries(S.answers || {}).map(([id, v]) => `<span class="chip">${esc(name(id))}: ${esc(r === 3 && cq ? cq[v] : v)}</span>`).join('');
@@ -293,7 +300,6 @@ function hostGame() {
     if (cq) b = `<div class="card"><div class="muted">${esc(cq.cat)} · ${cq.val}</div><h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${esc(cq.text)}</h3><div class="ans">Answer: ${esc(cq.a)}</div>
       <p>Buzz order: ${S.buzz.map((id, i) => `<span class="chip ${i === 0 ? 'ok' : ''}">${i + 1}. ${esc(name(id))}</span>`).join('') || '<span class="muted">nobody yet</span>'}</p>
       <div class="row"><button class="pine" ${S.buzz.length ? '' : 'disabled'} ${D('judge', { ok: true })}>✔ Correct</button><button ${D('judge', { ok: false })}>✘ Wrong / next buzzer</button><button class="ghost" ${D('clearBuzz')}>Clear buzzes</button><button class="ghost" ${D('reveal')}>Reveal answer</button><button class="peach" ${D('closeQ')}>▦ Back to grid</button></div></div>` + b;
-    b = timerBar() + b;
   } else if (r >= 2 && r <= 5) {
     const label = { 2: 'Q', 3: 'Q', 4: 'Q', 5: 'Q' }[r];
     b = timerBar() + `<div class="card">${qlist(r, label)}</div>`;
@@ -318,9 +324,9 @@ function hostGame() {
   } else if (r === 6) {
     b = `<div class="card"><h3>Pick the finalists</h3><p class="muted">Add players to the Finale by hand. Add points with the scores panel.</p>${S.players.map((p) => { const on = S.finalists.includes(p.id); return `<div class="hp"><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${p.score} pts</span></span><button class="sm ${on ? 'pine' : 'ghost'}" ${D('fnl', { pid: p.id, v: !on })}>${on ? '✓ In the Finale' : '+ Add to Finale'}</button></div>`; }).join('') || '<p class="muted">Nobody yet</p>'}</div>`;
   } else {
-    b = timerBar() + `<div class="card"><h3>Finalists</h3><div class="chips">${S.finalists.map((id) => `<span class="chip">${esc(name(id))}</span>`).join('') || '<p class="muted">Pick finalists in the Play round first.</p>'}</div></div>`;
+    b = `<div class="card"><h3>Finalists</h3><div class="chips">${S.finalists.map((id) => `<span class="chip">${esc(name(id))}</span>`).join('') || '<p class="muted">Pick finalists in the Play round first.</p>'}</div></div>`;
   }
-  return roundBtns + b;
+  return roundBtns + introBar + (S.intro ? '' : b);
 }
 function hostPlayers() {
   // Tap-to-pair: tap two un-paired players and they become partners. Paired players leave the picker, so nobody can be picked twice.
@@ -383,6 +389,7 @@ document.addEventListener('click', (e) => {
     case 'award': send({ t: 'award', pid: el.dataset.pid }); break;
     case 'tm': send({ t: 'timer', op: el.dataset.op, ms: el.dataset.ms ? Number(el.dataset.ms) : undefined }); break;
     case 'guidetoggle': guideShown[S.round] = !guideShown[S.round]; render(); break;
+    case 'intro': send({ t: 'intro', v: el.dataset.v === 'true' }); break;
     case 'r5p': send({ t: 'r5partners', i: Number(el.dataset.i) }); break;
     case 'r5a': send({ t: 'r5answers', i: Number(el.dataset.i) }); break;
     case 'r5b': send({ t: 'r5back' }); break;

@@ -1,7 +1,7 @@
 import Q from './questions.js';
 
 export const PIN = '7747';
-export const ROUNDS = ['Lobby', 'Grid Buzzer', 'True or False', 'Who is Taller?', 'Guesstimates', 'Bollywood Pairs', 'Play Round', 'Finale'];
+export const ROUNDS = ['Lobby', 'Griddle', 'Dino-mite or Dino-might-not', 'Foot Fetish', 'Guestimates', 'Bollywood Couples', 'Girls do it so do Boys', 'Finale'];
 
 export const fresh = () => ({
   round: 0,
@@ -24,6 +24,7 @@ export const fresh = () => ({
   last: null,         // result of last reveal
   r5grid: null,
   r5rev: {},          // pair index -> { p: partners revealed, a: answers revealed }
+  intro: false,       // true = the round's intro and rules are on screen
   r5cur: null,        // pair index currently on the presenter screen
   matches: [],
   finalists: [],
@@ -41,7 +42,7 @@ export class Game {
   snapshot() { this.undo.push(JSON.stringify(this.s)); if (this.undo.length > 40) this.undo.shift(); }
   teamOf(pid) { const t = this.s.teams.find((t) => t.includes(pid)); return t || [pid]; }
   questionList(round) { return { 2: Q.tf, 3: Q.taller, 4: Q.guess, 5: Q.film }[round] || []; }
-  secs(round) { return (Q.seconds[round] || 20) * 1000; }
+  secs(round) { return (Q.seconds[round] || 0) * 1000; } // 0 = this round has no timer
 
   startTimer(now) { const t = this.s.timer; if (t.running) return; t.running = true; t.endsAt = now + t.remaining; }
   pauseTimer(now) { const t = this.s.timer; if (!t.running) return; t.remaining = clamp(t.endsAt - now); t.running = false; }
@@ -52,7 +53,7 @@ export class Game {
     const s = this.s;
     s.buzz = []; s.answers = {}; s.open = true; s.revealed = false; s.last = null;
     this.resetTimer(this.secs(s.round));
-    this.startTimer(now);
+    if (this.secs(s.round) > 0) this.startTimer(now);
   }
 
   canAnswer(now) {
@@ -133,10 +134,11 @@ export class Game {
       case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
       case 'round': // elimination in round 3 only lasts for round 3: everyone is back from round 4 on
         if (s.round === 3 && m.n !== 3) for (const p of Object.values(s.players)) if (p.elimR3) { p.elim = false; delete p.elimR3; }
-        s.round = m.n; s.r5cur = null; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+        s.round = m.n; s.r5cur = null; s.intro = m.n >= 1; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'intro': s.intro = !!m.v; return true; // host shows / hides the intro and rules
       case 'tile': {
         if (s.round !== 1) return false;
-        s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
+        s.intro = false; s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
       }
       case 'finalist': { // host hand-picks who plays the Finale
         if (!s.players[m.pid]) return false;
@@ -145,7 +147,7 @@ export class Game {
       case 'closeQ': // round 1: put the question away and show the grid again
         if (s.round !== 1) return false;
         this.pauseTimer(now); s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.last = null; return true;
-      case 'openQ': s.qi = m.qi; this.newQuestion(now); return true;
+      case 'openQ': s.intro = false; s.qi = m.qi; this.newQuestion(now); return true;
       case 'judge': { // round 1
         if (s.round !== 1 || !s.q) return false;
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
@@ -236,7 +238,7 @@ export class Game {
       const q = Q.taller[s.qi]; if (!q) return false;
       const correct = [], wrong = [], none = [], out = [];
       for (const p of live) {
-        if (!(p.id in s.answers)) { none.push(p.id); continue; }
+        if (!(p.id in s.answers)) { none.push(p.id); if (s.elimWrong) { p.elim = true; p.elimR3 = true; out.push(p.id); } continue; } // no answer in time = eliminated too
         if (s.answers[p.id] === q.ans) { correct.push(p.id); pts(s, p.id, Q.points.taller); }
         else { wrong.push(p.id); if (s.elimWrong) { p.elim = true; p.elimR3 = true; out.push(p.id); } }
       }
@@ -281,7 +283,7 @@ export class Game {
     const s = this.s; const role = meta.role; const host = role === 'host';
     const online = new Set(this.onlineIds || []);
     const players = Object.values(s.players).map((p) => ({
-      id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
+      id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, pk: role === 'presenter' ? String(p.realName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
     }));
     const v = {
       t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,
@@ -300,6 +302,8 @@ export class Game {
     else if (r === 3 && s.qi >= 0) { const e = Q.taller[s.qi]; cq = { a: e.a, b: e.b }; if (host || s.revealed) cq.ans = e.ans; }
     else if (r === 4 && s.qi >= 0) { const e = Q.guess[s.qi]; cq = { text: e.q }; if (host || s.revealed) cq.ans = e.ans; }
     else if (r === 5 && s.qi >= 0) { const e = Q.film[s.qi]; cq = { cast: e.cast, opts: e.opts }; if (host || s.revealed) cq.ans = e.ans; }
+    if (s.intro && Q.intros && Q.intros[r]) v.introText = Q.intros[r];
+    v.intro = !!s.intro;
     if (host) v.guide = (Q.guides || {})[r] || ''; // Newlywed Guide for the current round (host only)
     v.cq = cq;
     // answers visibility
