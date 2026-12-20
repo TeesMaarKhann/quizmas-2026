@@ -42,6 +42,8 @@ function tone(f, d = .25, type = 'sine', vol = .15, at = 0) {
 }
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const buzzSound = (id) => { const f = 330 + (hash(id) % 8) * 55; tone(f, .35, 'square', .12); tone(f * 1.5, .25, 'square', .08, .08); };
+const plusSound = () => { tone(784, .18, 'triangle', .18); tone(1175, .3, 'triangle', .16, .09); };
+const minusSound = () => { tone(330, .18, 'sawtooth', .12); tone(196, .35, 'sawtooth', .12, .1); };
 const jingle = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .1, i * .1));
 const sad = () => [392, 330, 262].forEach((f, i) => tone(f, .3, 'sine', .1, i * .14));
 const cv = $('#confetti'); const cx = cv.getContext('2d'); let parts = [];
@@ -60,6 +62,10 @@ function stepConf() {
 function onState() {
   if (!prev) return;
   const role = S.role;
+  // every + / − on a score makes a sound (rising ding for plus, low drop for minus)
+  { const pm = Object.fromEntries(prev.players.map((p) => [p.id, p.score]));
+    const ds = S.players.filter((p) => p.id in pm && (role === 'player' ? p.id === S.pid : true)).map((p) => p.score - pm[p.id]).filter((d) => d);
+    if (ds.some((d) => d > 0)) plusSound(); else if (ds.length) minusSound(); }
   if (role === 'presenter' && S.buzz.length > prev.buzz.length) buzzSound(S.buzz[S.buzz.length - 1]);
   if ((role === 'presenter' || role === 'player') && S.revealed && !prev.revealed) {
     const l = S.last || {};
