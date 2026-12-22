@@ -306,9 +306,9 @@ function hostGame() {
   if (r === 0) b = `<div class="card"><p>Lobby open. ${S.players.length} player(s) joined. Assign teams via <b>Manage players &amp; teams</b>, then pick a round above.</p></div>`;
   else if (r === 1) {
     b = `<div class="hgrid">${S.bank.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.bank.grid.map((c, ci) => `<button class="t sm ${S.used[ci + '-' + i] ? 'used ghost' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'peach' : ''}" ${D('tile', { c: ci, i })}>${(i + 1) * 10}</button>`).join('')).join('')}</div>`;
-    if (cq) b = `<div class="card"><div class="muted">${esc(cq.cat)} · ${cq.val}</div><h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${esc(cq.text)}</h3><div class="ans">Answer: ${esc(cq.a)}</div>
+    if (cq) b += `<div class="hpop-wrap"><div class="hpop"><div class="muted">${esc(cq.cat)} · ${cq.val}</div><h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${esc(cq.text)}</h3><div class="ans">Answer: ${esc(cq.a)}</div>
       <p>Buzz order: ${S.buzz.map((id, i) => `<span class="chip ${i === 0 ? 'ok' : ''}">${i + 1}. ${esc(name(id))}</span>`).join('') || '<span class="muted">nobody yet</span>'}</p>
-      <div class="row"><button class="pine" ${S.buzz.length ? '' : 'disabled'} ${D('judge', { ok: true })}>✔ Correct</button><button ${D('judge', { ok: false })}>✘ Wrong / next buzzer</button><button class="ghost" ${D('clearBuzz')}>Clear buzzes</button><button class="ghost" ${D('reveal')}>Reveal answer</button><button class="peach" ${D('closeQ')}>▦ Back to grid</button></div></div>` + b;
+      <div class="row"><button class="pine" ${S.buzz.length ? '' : 'disabled'} ${D('judge', { ok: true })}>✔ Correct</button><button class="danger" ${D('judge', { ok: false })}>✘ Wrong / next buzzer</button><button class="ghost" ${D('clearBuzz')}>Clear buzzes</button><button class="ghost" ${D('reveal')}>Reveal answer</button><button class="peach" ${D('closeQ')}>▦ Back to grid</button></div></div></div>`;
   } else if (r >= 2 && r <= 5) {
     const label = { 2: 'Q', 3: 'Q', 4: 'Q', 5: 'Q' }[r];
     b = timerBar() + `<div class="card">${qlist(r, label)}</div>`;
@@ -351,7 +351,7 @@ function hostPlayers() {
   };
   return `<div class="card"><h3>Players (${S.players.length})</h3>${S.players.map((p) => `<div class="hp ${p.elim ? 'elim' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${esc(p.realName)}</span></span>
     <b style="min-width:3ch;text-align:right">${p.score}</b>
-    <button class="sm ${p.elim ? 'pine' : ''}" ${D('el', { pid: p.id, v: !p.elim })}>${p.elim ? 'Revive' : 'Eliminate'}</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}</div>`
+    <button class="sm ${p.elim ? 'pine' : 'danger'}" ${D('el', { pid: p.id, v: !p.elim })}>${p.elim ? 'Revive' : 'Eliminate'}</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}</div>`
     + mk('teams', 'Partners (shown to players)', S.teams, 'Tap one player, then their partner. They pair up straight away.') + mk('pairs', 'Bollywood Pairs (secret until reveal)', S.pairs, 'Only for the Bollywood Pairs round. Same tap-two method.');
 }
 function hostExtras() {
@@ -361,7 +361,7 @@ function hostExtras() {
     <button class="ghost" ${D('undo')}>↶ Undo last action</button></div>
     <div class="row" style="margin-top:.8rem"><label><input type="checkbox" ${S.penalty ? 'checked' : ''} ${D('cfgc', { k: 'penalty' })} style="width:auto"> Round 1: wrong answer costs half the tile value</label></div></div>
   <div class="card"><h3>Kick a player</h3>${S.players.map((p) => `<button class="sm ghost" ${D('kick', { pid: p.id })}>${esc(p.gameName)} ✕</button>`).join(' ') || '<span class="muted">none</span>'}</div>
-  <div class="card"><h3>Danger zone</h3><div class="row"><button class="ghost" ${D('reset')}>Reset scores &amp; round (keep players)</button><button ${D('wipe')}>Wipe everything</button><button class="ghost" ${D('logout')}>Leave host</button></div></div>`;
+  <div class="card"><h3>Danger zone</h3><div class="row"><button class="ghost" ${D('reset')}>Reset scores &amp; round (keep players)</button><button class="danger" ${D('wipe')}>Wipe everything</button><button class="ghost" ${D('logout')}>Leave host</button></div></div>`;
 }
 
 /* ---------- events ---------- */

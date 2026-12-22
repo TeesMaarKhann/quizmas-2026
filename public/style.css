@@ -174,3 +174,56 @@ button.sel:disabled{opacity:1;outline:3px solid var(--gold);outline-offset:2px}
 .gpop-body{padding:1.2rem 1.6rem 1.6rem;font-size:clamp(1.5rem,2.4vw,2.2rem);line-height:1.45;color:#fff}
 .gpop-body p{margin:.2em 0 .8em;color:#fff}
 .gpop .ghost{color:#fff;border-color:#ffffff66}
+
+/* ---------- Host: calm, functional look (scoped to .host; presenter and phones are unchanged) ---------- */
+html:has(.host),body:has(.host){background:#0e1a17}
+body:has(.host) .snow,body:has(.host) #soundhint{display:none!important}
+.host{--card:#15251f;--line:#2b403a;--gold:#9fc9b8;--peach:#cfe3da;--ink:#e9f0ec;max-width:1180px;gap:.9rem;padding:1rem}
+.host h3{font-family:Nunito,system-ui,sans-serif;font-size:.8rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8fb0a3;margin:0 0 .6rem}
+.host .card{border-radius:14px;padding:1rem 1.1rem;backdrop-filter:none;background:var(--card)}
+.host .muted{opacity:.7}
+.host button{border-radius:10px;font-weight:700;background:#233a33;border:1px solid #36524a;color:var(--ink);box-shadow:none;padding:.6em 1.1em;transition:background .12s}
+.host button:hover{background:#2b463d}
+.host button:active{transform:none;background:#1c302a}
+.host button.pine{background:#2f7d68;border-color:#2f7d68;color:#fff}
+.host button.pine:hover{background:#38917a}
+.host button.peach{background:#d9e8e1;border-color:#d9e8e1;color:#10231d}
+.host button.peach:hover{background:#eaf3ef}
+.host button.ghost{background:transparent;border-color:#36524a;color:#bcd2c8}
+.host button.ghost:hover{background:#1c2f29}
+.host button.danger{background:#7a3a38;border-color:#7a3a38;color:#fff}
+.host button.danger:hover{background:#914745}
+.host button.sm{padding:.4em .85em;font-size:.85rem}
+.host button:disabled{opacity:.35}
+.host input,.host select{border-radius:10px;background:#0f1c18}
+/* tabs: quiet underline bar */
+.host .tabs{gap:.2rem;background:#0e1a17f2;border-bottom:1px solid var(--line);padding:.3rem 0 0;flex-wrap:nowrap}
+.host .tabs button{flex:none;min-width:0;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:.7em 1.3em;color:#8fb0a3;font-size:1rem}
+.host .tabs button:hover{background:transparent;color:#e9f0ec}
+.host .tabs button.on{background:transparent;color:#fff;border-bottom-color:#5fb89c}
+/* round selector: compact segmented pills */
+.host .rounds{gap:.3rem}
+.host .rounds button{background:#15251f;border:1px solid #2b403a;color:#bcd2c8;font-size:.8rem;padding:.4em .8em;font-weight:700}
+.host .rounds button:hover{background:#1c3029}
+.host .rounds button.on{background:#2f7d68;border-color:#2f7d68;color:#fff}
+/* grid of tiles */
+.host .hgrid{gap:.5rem}
+.host .hgrid .cat{color:#8fb0a3;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;padding-bottom:.2rem}
+.host .hgrid .t{background:#1d332c;border:1px solid #36524a;border-radius:10px;padding:1em 0;font-size:1.05rem}
+.host .hgrid .t:hover{background:#27443b}
+.host .hgrid .t.used{background:transparent;border-style:dashed;opacity:.35}
+.host .hgrid .t.peach{background:#d9e8e1;color:#10231d;opacity:1}
+/* answers + chips */
+.host .ans{background:#1b3a30;border:1px solid #2f7d6877;color:#cfeee0;border-radius:10px;font-weight:700}
+.host .chip{border-radius:8px;border-color:#36524a;background:#1c2f29;font-weight:600}
+.host .chip.ok{background:#2f7d68;border-color:#2f7d68}.host .chip.bad{background:#7a3a38;border-color:#7a3a38}
+.host .hp,.host .pp{border-bottom:1px solid #22362f}
+.host .pp .pts{font-family:Nunito,system-ui,sans-serif;font-weight:800;color:#e9f0ec;font-size:1.35rem}
+.host .pp .pm{width:2.7rem;height:2.7rem;border-radius:10px}
+.host .timer{font-family:Nunito,system-ui,sans-serif;font-weight:800;color:#e9f0ec}
+.host .guide p{color:#e9f0ec;font-size:1.05rem;line-height:1.5}
+/* round-1 question pop-up (the grid stays where it is) */
+.hpop-wrap{position:fixed;inset:0;z-index:8;background:#0009;display:flex;align-items:center;justify-content:center;padding:1.2rem}
+.hpop{width:min(760px,100%);max-height:92vh;overflow:auto;background:#15251f;border:1px solid #36524a;border-radius:16px;padding:1.3rem 1.5rem;box-shadow:0 18px 50px #000b;display:flex;flex-direction:column;gap:.7rem}
+.hpop h3.serif{font-family:'Cormorant Garamond',Georgia,serif;text-transform:none;letter-spacing:0;color:#fff;font-size:1.9rem!important;margin:.1rem 0}
+.hpop .row{gap:.5rem}
