@@ -17,7 +17,11 @@ Host tabs: **Game** (round, questions, timer incl. +/-10s), **Players** (score +
 GitHub Pages cannot connect devices to each other, so a tiny Cloudflare Worker + Durable Object holds the live game
 state and pushes it over WebSockets to every device. The page and the Worker deploy together; state survives refreshes.
 
-## Deploy (free Cloudflare account)
+## Deploy
+
+Cloudflare is connected to this repo: merging into `main` deploys the game automatically (Cloudflare runs `npx wrangler deploy`, which bundles `public/` first). Player photos live in `public/img/<firstname>.jpg` and are matched to the first name a player types as their real name. To roll back, use Deployments in the Cloudflare dashboard.
+
+### Manual deploy (free Cloudflare account)
 ```bash
 npm install
 npx wrangler login
