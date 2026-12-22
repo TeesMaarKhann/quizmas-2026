@@ -75,7 +75,12 @@ function stepConf() {
   parts = parts.filter((p) => p.a > 0 && p.y < cv.height);
   if (parts.length) requestAnimationFrame(stepConf); else { cx.clearRect(0, 0, cv.width, cv.height); cv.style.display = 'none'; }
 }
+const preloaded = new Map();
+function preloadPhotos() { // keep every player photo decoded in memory so the leaderboard never waits for one
+  for (const p of S.players) if (p.photo && !preloaded.has(p.photo)) { const im = new Image(); im.decoding = 'async'; im.src = p.photo; preloaded.set(p.photo, im); }
+}
 function onState() {
+  if (S && (S.role === 'presenter' || S.role === 'player')) preloadPhotos();
   if (!prev) return;
   const role = S.role;
   // score + / − sounds play on the presenter (laptop) only; buzzer and answer sounds play on each player's own phone

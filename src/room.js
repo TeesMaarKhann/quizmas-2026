@@ -15,7 +15,7 @@ export class Room {
 
   // Load once, even if many phones reconnect at the same moment (e.g. right after a deploy): a second load would throw away changes made in between.
   load() {
-    this.loading = this.loading || (async () => { const g = new Game(await this.ctx.storage.get('s')); g.photos = PHOTOS; this.game = g; })();
+    this.loading = this.loading || (async () => { const g = new Game(await this.ctx.storage.get('s')); g.photos = PHOTOS; g.build = BUILD; this.game = g; })();
     return this.loading;
   }
 

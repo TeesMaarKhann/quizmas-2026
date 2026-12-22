@@ -16,7 +16,7 @@ export default {
     const a = assets[path];
     if (!a) return new Response('Not found', { status: 404, headers: { 'cache-control': 'public, max-age=60' } });
     // photos and sounds can be cached by the browser (screens redraw often); the page, script and styles always revalidate so a deploy shows up straight away
-    const cache = path.startsWith('/img/') || path.endsWith('.mp3') ? 'public, max-age=600' : 'no-cache';
+    const cache = u.searchParams.has('v') ? 'public, max-age=31536000, immutable' : path.startsWith('/img/') || path.endsWith('.mp3') ? 'public, max-age=600' : 'no-cache'; // photo URLs carry the build number, so they can be kept for good
     return new Response(body(path, a), { headers: { 'content-type': a.type, 'cache-control': cache } });
   },
 };

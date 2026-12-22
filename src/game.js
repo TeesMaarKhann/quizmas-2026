@@ -38,12 +38,12 @@ const clamp = (n) => Math.max(0, n);
 const pts = (s, pid, d) => { if (s.players[pid]) s.players[pid].score += d; };
 
 export class Game {
-  constructor(state) { this.s = state || fresh(); this.undo = []; this.photos = new Set(); } // photos: names of the player photos that exist in public/img, so screens only ask for photos that are really there
+  constructor(state) { this.s = state || fresh(); this.undo = []; this.photos = new Set(); this.build = 0; } // photos: names of the player photos that exist in public/img, so screens only ask for photos that are really there
 
   // ---------- helpers ----------
   photoFor(p) {
     const f = String(p.realName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-    for (const k of [f, String(p.gameName || '').toLowerCase().replace(/[^a-z0-9]/g, '')]) if (k && this.photos.has(k)) return 'img/' + k + '.jpg';
+    for (const k of [f, String(p.gameName || '').toLowerCase().replace(/[^a-z0-9]/g, '')]) if (k && this.photos.has(k)) return 'img/' + k + '.jpg?v=' + this.build;
     return undefined;
   }
   snapshot() { this.undo.push(JSON.stringify(this.s)); if (this.undo.length > 40) this.undo.shift(); }
