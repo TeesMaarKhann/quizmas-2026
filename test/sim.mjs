@@ -7,6 +7,11 @@ const H = { role: 'host' }; assert(g.hello(H, { role: 'host', pin: '7747' }) && 
 assert(g.hello({}, { role: 'host', pin: '0000' }).err === 'badpin');
 const h = (m) => g.handle(H, m, t);
 const ids = [A, B, C, D].map((x) => x.pid);
+// newlywed guide: host opens it, presenter sees it, host closes it
+const P = { role: 'presenter' }; g.hello(P, { role: 'presenter', pin: '7747' });
+h({ t: 'round', n: 3 }); assert(!g.view(P, t).guideOpen && !g.view(P, t).guide);
+h({ t: 'guide', v: true }); assert(g.view(P, t).guideOpen && g.view(P, t).guide.includes('revives')); assert(g.view(H, t).guide);
+h({ t: 'guide', v: false }); assert(!g.view(P, t).guideOpen && !g.view(P, t).guide);
 // round 1
 h({ t: 'team', kind: 'teams', ids: [ids[0], ids[1]] }); h({ t: 'round', n: 1 }); h({ t: 'tile', c: 0, i: 2 });
 assert(g.handle(A, { t: 'buzz' }, t)); assert(!g.handle(A, { t: 'buzz' }, t)); g.handle(C, { t: 'buzz' }, t);

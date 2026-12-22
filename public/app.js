@@ -11,6 +11,8 @@ const now = () => Date.now() + off;
 const slug = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const photo = (n, cls = '') => `<div class="ph ${cls}"><img src="img/${slug(n)}.jpg" alt="" onerror="this.remove()"><span style="position:absolute"></span>${esc(String(n)[0] || '?')}</div>`;
 
+const avatar = (p, cls = '') => `<span class="av ${cls}"><span>${esc(String(p.gameName || '?')[0].toUpperCase())}</span><img src="img/${p.pk || slug(p.gameName)}.jpg" alt="" onerror="this.remove()"></span>`;
+
 /* ---------- connection ---------- */
 function connect() {
   if (!me) return;
@@ -188,8 +190,10 @@ function playerView() {
   } else {
     body = `<div class="card center"><h2>Finale</h2><p>${S.finalists.includes(my.id) ? 'You made it! Watch the big screen.' : 'Thanks for playing! Cheer loud.'}</p></div>`;
   }
-  return `<div class="player"><div class="pbar"><div><b>${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">${esc(S.rounds[r])}</div></div><div class="score">${my.score}</div></div>${body}
+  const rank = [...S.players].sort((x, y) => y.score - x.score).findIndex((p) => p.id === my.id) + 1;
+  return `<div class="player" style="padding-bottom:120px"><div class="pbar"><div class="serif" style="font-size:1.1rem;color:var(--peach)">${esc(S.rounds[r])}</div></div>${body}
   <button class="ghost sm" data-do="logout" style="margin-top:auto;align-self:center">Leave</button></div>
+  <div class="mebar"><div class="me">${avatar(my, 'md')}<div><b style="font-size:1.15rem">${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">Rank ${rank} of ${S.players.length}</div></div><div class="score">${my.score}</div></div></div>
   ${my.elim && r !== 0 ? '<div class="out"><div><h1>Eliminated 🎄</h1><p>Sit tight — the host can bring you back.</p></div></div>' : ''}`;
 }
 const wait = () => '<div class="card center"><h3>Waiting for the next question…</h3></div>';
@@ -237,7 +241,7 @@ function presenterView() {
     const fs = S.finalists.length ? S.finalists : [];
     m = `<div class="card center"><h1>The Finale</h1><div class="faces finalfaces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
-  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div><div class="side">${r >= 2 && r <= 5 && !S.intro ? '<div class="card center timerbox"><div class="timer" data-timer></div></div>' : ''}${leaderboard()}</div></div>`;
+  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div><div class="side">${r >= 2 && r <= 5 && !S.intro ? '<div class="card center timerbox"><div class="timer" data-timer></div></div>' : ''}${leaderboard()}</div></div>${guidePopup()}`;
 }
 function r5Phone(me) {
   const sg = (x) => (x > 0 ? '+' + x : String(x));
@@ -265,11 +269,16 @@ function pairGrid() {
 
 /* ---------- host ---------- */
 const D = (a, o = {}) => `data-do="${a}" ${Object.entries(o).map(([k, v]) => `data-${k}='${esc(typeof v === 'string' ? v : JSON.stringify(v))}'`).join(' ')}`;
-let guideShown = {};
+const guideParas = (t) => (t ? t.split(/\n\n/).map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="muted">No guide added for this round.</p>');
 function guideCard() {
   const r = S.round; if (r < 1) return '';
-  const open = !!guideShown[r];
-  return `<div class="card guide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">💍 Newlywed Guide</h3><button class="sm ${open ? 'peach' : 'ghost'}" ${D('guidetoggle')}>${open ? 'Hide' : 'Show'}</button></div>${open ? (S.guide ? S.guide.split(/\n\n/).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="muted">No guide added for this round yet.</p>') : ''}</div>`;
+  const open = !!S.guideOpen;
+  return `<div class="card guide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">💍 Newlywed Guide</h3><button class="sm ${open ? 'peach' : 'ghost'}" ${D('guidetoggle')}>${open ? 'Close on screen' : 'Show on screen'}</button></div>${guideParas(S.guide)}</div>`;
+}
+let guideClosedSeq = -1;
+function guidePopup() {
+  if (!S.guideOpen || S.guideSeq === guideClosedSeq || S.round < 1) return '';
+  return `<div class="gpop-wrap"><div class="gpop"><div class="gpop-head"><span>Newlywed Guide · ${esc(S.rounds[S.round])}</span><button class="ghost sm" data-do="guideclose">Close</button></div><div class="gpop-body">${guideParas(S.guide)}</div></div></div>`;
 }
 function hostView() {
   const tabs = ['game', 'players', 'extras'];
@@ -388,7 +397,8 @@ document.addEventListener('click', (e) => {
     case 'reveal': send({ t: 'reveal' }); break;
     case 'award': send({ t: 'award', pid: el.dataset.pid }); break;
     case 'tm': send({ t: 'timer', op: el.dataset.op, ms: el.dataset.ms ? Number(el.dataset.ms) : undefined }); break;
-    case 'guidetoggle': guideShown[S.round] = !guideShown[S.round]; render(); break;
+    case 'guidetoggle': send({ t: 'guide', v: !S.guideOpen }); break;
+    case 'guideclose': guideClosedSeq = S.guideSeq; render(); break;
     case 'intro': send({ t: 'intro', v: el.dataset.v === 'true' }); break;
     case 'r5p': send({ t: 'r5partners', i: Number(el.dataset.i) }); break;
     case 'r5a': send({ t: 'r5answers', i: Number(el.dataset.i) }); break;

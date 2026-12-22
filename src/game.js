@@ -24,6 +24,8 @@ export const fresh = () => ({
   last: null,         // result of last reveal
   r5grid: null,
   r5rev: {},          // pair index -> { p: partners revealed, a: answers revealed }
+  guideOpen: false,   // host opened the Newlywed Guide: also shown as a pop-up on the presenter screen
+  guideSeq: 0,
   intro: false,       // true = the round's intro and rules are on screen
   r5cur: null,        // pair index currently on the presenter screen
   matches: [],
@@ -128,13 +130,14 @@ export class Game {
 
   hostAct(m, now) {
     const s = this.s;
-    const mutating = !['undo', 'tick'].includes(m.t);
+    const mutating = !['undo', 'tick', 'guide'].includes(m.t);
     if (mutating) this.snapshot();
     switch (m.t) {
       case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
       case 'round': // elimination in round 3 only lasts for round 3: everyone is back from round 4 on
         if (s.round === 3 && m.n !== 3) for (const p of Object.values(s.players)) if (p.elimR3) { p.elim = false; delete p.elimR3; }
-        s.round = m.n; s.r5cur = null; s.intro = m.n >= 1; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+        s.guideOpen = false; s.round = m.n; s.r5cur = null; s.intro = m.n >= 1; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'guide': { const v = !!m.v; if (v && !s.guideOpen) s.guideSeq = (s.guideSeq || 0) + 1; s.guideOpen = v; return true; } // Newlywed Guide pop-up on the presenter screen
       case 'intro': s.intro = !!m.v; return true; // host shows / hides the intro and rules
       case 'tile': {
         if (s.round !== 1) return false;
@@ -283,7 +286,7 @@ export class Game {
     const s = this.s; const role = meta.role; const host = role === 'host';
     const online = new Set(this.onlineIds || []);
     const players = Object.values(s.players).map((p) => ({
-      id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, pk: role === 'presenter' ? String(p.realName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
+      id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, pk: (role === 'presenter' || p.id === meta.pid) ? String(p.realName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
     }));
     const v = {
       t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,
@@ -304,7 +307,9 @@ export class Game {
     else if (r === 5 && s.qi >= 0) { const e = Q.film[s.qi]; cq = { cast: e.cast, opts: e.opts }; if (host || s.revealed) cq.ans = e.ans; }
     if (s.intro && Q.intros && Q.intros[r]) v.introText = Q.intros[r];
     v.intro = !!s.intro;
-    if (host) v.guide = (Q.guides || {})[r] || ''; // Newlywed Guide for the current round (host only)
+    // Newlywed Guide: always sent to the host; sent to the presenter only while the host has it open
+    v.guideOpen = !!s.guideOpen; v.guideSeq = s.guideSeq || 0;
+    if (host || (role === 'presenter' && s.guideOpen)) v.guide = (Q.guides || {})[r] || '';
     v.cq = cq;
     // answers visibility
     if (host || (s.revealed && role === 'presenter')) v.answers = s.answers;
