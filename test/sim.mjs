@@ -7,6 +7,12 @@ const H = { role: 'host' }; assert(g.hello(H, { role: 'host', pin: '7747' }) && 
 assert(g.hello({}, { role: 'host', pin: '0000' }).err === 'badpin');
 const h = (m) => g.handle(H, m, t);
 const ids = [A, B, C, D].map((x) => x.pid);
+// photos: a screen is only given a photo URL when that photo exists, and players only see their own
+const g2 = new Game(); g2.photos = new Set(['ishita']); const m2 = { role: null, pid: null }; g2.hello(m2, { role: 'player', realName: 'Ishita Shah', gameName: 'Tinsel' });
+const o2 = { role: null, pid: null }; g2.hello(o2, { role: 'player', realName: 'Bob', gameName: 'Bobby' }); const P2 = { role: 'presenter' }; g2.hello(P2, { role: 'presenter', pin: '7747' });
+assert.equal(g2.view(P2, 1).players.find((p) => p.gameName === 'Tinsel').photo, 'img/ishita.jpg');
+assert.equal(g2.view(P2, 1).players.find((p) => p.gameName === 'Bobby').photo, undefined);
+assert.equal(g2.view(o2, 1).players.find((p) => p.gameName === 'Tinsel').photo, undefined);
 // newlywed guide: host opens it, presenter sees it, host closes it
 const P = { role: 'presenter' }; g.hello(P, { role: 'presenter', pin: '7747' });
 h({ t: 'round', n: 3 }); assert(!g.view(P, t).guideOpen && !g.view(P, t).guide);
