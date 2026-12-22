@@ -69,7 +69,15 @@ export default {
     { cast: 'Salman Khan, Kareena Kapoor, Harshaali Malhotra', opts: ['Sultan', 'Bajrangi Bhaijaan', 'Tiger Zinda Hai', 'Dabangg'], ans: 1 },
   ],
   // Newlywed Guide: one host-only note per round (key = round number). Paste each round's text here; blank lines separate paragraphs.
-  guides: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '', 7: '' },
+  guides: {
+    1: 'You have to team up and play this round. Anyone who buzzes, either of the teammates can answer.',
+    2: '',
+    3: 'Tees Maar Khann revives the first person(s) who got eliminated.',
+    4: 'Points Loot - Winners of each round, will get to deduct 10 from the',
+    5: '(i) Bottom People will decide who will go against who in the game of Vyayam\n\n(ii) One person from the elimination will get back into the game and enter the finale',
+    6: 'You must take help of one player who has been eliminated',
+    7: '',
+  },
 
   // Intro + rules shown on the presenter and on phones at the start of every round (from the Quizmas doc).
   intros: {

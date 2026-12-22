@@ -241,7 +241,7 @@ function presenterView() {
     const fs = S.finalists.length ? S.finalists : [];
     m = `<div class="card center"><h1>The Finale</h1><div class="faces finalfaces">${fs.map((id) => `<div class="face">${photo(name(id))}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
-  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div><div class="side">${r >= 2 && r <= 5 && !S.intro ? '<div class="card center timerbox"><div class="timer" data-timer></div></div>' : ''}${leaderboard()}</div></div>`;
+  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div><div class="side">${r >= 2 && r <= 5 && !S.intro ? '<div class="card center timerbox"><div class="timer" data-timer></div></div>' : ''}${leaderboard()}</div></div>${guidePopup()}`;
 }
 function r5Phone(me) {
   const sg = (x) => (x > 0 ? '+' + x : String(x));
@@ -269,11 +269,16 @@ function pairGrid() {
 
 /* ---------- host ---------- */
 const D = (a, o = {}) => `data-do="${a}" ${Object.entries(o).map(([k, v]) => `data-${k}='${esc(typeof v === 'string' ? v : JSON.stringify(v))}'`).join(' ')}`;
-let guideShown = {};
+const guideParas = (t) => (t ? t.split(/\n\n/).map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="muted">No guide added for this round.</p>');
 function guideCard() {
   const r = S.round; if (r < 1) return '';
-  const open = !!guideShown[r];
-  return `<div class="card guide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">💍 Newlywed Guide</h3><button class="sm ${open ? 'peach' : 'ghost'}" ${D('guidetoggle')}>${open ? 'Hide' : 'Show'}</button></div>${open ? (S.guide ? S.guide.split(/\n\n/).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="muted">No guide added for this round yet.</p>') : ''}</div>`;
+  const open = !!S.guideOpen;
+  return `<div class="card guide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">💍 Newlywed Guide</h3><button class="sm ${open ? 'peach' : 'ghost'}" ${D('guidetoggle')}>${open ? 'Close on screen' : 'Show on screen'}</button></div>${guideParas(S.guide)}</div>`;
+}
+let guideClosedSeq = -1;
+function guidePopup() {
+  if (!S.guideOpen || S.guideSeq === guideClosedSeq || S.round < 1) return '';
+  return `<div class="gpop-wrap"><div class="gpop"><div class="gpop-head"><span>Newlywed Guide · ${esc(S.rounds[S.round])}</span><button class="ghost sm" data-do="guideclose">Close</button></div><div class="gpop-body">${guideParas(S.guide)}</div></div></div>`;
 }
 function hostView() {
   const tabs = ['game', 'players', 'extras'];
@@ -392,7 +397,8 @@ document.addEventListener('click', (e) => {
     case 'reveal': send({ t: 'reveal' }); break;
     case 'award': send({ t: 'award', pid: el.dataset.pid }); break;
     case 'tm': send({ t: 'timer', op: el.dataset.op, ms: el.dataset.ms ? Number(el.dataset.ms) : undefined }); break;
-    case 'guidetoggle': guideShown[S.round] = !guideShown[S.round]; render(); break;
+    case 'guidetoggle': send({ t: 'guide', v: !S.guideOpen }); break;
+    case 'guideclose': guideClosedSeq = S.guideSeq; render(); break;
     case 'intro': send({ t: 'intro', v: el.dataset.v === 'true' }); break;
     case 'r5p': send({ t: 'r5partners', i: Number(el.dataset.i) }); break;
     case 'r5a': send({ t: 'r5answers', i: Number(el.dataset.i) }); break;

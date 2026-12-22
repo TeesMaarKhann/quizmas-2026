@@ -166,3 +166,11 @@ button.sel:disabled{opacity:1;outline:3px solid var(--gold);outline-offset:2px}
 .intro .lead{font-size:clamp(1.1rem,3.4vh,2rem);margin:.3rem 0 .6rem}
 .intro ul{font-size:clamp(.9rem,2.5vh,1.5rem);line-height:1.35}
 .intro li{margin:.2rem 0}
+
+/* Newlywed Guide pop-up (presenter): calm, white, readable; the game keeps running underneath */
+.gpop-wrap{position:fixed;inset:0;z-index:9;background:#0008;display:flex;align-items:center;justify-content:center;padding:2rem}
+.gpop{width:min(900px,100%);max-height:85vh;overflow:auto;background:#0f2a24;border:1px solid #ffffff55;border-radius:20px;box-shadow:0 16px 50px #000b;color:#fff}
+.gpop-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 1.4rem;border-bottom:1px solid #ffffff33;font-weight:800;font-size:1.25rem;color:#fff}
+.gpop-body{padding:1.2rem 1.6rem 1.6rem;font-size:clamp(1.5rem,2.4vw,2.2rem);line-height:1.45;color:#fff}
+.gpop-body p{margin:.2em 0 .8em;color:#fff}
+.gpop .ghost{color:#fff;border-color:#ffffff66}
