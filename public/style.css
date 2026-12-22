@@ -5,9 +5,9 @@ body{min-height:100vh}
 h1,h2,h3{font-family:'Cinzel Decorative',Georgia,serif;color:var(--gold);margin:.2em 0;font-weight:700;letter-spacing:.02em}
 .serif{font-family:'Cormorant Garamond',Georgia,serif}
 #app{position:relative;z-index:2;min-height:100vh}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
-.snow{position:fixed;inset:0;pointer-events:none;z-index:1;background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(2px 2px at 120px 90px,#fff6,transparent),radial-gradient(1.5px 1.5px at 200px 160px,#fff7,transparent),radial-gradient(2px 2px at 60px 200px,#e0b25a88,transparent);background-size:240px 240px;animation:fall 22s linear infinite}
-@keyframes fall{to{background-position:60px 240px}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9;display:none}
+.snow{position:fixed;left:-240px;right:0;top:-240px;bottom:0;will-change:transform;pointer-events:none;z-index:1;background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(2px 2px at 120px 90px,#fff6,transparent),radial-gradient(1.5px 1.5px at 200px 160px,#fff7,transparent),radial-gradient(2px 2px at 60px 200px,#e0b25a88,transparent);background-size:240px 240px;animation:fall 22s linear infinite}
+@keyframes fall{to{transform:translate3d(60px,240px,0)}}
 button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:.7em 1.3em;font-weight:800;color:var(--ink);background:var(--red);box-shadow:0 3px 0 var(--red2),0 8px 18px #0006;transition:transform .08s}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red2)}
 button.pine{background:var(--pine);box-shadow:0 3px 0 #1d4a3a,0 8px 18px #0006}
@@ -16,7 +16,7 @@ button.ghost{background:transparent;box-shadow:none;border:1px solid var(--line)
 button.sm{padding:.35em .8em;font-size:.85rem}
 button:disabled{opacity:.4;pointer-events:none}
 input,select{font:inherit;padding:.8em 1em;border-radius:14px;border:1px solid var(--line);background:#0b1f1a;color:var(--ink);width:100%}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:1.2rem;backdrop-filter:blur(6px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:1.2rem}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
@@ -227,3 +227,7 @@ body:has(.host) .snow,body:has(.host) #soundhint{display:none!important}
 .hpop{width:min(760px,100%);max-height:92vh;overflow:auto;background:#15251f;border:1px solid #36524a;border-radius:16px;padding:1.3rem 1.5rem;box-shadow:0 18px 50px #000b;display:flex;flex-direction:column;gap:.7rem}
 .hpop h3.serif{font-family:'Cormorant Garamond',Georgia,serif;text-transform:none;letter-spacing:0;color:#fff;font-size:1.9rem!important;margin:.1rem 0}
 .hpop .row{gap:.5rem}
+
+/* keep phones smooth: no moving snow on small touch screens or when the device asks for less motion */
+@media (max-width:900px),(pointer:coarse),(prefers-reduced-motion:reduce){.snow{animation:none;will-change:auto}}
+body:has(.mebar) #soundhint{bottom:128px!important}

@@ -38,9 +38,14 @@ const clamp = (n) => Math.max(0, n);
 const pts = (s, pid, d) => { if (s.players[pid]) s.players[pid].score += d; };
 
 export class Game {
-  constructor(state) { this.s = state || fresh(); this.undo = []; }
+  constructor(state) { this.s = state || fresh(); this.undo = []; this.photos = new Set(); } // photos: names of the player photos that exist in public/img, so screens only ask for photos that are really there
 
   // ---------- helpers ----------
+  photoFor(p) {
+    const f = String(p.realName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+    for (const k of [f, String(p.gameName || '').toLowerCase().replace(/[^a-z0-9]/g, '')]) if (k && this.photos.has(k)) return 'img/' + k + '.jpg';
+    return undefined;
+  }
   snapshot() { this.undo.push(JSON.stringify(this.s)); if (this.undo.length > 40) this.undo.shift(); }
   teamOf(pid) { const t = this.s.teams.find((t) => t.includes(pid)); return t || [pid]; }
   questionList(round) { return { 2: Q.tf, 3: Q.taller, 4: Q.guess, 5: Q.film }[round] || []; }
@@ -286,7 +291,7 @@ export class Game {
     const s = this.s; const role = meta.role; const host = role === 'host';
     const online = new Set(this.onlineIds || []);
     const players = Object.values(s.players).map((p) => ({
-      id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, pk: (role === 'presenter' || p.id === meta.pid) ? String(p.realName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
+      id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, photo: (role === 'presenter' || p.id === meta.pid) ? this.photoFor(p) : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
     }));
     const v = {
       t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,

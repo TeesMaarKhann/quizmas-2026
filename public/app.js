@@ -11,7 +11,7 @@ const now = () => Date.now() + off;
 const slug = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const photo = (n, cls = '') => `<div class="ph ${cls}"><img src="img/${slug(n)}.jpg" alt="" onerror="this.remove()"><span style="position:absolute"></span>${esc(String(n)[0] || '?')}</div>`;
 
-const avatar = (p, cls = '') => `<span class="av ${cls}"><span>${esc(String(p.gameName || '?')[0].toUpperCase())}</span><img src="img/${p.pk || slug(p.gameName)}.jpg" alt="" onerror="this.remove()"></span>`;
+const avatar = (p, cls = '') => `<span class="av ${cls}"><span>${esc(String(p.gameName || '?')[0].toUpperCase())}</span>${p.photo ? `<img src="${p.photo}" alt="">` : ''}</span>`;
 
 /* ---------- connection ---------- */
 function connect() {
@@ -64,7 +64,7 @@ const jingle = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'trian
 const sad = () => [392, 330, 262].forEach((f, i) => tone(f, .3, 'sine', .1, i * .14));
 const cv = $('#confetti'); const cx = cv.getContext('2d'); let parts = [];
 function confetti(n = 50) {
-  cv.width = innerWidth; cv.height = innerHeight;
+  cv.width = innerWidth; cv.height = innerHeight; cv.style.display = 'block';
   const cols = ['#e0b25a', '#b33a35', '#f2c9a0', '#2e6b55', '#fff'];
   for (let i = 0; i < n; i++) parts.push({ x: Math.random() * cv.width, y: -10, vx: (Math.random() - .5) * 2, vy: 1 + Math.random() * 2.5, r: 3 + Math.random() * 4, c: cols[i % 5], a: 1 });
   if (parts.length === n) requestAnimationFrame(stepConf);
@@ -73,7 +73,7 @@ function stepConf() {
   cx.clearRect(0, 0, cv.width, cv.height);
   parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.a -= .004; cx.globalAlpha = Math.max(p.a, 0); cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.r, p.r * 1.6); });
   parts = parts.filter((p) => p.a > 0 && p.y < cv.height);
-  if (parts.length) requestAnimationFrame(stepConf); else cx.clearRect(0, 0, cv.width, cv.height);
+  if (parts.length) requestAnimationFrame(stepConf); else { cx.clearRect(0, 0, cv.width, cv.height); cv.style.display = 'none'; }
 }
 function onState() {
   if (!prev) return;
@@ -201,7 +201,7 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>Leaderboard</h3><div class="lbl">${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="av"><span>${esc(String(p.gameName)[0] || '?')}</span><img src="img/${p.pk || slug(p.gameName)}.jpg" alt="" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='img/'+'${slug(p.gameName)}.jpg'}else{this.remove()}"></span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></div>`;
+  return `<div class="card lb"><h3>Leaderboard</h3><div class="lbl">${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="av"><span>${esc(String(p.gameName)[0] || '?')}</span>${p.photo ? `<img src="${p.photo}" alt="">` : ''}</span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function introCard(big) {

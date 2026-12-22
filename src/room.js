@@ -1,5 +1,8 @@
 import { Game } from './game.js';
-import { BUILD } from './assets.gen.js';
+import assets, { BUILD } from './assets.gen.js';
+
+// Player photos that exist in public/img (names only): screens ask for a photo only if it is really there.
+const PHOTOS = new Set(Object.keys(assets).filter((k) => /^\/img\/[a-z0-9]+\.jpg$/.test(k)).map((k) => k.slice(5, -4)));
 
 // One Durable Object holds the whole game. Every device (phones, presenter laptop, host iPad)
 // connects to it over a WebSocket; the state is persisted so a crash/refresh loses nothing.
@@ -10,8 +13,10 @@ export class Room {
     this.game = null;
   }
 
-  async load() {
-    if (!this.game) this.game = new Game(await this.ctx.storage.get('s'));
+  // Load once, even if many phones reconnect at the same moment (e.g. right after a deploy): a second load would throw away changes made in between.
+  load() {
+    this.loading = this.loading || (async () => { const g = new Game(await this.ctx.storage.get('s')); g.photos = PHOTOS; this.game = g; })();
+    return this.loading;
   }
 
   async fetch() {
@@ -22,7 +27,7 @@ export class Room {
     const meta = { role: null, pid: null };
     this.socks.set(server, meta);
     server.addEventListener('message', (e) => this.onMessage(server, meta, e.data));
-    const drop = () => { this.socks.delete(server); this.broadcast(); };
+    const drop = () => { if (this.socks.delete(server)) this.broadcast(); };
     server.addEventListener('close', drop);
     server.addEventListener('error', drop);
     return new Response(null, { status: 101, webSocket: client });
@@ -42,10 +47,12 @@ export class Room {
       return;
     }
     if (!meta.role) return;
-    if (this.game.handle(meta, m, now)) { await this.persist(); this.broadcast(); }
+    let changed = false;
+    try { changed = this.game.handle(meta, m, now); } catch (err) { console.error('handle failed', m && m.t, err); return; } // a bad message must never take the game down
+    if (changed) { this.broadcast(); await this.persist(); } // players see the change first; saving to disk follows right after
   }
 
-  async persist() { await this.ctx.storage.put('s', this.game.s); }
+  async persist() { await this.ctx.storage.put('s', this.game.s, { allowUnconfirmed: true }); }
 
   broadcast() {
     const now = Date.now();
