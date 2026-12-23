@@ -43,4 +43,45 @@ const vp = g.view(A, t); assert(!('pairs' in vp) && !vp.bank);
 h({ t: 'round', n: 4 }); h({ t: 'openQ', qi: 0 }); assert.equal(g.view(A, t).cq.ans, undefined); assert.equal(g.view(H, t).cq.ans, 379);
 // finalize6
 h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
+
+// ---- host flow safety, solo players, two-note guide, finale winner ----
+{
+  const g3 = new Game(); const H3 = { role: 'host' }; g3.hello(H3, { role: 'host', pin: '7747' }); const P3 = { role: 'presenter' }; g3.hello(P3, { role: 'presenter', pin: '7747' });
+  const pl = ['A', 'B', 'C', 'D', 'E'].map((n) => { const m = { role: null, pid: null }; g3.hello(m, { role: 'player', realName: n, gameName: n }); return m; });
+  const pid = pl.map((x) => x.pid); const hh = (m) => g3.handle(H3, m, 5000);
+  // odd number of players: everyone is placed, the last one plays solo
+  hh({ t: 'autopair', kind: 'teams', all: true });
+  assert.equal(g3.s.teams.flat().length, 5); assert.equal(g3.s.teams.filter((t) => t.length === 1).length, 1);
+  hh({ t: 'autopair', kind: 'pairs', all: true }); assert.equal(g3.s.pairs.flat().length, 5);
+  // a teammate's photo is visible on your phone, a stranger's is not
+  g3.photos = new Set(['a', 'b', 'c', 'd', 'e']);
+  const t0 = g3.s.teams.find((t) => t.length === 2); const meP = pl.find((x) => x.pid === t0[0]); const otherId = pid.find((x) => !t0.includes(x));
+  const vv = g3.view(meP, 1).players; assert(vv.find((p) => p.id === t0[1]).photo); assert(!vv.find((p) => p.id === otherId).photo);
+  // round 1: a solo player scores alone, a double "Correct" scores once
+  const solo = g3.s.teams.find((t) => t.length === 1)[0]; const sm = pl.find((x) => x.pid === solo);
+  hh({ t: 'round', n: 1 }); hh({ t: 'intro', v: false }); hh({ t: 'tile', c: 0, i: 0 }); assert(!hh({ t: 'tile', c: 0, i: 1 })); // second tile refused while a question is open
+  g3.handle(sm, { t: 'buzz' }, 5000); assert(hh({ t: 'judge', ok: true })); assert(!hh({ t: 'judge', ok: true }));
+  assert.equal(g3.s.players[solo].score, 10);
+  hh({ t: 'closeQ' });
+  // double-tapping "Next round" / "Next question" cannot skip ahead
+  assert(hh({ t: 'round', n: 2, from: 1 })); assert(!hh({ t: 'round', n: 3, from: 1 })); assert.equal(g3.s.round, 2);
+  assert(hh({ t: 'openQ', qi: 0, from: -1 })); assert(!hh({ t: 'openQ', qi: 1, from: -1 })); assert.equal(g3.s.qi, 0);
+  // a refused action does not use up an Undo step
+  const depth = g3.undo.length; hh({ t: 'openQ', qi: 1, from: -1 }); assert.equal(g3.undo.length, depth);
+  // round 4: one winner per question
+  hh({ t: 'round', n: 4, from: 2 }); hh({ t: 'openQ', qi: 0, from: -1 }); g3.handle(pl[0], { t: 'answer', v: '5' }, 5000); hh({ t: 'reveal' });
+  assert(hh({ t: 'award', pid: pid[0] })); assert(!hh({ t: 'award', pid: pid[1] })); assert.equal(g3.s.players[pid[0]].score, 10 + (pid[0] === solo ? 10 : 0));
+  // round 5: a solo player is scored on their own
+  hh({ t: 'round', n: 5, from: 4 }); hh({ t: 'intro', v: false }); hh({ t: 'openQ', qi: 0, from: -1 });
+  const sp = g3.s.pairs.findIndex((t) => t.length === 1); const sp1 = pl.find((x) => x.pid === g3.s.pairs[sp][0]);
+  g3.handle(sp1, { t: 'answer', v: 0 }, 5000); hh({ t: 'reveal' }); hh({ t: 'r5partners', i: sp });
+  const rm = g3.view(sp1, 1).r5me; assert(rm && rm.solo && rm.partner === null);
+  hh({ t: 'r5answers', i: sp }); assert(g3.view(sp1, 1).r5me.rows.length > 0); assert.equal(g3.view(P3, 1).r5.show.names.length, 1);
+  // round 6 has two separate notes; the host can show one at a time; round 7 winner
+  hh({ t: 'round', n: 6, from: 5 }); assert.equal(g3.view(H3, 1).notes.length, 2);
+  hh({ t: 'guide', v: 1 }); const gv = g3.view(P3, 1); assert(gv.guideOpen && gv.guideIdx === 1 && gv.guide.startsWith('(ii)') && gv.guideN === 2);
+  hh({ t: 'guide', v: 0 }); assert(g3.view(P3, 1).guide.startsWith('(i)')); hh({ t: 'guide', v: false }); assert(!g3.view(P3, 1).guideOpen);
+  hh({ t: 'round', n: 7, from: 6 }); assert.equal(g3.view(P3, 1).winner, null); assert(hh({ t: 'winner', pid: pid[2] }));
+  assert.equal(g3.view(P3, 1).winner, pid[2]); assert.equal(g3.view(pl[0], 1).winner, pid[2]); hh({ t: 'winner', pid: null }); assert.equal(g3.view(P3, 1).winner, null);
+}
 console.log('sim ok');
