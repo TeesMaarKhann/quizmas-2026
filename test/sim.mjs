@@ -84,4 +84,21 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   hh({ t: 'round', n: 7, from: 6 }); assert.equal(g3.view(P3, 1).winner, null); assert(hh({ t: 'winner', pid: pid[2] }));
   assert.equal(g3.view(P3, 1).winner, pid[2]); assert.equal(g3.view(pl[0], 1).winner, pid[2]); hh({ t: 'winner', pid: null }); assert.equal(g3.view(P3, 1).winner, null);
 }
+
+// ---- team board: solo, clear, and nobody left out of Round 5 ----
+{
+  const g4 = new Game(); const H4 = { role: 'host' }; g4.hello(H4, { role: 'host', pin: '7747' }); const hh = (m) => g4.handle(H4, m, 9000);
+  const pl = ['A', 'B', 'C', 'D', 'E'].map((n) => { const m = { role: null, pid: null }; g4.hello(m, { role: 'player', realName: n, gameName: n }); return m; }); const id = pl.map((x) => x.pid);
+  hh({ t: 'team', kind: 'pairs', ids: [id[0], id[1]] }); hh({ t: 'team', kind: 'pairs', ids: [id[0], id[2]] }); // re-pairing A leaves B on their own
+  assert.deepEqual(g4.s.pairs.map((t) => t.length).sort(), [1, 2]);
+  hh({ t: 'solo', kind: 'pairs', pid: id[2] }); assert(g4.s.pairs.some((t) => t.length === 1 && t[0] === id[2])); assert(!g4.s.pairs.some((t) => t.includes(id[0]) && t.includes(id[2])));
+  hh({ t: 'clearteams', kind: 'pairs' }); assert.equal(g4.s.pairs.length, 0);
+  // "pair the waiting players" never undoes a player the host put on their own
+  hh({ t: 'clearteams', kind: 'pairs' }); hh({ t: 'solo', kind: 'pairs', pid: id[4] }); hh({ t: 'autopair', kind: 'pairs' });
+  assert(g4.s.pairs.some((t) => t.length === 1 && t[0] === id[4])); assert.equal(g4.s.pairs.flat().length, 5);
+  hh({ t: 'team', kind: 'pairs', ids: [id[0], id[1]] }); hh({ t: 'round', n: 5 }); hh({ t: 'intro', v: false }); hh({ t: 'openQ', qi: 0, from: -1 });
+  assert.equal(g4.s.pairs.flat().length, 5); assert.equal(g4.s.pairs.filter((t) => t.length === 1).length, 3); // C, D, E each play as a team of one
+  const late = { role: null, pid: null }; g4.hello(late, { role: 'player', realName: 'F', gameName: 'F' }); g4.handle(late, { t: 'answer', v: 0 }, 9000);
+  assert(g4.s.pairs.some((t) => t.length === 1 && t[0] === late.pid));
+}
 console.log('sim ok');

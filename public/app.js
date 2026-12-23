@@ -331,18 +331,23 @@ const stepper = (labels, i) => `<div class="stepper">${labels.map((l, k) => `<sp
 const undoRow = () => `<div class="row" style="margin-top:.7rem;justify-content:flex-end"><button class="sm ghost" ${D('undo')}>↶ Undo last tap</button></div>`;
 const teamNames = (id) => (S.teams.find((t) => t.includes(id)) || [id]).map((x) => esc(name(x))).join(' + ');
 let moreOpen = false;
-function teamSetup(kind) {
-  const list = kind === 'pairs' ? S.pairs : S.teams, inT = new Set(list.flat()), secret = kind === 'pairs';
-  const free = S.players.filter((p) => !inT.has(p.id));
-  const chips = list.map((t) => `<span class="chip ${t.length > 1 ? 'ok' : ''}">${t.map((id) => esc(name(id))).join(' + ')}${t.length < 2 ? ' · plays solo' : ''}</span>`).join('');
-  return `<div class="card"><h3>${secret ? 'Secret pairs (nobody sees these until the reveal)' : 'Teams'}</h3>
-    ${chips ? `<div class="chips">${chips}</div>` : '<p class="muted" style="margin-top:0">No teams yet.</p>'}
-    ${free.length ? `<p style="color:var(--gold)">${free.map((p) => esc(p.gameName)).join(', ')} ${free.length === 1 ? 'has' : 'have'} no team${secret ? ' and will not score. Tap “Add the rest”.' : ' and will play on their own.'}</p>` : (list.length ? '<p class="muted">Everyone is placed ✔</p>' : '')}
-    <div class="row">${!list.length || free.length ? `<button class="pine" ${D('autopair', { kind, all: !list.length })}>${list.length ? '🎲 Add the rest' : '🎲 Make teams for everyone'}</button>` : ''}
-    ${list.length ? `<button class="ghost" ${D('autopair', { kind, all: true, sure: 'Shuffle all teams again?' })}>🔀 Shuffle everyone again</button>` : ''}
-    <button class="sm ghost" ${D('tab', { t: 'players' })}>Pick by hand ›</button></div>
-    ${S.players.length % 2 ? '<p class="muted" style="margin-bottom:0">Odd number of players: one person plays on their own and still scores.</p>' : ''}</div>`;
+function teamBoard(kind) { // one board for Round 1 teams and Round 5 secret pairs: tap two players to pair them, tap one to let them play solo
+  const list = kind === 'pairs' ? S.pairs : S.teams, secret = kind === 'pairs';
+  const sel = (pairSel[kind] = pairSel[kind].filter((id) => S.players.some((p) => p.id === id)));
+  const inT = new Set(list.flat()), free = S.players.filter((p) => !inT.has(p.id));
+  const pb = (id) => `<button class="pbtn ${sel.includes(id) ? 'peach' : 'ghost'}" ${D('pickp', { kind, pid: id })}>${sel.includes(id) ? '✓ ' : ''}${esc(name(id))}</button>`;
+  const rows = list.map((t, i) => `<div class="trow"><span class="tnum">${i + 1}</span>${t.map(pb).join('<span class="tplus">+</span>')}${t.length < 2 ? '<span class="muted">plays solo</span>' : ''}<button class="sm ghost" ${D('unteam', { kind, i })}>✕ Split</button></div>`).join('');
+  const soloN = list.filter((t) => t.length < 2).length;
+  return `<div class="card tboard"><h3>${secret ? 'Secret pairs · only you can see these' : 'Teams'}</h3>
+    <p class="muted" style="margin-top:0">${list.length ? `${list.filter((t) => t.length > 1).length} team${list.filter((t) => t.length > 1).length === 1 ? '' : 's'}${soloN ? ` + ${soloN} playing solo` : ''} · ${free.length} waiting` : `${S.players.length} players, none placed yet`}. Tap two players to team them up. Tap one player to make them play solo.</p>
+    ${rows}
+    ${free.length ? `<div class="waiting"><div class="gtag">${secret ? 'Not placed yet (they will play solo if left)' : 'Not in a team yet (they play solo if left)'}</div><div class="row">${free.map((p) => pb(p.id)).join('')}</div></div>` : ''}
+    <div class="row" style="margin-top:.7rem">${sel.length === 1 ? `<button class="pine" ${D('solo', { kind, pid: sel[0] })}>👤 ${esc(name(sel[0]))} plays solo</button>` : ''}
+    ${!list.length ? `<button class="pine" ${D('autopair', { kind, all: true })}>🎲 Pair everyone randomly</button>` : free.length ? `<button class="pine" ${D('autopair', { kind })}>🎲 Pair the waiting players</button>` : ''}
+    ${list.length ? `<button class="ghost" ${D('autopair', { kind, all: true, sure: 'Shuffle all teams again?' })}>🔀 Shuffle everyone</button><button class="ghost" ${D('clearteams', { kind, sure: 'Clear all teams?' })}>Clear all</button>` : ''}</div>
+    ${S.players.length % 2 ? '<p class="muted" style="margin-bottom:0">Odd number of players: the last one plays solo and still scores.</p>' : ''}</div>`;
 }
+const teamSetup = teamBoard;
 function hostGame() {
   const r = S.round, cq = S.cq, l = S.last || {}, total = (S.cfg.total || {})[r] || 0;
   const nxt = r < S.rounds.length - 1 ? r + 1 : null, liveN = S.players.filter((p) => !p.elim).length;
@@ -427,21 +432,10 @@ function hostGame() {
   return head + body + pop + more;
 }
 function hostPlayers() {
-  // Tap-to-pair: tap two un-paired players and they become partners. Paired players leave the picker, so nobody can be picked twice.
-  const mk = (kind, title, list, hint) => {
-    const used = new Set(list.flat()), sel = pairSel[kind].filter((id) => !used.has(id) && S.players.some((p) => p.id === id));
-    pairSel[kind] = sel;
-    const free = S.players.filter((p) => !used.has(p.id));
-    return `<div class="card"><h3>${title}</h3><p class="muted" style="margin-top:0">${hint}</p>
-    ${list.map((t, i) => `<div class="row" style="margin-bottom:.4rem"><span class="chip ok" style="font-size:1.05rem">${t.map(name).map(esc).join(' &nbsp;+&nbsp; ')}${t.length < 2 ? ' · solo' : ''}</span><button class="sm ghost" ${D('unteam', { kind, i })}>✕ Split</button></div>`).join('') || '<p class="muted">No partners yet</p>'}
-    <h3 style="font-size:1rem;margin-top:.8rem">Not paired yet (${free.length}) — tap two</h3>
-    <div class="row">${free.map((p) => `<button class="${sel.includes(p.id) ? 'peach' : 'ghost'}" style="font-size:1.05rem;padding:.7em 1.1em" ${D('pickp', { kind, pid: p.id })}>${sel.includes(p.id) ? '✓ ' : ''}${esc(p.gameName)}</button>`).join('') || '<span class="muted">Everyone is paired 🎉</span>'}</div>
-    ${free.length >= 1 ? `<div class="row" style="margin-top:.7rem"><button class="sm ghost" ${D('autopair', { kind })}>🎲 Pair the rest randomly${free.length % 2 ? ' (one plays solo)' : ''}</button></div>` : ''}</div>`;
-  };
   return `<div class="card"><h3>Players (${S.players.length})</h3>${S.players.map((p) => `<div class="hp ${p.elim ? 'elim' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${esc(p.realName)}</span></span>
     <b style="min-width:3ch;text-align:right">${p.score}</b>
     <button class="sm ${p.elim ? 'pine' : 'danger'}" ${D('el', { pid: p.id, v: !p.elim })}>${p.elim ? 'Revive' : 'Eliminate'}</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}</div>`
-    + mk('teams', 'Partners (shown to players)', S.teams, 'Tap one player, then their partner. They pair up straight away.') + mk('pairs', 'Bollywood Pairs (secret until reveal)', S.pairs, 'Only for the Bollywood Pairs round. Same tap-two method.');
+    + teamBoard('teams') + teamBoard('pairs');
 }
 function hostExtras() {
   return `<div class="card"><h3>Controls</h3><div class="row">
@@ -507,6 +501,8 @@ document.addEventListener('click', (e) => {
       if (pairSel[k].length === 2) { send({ t: 'team', kind: k, ids: pairSel[k] }); pairSel[k] = []; }
       render(); break; }
     case 'autopair': send({ t: 'autopair', kind: el.dataset.kind, all: P('all') === true }); pairSel[el.dataset.kind] = []; break;
+    case 'solo': send({ t: 'solo', kind: el.dataset.kind, pid: el.dataset.pid }); pairSel[el.dataset.kind] = []; break;
+    case 'clearteams': send({ t: 'clearteams', kind: el.dataset.kind }); pairSel[el.dataset.kind] = []; break;
     case 'unteam': send({ t: 'unteam', kind: el.dataset.kind, i: Number(el.dataset.i) }); break;
     case 'lock': send({ t: 'lock', v: el.dataset.v === 'true' }); break;
     case 'openq': send({ t: 'open', v: el.dataset.v === 'true' }); break;
