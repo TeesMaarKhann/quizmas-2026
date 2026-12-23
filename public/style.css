@@ -280,3 +280,10 @@ body:has(.mebar) #soundhint{bottom:128px!important}
 .winner-screen p{font-size:clamp(1.5rem,3vw,2.4rem);margin:0}
 body:has(.tpop-wrap) #soundhint{display:none!important}
 .hpop .buzzers{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.hpop .buzzers>div{width:100%}.hpop .buzzers .chip{font-size:1.1rem;padding:.35em .9em}
+
+.host .tboard .trow{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.35rem 0;border-bottom:1px solid #22362f}
+.host .tboard .tnum{min-width:1.6rem;color:#6f9486;font-weight:800}
+.host .tboard .tplus{color:#8fb0a3;font-weight:800}
+.host .tboard .pbtn{font-size:1.05rem;padding:.65em 1.1em}
+.host .tboard .waiting{margin-top:.8rem;padding:.6rem;border:1px dashed #36524a;border-radius:12px}
+.host .tboard .waiting .row{margin-top:.4rem}

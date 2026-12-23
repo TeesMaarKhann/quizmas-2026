@@ -57,6 +57,9 @@ export class Game {
   resetTimer(ms) { this.s.timer = { running: false, endsAt: 0, remaining: ms }; }
   addTime(ms, now) { const t = this.s.timer; if (t.running) t.endsAt += ms; else t.remaining = clamp(t.remaining + ms); }
 
+  // Round 5: anyone without a partner plays as a pair of one, so nobody is left out
+  ensureR5Solo() { const s = this.s; const used = new Set(s.pairs.flat()); for (const id of Object.keys(s.players)) if (!used.has(id)) s.pairs.push([id]); }
+
   newQuestion(now) {
     const s = this.s;
     s.buzz = []; s.answers = {}; s.open = true; s.revealed = false; s.last = null;
@@ -122,6 +125,7 @@ export class Game {
     if (m.t === 'answer') {
       if (![2, 3, 4, 5].includes(s.round) || !this.canAnswer(now)) return false;
       if (s.round === 5 ? s.revealed : false) return false;
+      if (s.round === 5 && !s.pairs.flat().includes(pid)) s.pairs.push([pid]); // a late joiner still plays, on their own
       if ((s.round === 2 || s.round === 3) && pid in s.answers) return false; // first answer is final in rounds 2 and 3
       let v = m.v;
       if (s.round === 2) v = v === true; else if (s.round === 3) v = v === 'a' ? 'a' : 'b';
@@ -175,7 +179,7 @@ export class Game {
       case 'openQ':
         if (m.from !== undefined && m.from !== s.qi) return false; // a double-tap on "Next question" must not skip one
         if (!(m.qi >= 0 && m.qi < this.questionList(s.round).length)) return false;
-        s.intro = false; s.qi = m.qi; this.newQuestion(now); return true;
+        s.intro = false; s.qi = m.qi; if (s.round === 5) this.ensureR5Solo(); this.newQuestion(now); return true;
       case 'judge': { // round 1
         if (s.round !== 1 || !s.q || !s.open) return false; // one verdict per question: a double-tap cannot score twice
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
@@ -232,13 +236,20 @@ export class Game {
         g.push(ids); return true; }
       case 'autopair': { // pair players in one go; with an odd number the last player plays on their own (a team of one)
         const g = m.kind === 'pairs' ? s.pairs : s.teams;
-        if (m.all) g.length = 0; else for (let i = g.length - 1; i >= 0; i--) if (g[i].length < 2) g.splice(i, 1);
+        if (m.all) { g.length = 0; if (m.kind === 'pairs') { s.r5rev = {}; s.r5cur = null; } }
+        
         const used = new Set(g.flat()); const ids = Object.keys(s.players).filter((id) => !used.has(id));
         for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
         for (let i = 0; i + 1 < ids.length; i += 2) g.push([ids[i], ids[i + 1]]);
         if (ids.length % 2) g.push([ids[ids.length - 1]]);
         return true;
       }
+      case 'solo': { // a player plays on their own (a team of one)
+        if (!s.players[m.pid]) return false; const g = m.kind === 'pairs' ? s.pairs : s.teams;
+        for (let i = g.length - 1; i >= 0; i--) { g[i] = g[i].filter((x) => x !== m.pid); if (!g[i].length) g.splice(i, 1); }
+        g.push([m.pid]); return true;
+      }
+      case 'clearteams': { if (m.kind === 'pairs') { s.pairs.length = 0; s.r5rev = {}; s.r5cur = null; } else s.teams.length = 0; return true; }
       case 'winner': { // Finale: pick (or clear) the winner
         if (m.pid === null || m.pid === undefined) { s.winner = null; return true; }
         if (!s.players[m.pid]) return false; s.winner = m.pid; return true;
