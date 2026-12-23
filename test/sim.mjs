@@ -96,7 +96,7 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   // "pair the waiting players" never undoes a player the host put on their own
   hh({ t: 'clearteams', kind: 'pairs' }); hh({ t: 'solo', kind: 'pairs', pid: id[4] }); hh({ t: 'autopair', kind: 'pairs' });
   assert(g4.s.pairs.some((t) => t.length === 1 && t[0] === id[4])); assert.equal(g4.s.pairs.flat().length, 5);
-  hh({ t: 'team', kind: 'pairs', ids: [id[0], id[1]] }); hh({ t: 'round', n: 5 }); hh({ t: 'intro', v: false }); hh({ t: 'openQ', qi: 0, from: -1 });
+  hh({ t: 'clearteams', kind: 'pairs' }); hh({ t: 'team', kind: 'pairs', ids: [id[0], id[1]] }); hh({ t: 'round', n: 5 }); hh({ t: 'intro', v: false }); hh({ t: 'openQ', qi: 0, from: -1 });
   assert.equal(g4.s.pairs.flat().length, 5); assert.equal(g4.s.pairs.filter((t) => t.length === 1).length, 3); // C, D, E each play as a team of one
   const late = { role: null, pid: null }; g4.hello(late, { role: 'player', realName: 'F', gameName: 'F' }); g4.handle(late, { t: 'answer', v: 0 }, 9000);
   assert(g4.s.pairs.some((t) => t.length === 1 && t[0] === late.pid));
