@@ -35,7 +35,15 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 - Presenter smoothness: avoid `backdrop-filter`, animating `background-position`, and anything that re-requests images on every update. Re-renders happen on every state change.
 - Game state is saved after broadcasting; undo history lives in memory only (lost on a restart).
 - Load tests with 13 players, host and presenter: updates reach every screen in a few milliseconds, simultaneous buzzes all register. Keep it that way.
-- 13 players is an odd number: "Pair the rest randomly" leaves one player unpaired, so in Round 5 that player scores nothing. This is not resolved yet.
+
+## Host flow (rounds 0-7)
+- The host Game tab is a guided flow: a stepper, ONE big next-step button, and an always-visible "Undo last tap". Everything else (jump to round or question, timer, reveal now, clear buzzes, intro toggle) lives under "More controls".
+- Safety nets: big buttons ignore a repeat tap on the same button for 0.8s; "Next round" and "Next question" carry `from` so a double-tap cannot skip ahead; risky taps ask `confirm()` through `data-sure`; the server refuses a second Correct, a second Round 4 winner, or a new tile while a question is open; refused actions do not use up an Undo step.
+- Round 1 shows every buzzer in order (a team can buzz twice and gets two chances); Correct gives the points to the buzzer's whole team.
+- Odd number of players: "Make teams" / autopair gives the last player a team of one. A solo player still plays and scores (Round 1 alone; Round 5 as a pair of one: +10 per right answer, -10 per wrong one).
+- Phones: a teammate's name and photo show on the Round 1 phone (card plus a "Got it" pop-up when teamed). The server sends a player their teammate's photo.
+- Newlywed Guide: `guides[round]` is a string or an array of separate notes (Round 6 has two). The host shows one note at a time on the presenter. The guide numbering in the source doc is one off after Round 4: the two Vyayam notes are Round 6 here and "take help of one eliminated player" is the Finale (Round 7).
+- Finale: the host selects the winner (`winner` action); the presenter then shows only the winner full screen, and phones show who won.
 
 ## Open items
 - Photos for Madhumita and Aalok are missing (they show an initial until added).

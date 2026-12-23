@@ -26,6 +26,7 @@ export const fresh = () => ({
   r5rev: {},          // pair index -> { p: partners revealed, a: answers revealed }
   guideOpen: false,   // host opened the Newlywed Guide: also shown as a pop-up on the presenter screen
   guideSeq: 0,
+  winner: null,       // Finale: the winner the host picked (the presenter then shows only them)
   intro: false,       // true = the round's intro and rules are on screen
   r5cur: null,        // pair index currently on the presenter screen
   matches: [],
@@ -133,19 +134,35 @@ export class Game {
     return false;
   }
 
+  // A host action only enters the undo history when it actually changed something, so Undo never "does nothing" after a stray double-tap.
   hostAct(m, now) {
-    const s = this.s;
     const mutating = !['undo', 'tick', 'guide'].includes(m.t);
-    if (mutating) this.snapshot();
+    const before = mutating ? JSON.stringify(this.s) : null;
+    const ok = this.hostRun(m, now);
+    if (ok && before) { this.undo.push(before); if (this.undo.length > 40) this.undo.shift(); }
+    return ok;
+  }
+
+  notesFor(r) { return [].concat((Q.guides || {})[r] || []).filter(Boolean); }
+
+  hostRun(m, now) {
+    const s = this.s;
     switch (m.t) {
       case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
       case 'round': // elimination in round 3 only lasts for round 3: everyone is back from round 4 on
+        if (m.from !== undefined && m.from !== s.round) return false; // a double-tap on "Next round" must not skip a round
+        if (!(m.n >= 0 && m.n < ROUNDS.length)) return false;
         if (s.round === 3 && m.n !== 3) for (const p of Object.values(s.players)) if (p.elimR3) { p.elim = false; delete p.elimR3; }
-        s.guideOpen = false; s.round = m.n; s.r5cur = null; s.intro = m.n >= 1; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
-      case 'guide': { const v = !!m.v; if (v && !s.guideOpen) s.guideSeq = (s.guideSeq || 0) + 1; s.guideOpen = v; return true; } // Newlywed Guide pop-up on the presenter screen
+        s.guideOpen = false; s.winner = null; s.round = m.n; s.r5cur = null; s.intro = m.n >= 1; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+      case 'guide': { // Newlywed Guide pop-up on the presenter screen: m.v = the note number to show (0, 1, ...), or false to close
+        const n = this.notesFor(s.round).length; const i = m.v === true ? 0 : Number.isInteger(m.v) ? m.v : -1;
+        const open = i >= 0 && i < n ? i : false;
+        if (open !== false && s.guideOpen !== open) s.guideSeq = (s.guideSeq || 0) + 1;
+        s.guideOpen = open; return true;
+      }
       case 'intro': s.intro = !!m.v; return true; // host shows / hides the intro and rules
       case 'tile': {
-        if (s.round !== 1) return false;
+        if (s.round !== 1 || s.q) return false; // finish the open question first
         s.intro = false; s.q = { c: m.c, i: m.i }; s.used[m.c + '-' + m.i] = true; this.newQuestion(now); return true;
       }
       case 'finalist': { // host hand-picks who plays the Finale
@@ -155,16 +172,20 @@ export class Game {
       case 'closeQ': // round 1: put the question away and show the grid again
         if (s.round !== 1) return false;
         this.pauseTimer(now); s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.last = null; return true;
-      case 'openQ': s.intro = false; s.qi = m.qi; this.newQuestion(now); return true;
+      case 'openQ':
+        if (m.from !== undefined && m.from !== s.qi) return false; // a double-tap on "Next question" must not skip one
+        if (!(m.qi >= 0 && m.qi < this.questionList(s.round).length)) return false;
+        s.intro = false; s.qi = m.qi; this.newQuestion(now); return true;
       case 'judge': { // round 1
-        if (s.round !== 1 || !s.q) return false;
+        if (s.round !== 1 || !s.q || !s.open) return false; // one verdict per question: a double-tap cannot score twice
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
         if (m.ok) { if (who) for (const x of this.teamOf(who)) pts(s, x, val); s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
         else { if (who) { s.buzz.shift(); s.last = { who, ok: false }; } }
         return true;
       }
       case 'reveal': return this.reveal(now);
-      case 'award': { // round 4 winner
+      case 'award': { // round 4 winner: one winner per question
+        if (s.round !== 4 || !s.revealed || !s.players[m.pid] || (s.last && s.last.winner)) return false;
         pts(s, m.pid, m.d ?? Q.points.guess); s.last = { winner: m.pid }; return true;
       }
       case 'finalize5': return this.finalize5();
@@ -209,6 +230,19 @@ export class Game {
       case 'team': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); const ids = [...new Set(m.ids || [])].filter((x) => s.players[x]); if (ids.length !== 2) return false; // partners are always exactly two, never repeated
         for (const arr of [g]) for (let i = arr.length - 1; i >= 0; i--) { arr[i] = arr[i].filter((x) => !ids.includes(x)); if (!arr[i].length) arr.splice(i, 1); }
         g.push(ids); return true; }
+      case 'autopair': { // pair players in one go; with an odd number the last player plays on their own (a team of one)
+        const g = m.kind === 'pairs' ? s.pairs : s.teams;
+        if (m.all) g.length = 0; else for (let i = g.length - 1; i >= 0; i--) if (g[i].length < 2) g.splice(i, 1);
+        const used = new Set(g.flat()); const ids = Object.keys(s.players).filter((id) => !used.has(id));
+        for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+        for (let i = 0; i + 1 < ids.length; i += 2) g.push([ids[i], ids[i + 1]]);
+        if (ids.length % 2) g.push([ids[ids.length - 1]]);
+        return true;
+      }
+      case 'winner': { // Finale: pick (or clear) the winner
+        if (m.pid === null || m.pid === undefined) { s.winner = null; return true; }
+        if (!s.players[m.pid]) return false; s.winner = m.pid; return true;
+      }
       case 'unteam': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); g.splice(m.i, 1); return true; }
       case 'timer': {
         if (m.op === 'start') this.startTimer(now); else if (m.op === 'pause') this.pauseTimer(now);
@@ -290,13 +324,15 @@ export class Game {
   view(meta, now) {
     const s = this.s; const role = meta.role; const host = role === 'host';
     const online = new Set(this.onlineIds || []);
+    const mates = role === 'player' ? new Set(this.teamOf(meta.pid)) : new Set(); // a player also gets their teammate's photo
+    const wn = s.round === 7 ? s.winner : null;
     const players = Object.values(s.players).map((p) => ({
-      id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, photo: (role === 'presenter' || p.id === meta.pid) ? this.photoFor(p) : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
+      id: p.id, gameName: p.gameName, realName: host ? p.realName : undefined, photo: (role === 'presenter' || p.id === meta.pid || mates.has(p.id) || p.id === wn) ? this.photoFor(p) : undefined, score: p.score, elim: p.elim, online: online.has(p.id),
     }));
     const v = {
       t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,
       locked: s.locked, open: s.open, revealed: s.revealed, timer: s.timer, buzz: s.buzz, qi: s.qi, q: s.q, used: s.used,
-      finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
+      winner: wn, finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
       answeredCount: Object.keys(s.answers).length,
     };
     if (host) { Object.assign(v, { pairs: s.pairs, picks: s.picks, elimWrong: s.elimWrong, penalty: s.penalty, cfg: { total: { 2: Q.tf.length, 3: Q.taller.length, 4: Q.guess.length, 5: Q.film.length } } }); }
@@ -313,8 +349,11 @@ export class Game {
     if (s.intro && Q.intros && Q.intros[r]) v.introText = Q.intros[r];
     v.intro = !!s.intro;
     // Newlywed Guide: always sent to the host; sent to the presenter only while the host has it open
-    v.guideOpen = !!s.guideOpen; v.guideSeq = s.guideSeq || 0;
-    if (host || (role === 'presenter' && s.guideOpen)) v.guide = (Q.guides || {})[r] || '';
+    const notes = this.notesFor(r); const gi = s.guideOpen === true ? 0 : Number.isInteger(s.guideOpen) ? s.guideOpen : -1;
+    const gopen = gi >= 0 && gi < notes.length;
+    v.guideOpen = gopen; v.guideSeq = s.guideSeq || 0; v.guideIdx = gopen ? gi : -1;
+    if (host) { v.notes = notes; v.guide = notes.join('\n\n'); }
+    else if (role === 'presenter' && gopen) { v.guide = notes[gi]; v.guideN = notes.length; }
     v.cq = cq;
     // answers visibility
     if (host || (s.revealed && role === 'presenter')) v.answers = s.answers;
@@ -332,7 +371,7 @@ export class Game {
       } else if (role === 'player') {
         const i = s.pairs.findIndex((pr) => pr.includes(meta.pid)); const r = rev[i] || {};
         if (i >= 0 && r.p) { const pr = s.pairs[i]; const me = pr.indexOf(meta.pid);
-          v.r5me = { partner: nm(pr[1 - me]), a: !!r.a }; if (r.a) { const t = this.r5team(i); v.r5me.total = t.total; v.r5me.rows = t.rows.map((x) => ({ cast: x.cast, correct: x.correct, mine: x.ans[me], theirs: x.ans[1 - me], mineOk: x.ok[me], theirsOk: x.ok[1 - me], pt: x.pt })); } }
+          const solo = pr.length < 2; v.r5me = { partner: solo ? null : nm(pr[1 - me]), solo, a: !!r.a }; if (r.a) { const t = this.r5team(i); v.r5me.total = t.total; v.r5me.rows = t.rows.map((x) => ({ cast: x.cast, correct: x.correct, mine: x.ans[me], theirs: solo ? null : x.ans[1 - me], mineOk: x.ok[me], theirsOk: solo ? null : x.ok[1 - me], pt: x.pt })); } }
       }
     }
     return v;

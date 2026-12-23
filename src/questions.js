@@ -74,9 +74,10 @@ export default {
     2: '',
     3: 'Tees Maar Khann revives the first person(s) who got eliminated.',
     4: 'Points Loot - Winners of each round, will get to deduct 10 from the',
-    5: '(i) Bottom People will decide who will go against who in the game of Vyayam\n\n(ii) One person from the elimination will get back into the game and enter the finale',
-    6: 'You must take help of one player who has been eliminated',
-    7: '',
+    5: '',
+    // Round 6 has two separate notes; the host can show either one on the big screen.
+    6: ['(i) Bottom People will decide who will go against who in the game of Vyayam', '(ii) One person from the elimination will get back into the game and enter the finale'],
+    7: 'You must take help of one player who has been eliminated',
   },
 
   // Intro + rules shown on the presenter and on phones at the start of every round (from the Quizmas doc).
