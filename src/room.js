@@ -6,7 +6,7 @@ const PHOTOS = new Set(Object.keys(assets).filter((k) => /^\/img\/[a-z0-9]+\.jpg
 
 // One Durable Object holds the whole game. Every device (phones, presenter laptop, host iPad)
 // connects to it over a WebSocket; the state is persisted so a crash/refresh loses nothing.
-const STALE_MS = 50000; // a device that has sent nothing for this long (phones ping every ~20s) counts as offline, even if its connection never closed cleanly
+const STALE_MS = 75000; // a device that has sent nothing for this long (phones ping every ~20s) counts as offline, even if its connection never closed cleanly
 
 export class Room {
   constructor(state) {

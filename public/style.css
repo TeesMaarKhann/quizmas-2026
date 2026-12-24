@@ -308,3 +308,10 @@ body:has(.tpop-wrap) #soundhint{display:none!important}
 
 /* host: always-visible round switcher (go back and forth) */
 .host .rbar{margin-bottom:.7rem}.host .rbar .rounds{gap:.35rem}.host .rbar .rounds button{flex:1 1 0;min-width:3rem;padding:.55em .4em;font-size:.95rem}.host .rbar .rounds button:disabled{opacity:1}
+
+/* Round 2: the dinosaur's name in gold */
+.dino{display:block;color:var(--gold);font-family:'Cinzel Decorative',serif;font-size:1.3em;letter-spacing:.02em;margin-bottom:.35em;text-shadow:none}
+.host .dino{font-size:1.15em}
+
+/* host: questions already done are faded but still clickable */
+.host button.done{opacity:.4}.host button.done:hover{opacity:.8}
