@@ -25,22 +25,23 @@ h({ t: 'judge', ok: true });
 assert.equal(g.s.players[ids[0]].score, 30); assert.equal(g.s.players[ids[1]].score, 30); // correct answer: points go to the player and their partner
 // round 2
 h({ t: 'round', n: 2 }); h({ t: 'openQ', qi: 1 });
-g.handle(A, { t: 'answer', v: true }, t); g.handle(B, { t: 'answer', v: false }, t); h({ t: 'reveal' });
+{ const qa = (await import('../src/questions.js')).default.tf[1].a; g.handle(A, { t: 'answer', v: qa }, t); g.handle(B, { t: 'answer', v: !qa }, t); } h({ t: 'reveal' });
 assert.equal(g.s.players[ids[0]].score, 40); assert.deepEqual(g.s.last.wrong, [ids[1]]);
 // round 3: elimination
 h({ t: 'round', n: 3 }); h({ t: 'openQ', qi: 0 });
-g.handle(A, { t: 'answer', v: 'a' }, t); g.handle(B, { t: 'answer', v: 'b' }, t); h({ t: 'reveal' });
+{ const ta = (await import('../src/questions.js')).default.taller[0].ans; g.handle(A, { t: 'answer', v: ta }, t); g.handle(B, { t: 'answer', v: ta === 'a' ? 'b' : 'a' }, t); } h({ t: 'reveal' });
 assert(g.s.players[ids[1]].elim && !g.s.players[ids[0]].elim);
 h({ t: 'round', n: 4 }); assert(!g.s.players[ids[1]].elim); h({ t: 'undo' }); assert(g.s.players[ids[1]].elim); // eliminated in round 3 only
 h({ t: 'undo' }); assert(!g.s.players[ids[1]].elim);
 // round 5 pairs
 h({ t: 'round', n: 5 }); h({ t: 'team', kind: 'pairs', ids: [ids[0], ids[2]] });
-for (let q = 0; q < 5; q++) { h({ t: 'openQ', qi: q }); g.handle(A, { t: 'answer', v: 1 }, t); g.handle(C, { t: 'answer', v: q < 2 ? 1 : 0 }, t); h({ t: 'reveal' }); }
+const QF = (await import('../src/questions.js')).default.film;
+for (let q = 0; q < QF.length; q++) { h({ t: 'openQ', qi: q }); g.handle(A, { t: 'answer', v: QF[q].ans }, t); g.handle(C, { t: 'answer', v: q < 2 ? QF[q].ans : (QF[q].ans + 1) % 4 }, t); h({ t: 'reveal' }); }
 const before = g.s.players[ids[0]].score; h({ t: 'finalize5' });
-assert.deepEqual(g.s.r5grid[0].per, ['TT', 'TT', 'TF', 'TF', 'TF']); assert.equal(g.s.players[ids[0]].score, before + 20);
+assert.deepEqual(g.s.r5grid[0].per, ['TT', 'TT', 'TF', 'TF', 'TF', 'TF', 'TF']); assert.equal(g.s.players[ids[0]].score, before + 20);
 // views hide secrets
 const vp = g.view(A, t); assert(!('pairs' in vp) && !vp.bank);
-h({ t: 'round', n: 4 }); h({ t: 'openQ', qi: 0 }); assert.equal(g.view(A, t).cq.ans, undefined); assert.equal(g.view(H, t).cq.ans, 379);
+h({ t: 'round', n: 4 }); h({ t: 'openQ', qi: 0 }); assert.equal(g.view(A, t).cq.ans, undefined); assert.equal(g.view(H, t).cq.ans, (await import('../src/questions.js')).default.guess[0].ans);
 // finalize6
 h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
 

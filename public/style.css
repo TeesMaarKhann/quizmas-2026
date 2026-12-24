@@ -299,3 +299,8 @@ body:has(.tpop-wrap) #soundhint{display:none!important}
 .lb .p.off .av{filter:grayscale(1)}
 .lb .offtag,.host .offtag{font-size:.72rem;font-weight:800;color:#ffb3a6;background:#5a1f1a;border:1px solid #b5483a;border-radius:999px;padding:.05em .55em;flex:none}
 .lb .p.elim.off{opacity:.3}
+
+/* multi-line questions (dinosaur name, story, where found) and long Round 1 questions */
+.qtext,.card h2.serif,.card h3.serif{white-space:pre-line}
+.qpop{max-height:88vh;overflow:auto}
+.faces.vs{flex-wrap:nowrap;gap:1.2rem;width:100%}.faces.vs .face{flex:1 1 0;min-width:0;width:auto;max-width:340px}.faces.vs .face .nm{font-size:clamp(1rem,2.2vw,1.9rem)}

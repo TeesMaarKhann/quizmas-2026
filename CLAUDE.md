@@ -51,5 +51,6 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 
 ## Open items
 - Photos for Madhumita and Aalok are missing (they show an initial until added).
-- The Quizmas Google Doc has been edited since the questions were copied into `src/questions.js` (some Round 1, Round 5 and other questions differ). Only the Newlywed Guide notes are re-synced so far.
+- Questions were synced from the Quizmas Google Doc on 24 Dec 2026. Still blank in the doc, shown as "not written yet" in the app: Round 1 Etymology 40 (answer only) and 50, Food 10/30/40/50. The doc marks no Round 5 answers: they were filled in by hand (the Rakhi Sawant symbol and Hera Pheri working title are unverified, see `// CHECK` in `src/questions.js`).
+- Round 3 is a knockout ladder (`taller` is generated from the doc's table): the taller person stays in the same spot, only the loser is replaced.
 - The repo is public and contains the player photos.
