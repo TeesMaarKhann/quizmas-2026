@@ -122,4 +122,18 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   assert(g6.r5team(si).rows.every((r) => r.pt >= 0)); assert.equal(g6.r5team(si).rows[0].pt, 0); assert.equal(g6.r5team(pi).rows[0].pt, -10); // pair both wrong: -10, solo wrong: 0
   hh({ t: 'openQ', qi: 1, from: 0 }); g6.handle(pl[2], { t: 'answer', v: Q.film[1].ans }, 8000); assert.equal(g6.r5team(si).rows[1].pt, 10);
 }
+// finale: finalists get helpers (players who are out), one helper per finalist
+{
+  const g7 = new Game(); const H7 = { role: 'host' }; g7.hello(H7, { role: 'host', pin: '7747' }); const P7 = { role: 'presenter' }; g7.hello(P7, { role: 'presenter', pin: '7747' }); const hh = (m) => g7.handle(H7, m, 9500);
+  const pl = ['A', 'B', 'C', 'D', 'E', 'F'].map((n) => { const m = { role: null, pid: null }; g7.hello(m, { role: 'player', realName: n, gameName: n }); return m; }); const id = pl.map((x) => x.pid);
+  hh({ t: 'finalist', pid: id[0], v: true }); hh({ t: 'finalist', pid: id[1], v: true });
+  hh({ t: 'round', n: 7 }); assert.deepEqual(g7.view(P7, 1).helpers, {});
+  hh({ t: 'helper', fid: id[0], hid: id[5] }); assert.deepEqual(g7.view(P7, 1).helpers, {}); assert.equal(g7.view(P7, 1).helpersOn, false); // nothing shows until the guide is opened
+  hh({ t: 'guide', v: 0 }); assert.equal(g7.view(P7, 1).helpersOn, true); hh({ t: 'clearhelpers' });
+  assert(hh({ t: 'helper', fid: id[0], hid: id[2] })); assert(hh({ t: 'helper', fid: id[1], hid: id[2] })); // C moves to B: one helper, one finalist
+  assert.deepEqual(g7.view(P7, 1).helpers, { [id[1]]: id[2] }); assert(!hh({ t: 'helper', fid: id[0], hid: id[0] }));
+  hh({ t: 'autohelpers' }); const hv = g7.view(pl[3], 1).helpers; assert.equal(Object.keys(hv).length, 2); assert.equal(hv[id[1]], id[2]); assert(![id[0], id[1]].includes(hv[id[0]]));
+  hh({ t: 'helper', fid: id[1], hid: null }); assert(!g7.view(P7, 1).helpers[id[1]]); hh({ t: 'clearhelpers' }); assert.deepEqual(g7.view(P7, 1).helpers, {});
+  hh({ t: 'helper', fid: id[0], hid: id[4] }); hh({ t: 'round', n: 6, from: 7 }); assert.deepEqual(g7.view(P7, 1).helpers, {}); // only shown in the Finale
+}
 console.log('sim ok');

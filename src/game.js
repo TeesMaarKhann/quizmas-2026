@@ -26,6 +26,8 @@ export const fresh = () => ({
   r5rev: {},          // pair index -> { p: partners revealed, a: answers revealed }
   guideOpen: false,   // host opened the Newlywed Guide: also shown as a pop-up on the presenter screen
   guideSeq: 0,
+  helpersOn: false,   // Finale: the helper twist is only live once the host opens the Newlywed Guide note for the Finale
+  helpers: {},        // Finale: finalist pid -> helper pid (a player who is out), shown as a smaller face under the finalist
   winner: null,       // Finale: the winner the host picked (the presenter then shows only them)
   intro: false,       // true = the round's intro and rules are on screen
   r5cur: null,        // pair index currently on the presenter screen
@@ -157,13 +159,14 @@ export class Game {
         if (m.from !== undefined && m.from !== s.round) return false; // a double-tap on "Next round" must not skip a round
         if (!(m.n >= 0 && m.n < ROUNDS.length)) return false;
         if (s.round === 3 && m.n !== 3) for (const p of Object.values(s.players)) if (p.elimR3) { p.elim = false; delete p.elimR3; }
-        s.guideOpen = false; s.winner = null; s.round = m.n; s.r5cur = null; s.intro = m.n >= 1; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
+        s.guideOpen = false; s.helpersOn = false; s.winner = null; s.round = m.n; s.r5cur = null; s.intro = m.n >= 1; s.q = null; s.qi = -1; s.open = false; s.revealed = false; s.buzz = []; s.answers = {}; s.last = null; this.resetTimer(this.secs(m.n)); return true;
       case 'guide': { // Newlywed Guide pop-up on the presenter screen: m.v = the note number to show (0, 1, ...), or false to close
         const n = this.notesFor(s.round).length; const i = m.v === true ? 0 : Number.isInteger(m.v) ? m.v : -1;
         const open = i >= 0 && i < n ? i : false;
         if (open !== false && s.guideOpen !== open) s.guideSeq = (s.guideSeq || 0) + 1;
-        s.guideOpen = open; return true;
+        s.guideOpen = open; if (open !== false && s.round === 7) s.helpersOn = true; return true;
       }
+      case 'helperson': s.helpersOn = !!m.v; return true;
       case 'intro': s.intro = !!m.v; return true; // host shows / hides the intro and rules
       case 'tile': {
         if (s.round !== 1 || s.q) return false; // finish the open question first
@@ -230,7 +233,7 @@ export class Game {
         return true;
       }
       case 'elim': if (s.players[m.pid]) s.players[m.pid].elim = !!m.v; return true;
-      case 'kick': delete s.players[m.pid]; s.teams = s.teams.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); s.pairs = s.pairs.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); return true;
+      case 'kick': delete s.players[m.pid]; if (s.helpers) { delete s.helpers[m.pid]; for (const k of Object.keys(s.helpers)) if (s.helpers[k] === m.pid) delete s.helpers[k]; } s.teams = s.teams.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); s.pairs = s.pairs.map((t) => t.filter((x) => x !== m.pid)).filter((t) => t.length); return true;
       case 'team': { const g = (m.kind === 'pairs' ? s.pairs : s.teams); const ids = [...new Set(m.ids || [])].filter((x) => s.players[x]); if (ids.length !== 2) return false; // partners are always exactly two, never repeated
         for (const arr of [g]) for (let i = arr.length - 1; i >= 0; i--) { arr[i] = arr[i].filter((x) => !ids.includes(x)); if (!arr[i].length) arr.splice(i, 1); }
         g.push(ids); return true; }
@@ -250,6 +253,23 @@ export class Game {
         g.push([m.pid]); return true;
       }
       case 'clearteams': { if (m.kind === 'pairs') { s.pairs.length = 0; s.r5rev = {}; s.r5cur = null; } else s.teams.length = 0; return true; }
+      case 'helper': { // Finale: give a finalist a helper (or remove it with hid null); a helper only helps one finalist
+        const hp = s.helpers = s.helpers || {};
+        if (!s.players[m.fid] || m.fid === m.hid) return false;
+        if (m.hid === null || m.hid === undefined) { delete hp[m.fid]; return true; }
+        if (!s.players[m.hid]) return false;
+        for (const k of Object.keys(hp)) if (hp[k] === m.hid) delete hp[k];
+        hp[m.fid] = m.hid; return true;
+      }
+      case 'autohelpers': { // fill the finalists who have no helper yet with random players who are not finalists
+        const hp = s.helpers = s.helpers || {}; if (m.all) for (const k of Object.keys(hp)) delete hp[k];
+        const fin = s.finalists.filter((x) => s.players[x]); const used = new Set(Object.values(hp));
+        const pool = Object.keys(s.players).filter((x) => !fin.includes(x) && !used.has(x));
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        for (const f of fin) if (!hp[f] && pool.length) hp[f] = pool.pop();
+        return true;
+      }
+      case 'clearhelpers': s.helpers = {}; return true;
       case 'winner': { // Finale: pick (or clear) the winner
         if (m.pid === null || m.pid === undefined) { s.winner = null; return true; }
         if (!s.players[m.pid]) return false; s.winner = m.pid; return true;
@@ -343,7 +363,7 @@ export class Game {
     const v = {
       t: 'state', now, role, pid: meta.pid || null, rounds: ROUNDS, round: s.round, players, teams: s.teams,
       locked: s.locked, open: s.open, revealed: s.revealed, timer: s.timer, buzz: s.buzz, qi: s.qi, q: s.q, used: s.used,
-      winner: wn, finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
+      winner: wn, helpersOn: s.round === 7 && !!s.helpersOn, helpers: s.round === 7 && s.helpersOn ? (s.helpers || {}) : {}, finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
       answeredCount: Object.keys(s.answers).length,
     };
     if (host) { Object.assign(v, { pairs: s.pairs, picks: s.picks, elimWrong: s.elimWrong, penalty: s.penalty, cfg: { total: { 2: Q.tf.length, 3: Q.taller.length, 4: Q.guess.length, 5: Q.film.length } } }); }
