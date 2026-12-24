@@ -28,6 +28,7 @@ export const fresh = () => ({
   guideSeq: 0,
   helpersOn: false,   // Finale: the helper twist is only live once the host opens the Newlywed Guide note for the Finale
   helpers: {},        // Finale: finalist pid -> helper pid (a player who is out), shown as a smaller face under the finalist
+  asked: {},          // rounds 2-5: which questions have been revealed (the host's question list fades them)
   winner: null,       // Finale: the winner the host picked (the presenter then shows only them)
   intro: false,       // true = the round's intro and rules are on screen
   r5cur: null,        // pair index currently on the presenter screen
@@ -300,6 +301,7 @@ export class Game {
     const s = this.s; const r = s.round;
     if (s.revealed) return false;
     s.open = false; s.revealed = true; this.pauseTimer(now);
+    if (r >= 2 && r <= 5 && s.qi >= 0) { const a = ((s.asked = s.asked || {})[r] = s.asked[r] || []); if (!a.includes(s.qi)) a.push(s.qi); }
     const live = Object.values(s.players).filter((p) => !p.elim);
     if (r === 1) { s.last = s.last || { shown: true }; }
     else if (r === 2) {
@@ -389,9 +391,11 @@ export class Game {
     // answers visibility
     if (host || (s.revealed && role === 'presenter')) v.answers = s.answers;
     if (host) {
-      v.bank = { grid: Q.grid.cats.map((c) => ({ name: c.name, qs: c.qs })), tf: Q.tf, taller: Q.taller, guess: Q.guess, film: Q.film };
+      if (!meta.bankSent) { meta.bankSent = true; v.bank = { grid: Q.grid.cats.map((c) => ({ name: c.name, qs: c.qs })), tf: Q.tf, taller: Q.taller, guess: Q.guess, film: Q.film }; } // the question bank is large: send it once per host connection, the page keeps it
+      v.asked = (s.asked || {})[s.round] || [];
       v.r5answered = Object.fromEntries(Object.entries(s.r5).map(([k, o]) => [k, Object.keys(o).length]));
     }
+    if (role === 'presenter' && s.round === 3 && !meta.preSent) { meta.preSent = true; v.preload = [...new Set(Q.taller.flatMap((e) => [e.a, e.b]))]; } // lets the big screen fetch the Round 3 photos before they are needed
     // Round 5 team-by-team reveal (pairs stay secret until the host reveals them)
     if (s.round === 5 && s.pairs.length) {
       const rev = s.r5rev || {}; const nm = (id) => (s.players[id] ? s.players[id].gameName : '?');

@@ -137,4 +137,10 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   hh({ t: 'helper', fid: id[1], hid: null }); assert(!g7.view(P7, 1).helpers[id[1]]); hh({ t: 'clearhelpers' }); assert.deepEqual(g7.view(P7, 1).helpers, {});
   hh({ t: 'helper', fid: id[0], hid: id[4] }); hh({ t: 'round', n: 6, from: 7 }); assert.deepEqual(g7.view(P7, 1).helpers, {}); // only shown in the Finale
 }
+// the host's question list remembers which questions were revealed (rounds 2-5)
+{
+  const g8 = new Game(); const H8 = { role: 'host' }; g8.hello(H8, { role: 'host', pin: '7747' }); const p8 = { role: null, pid: null }; g8.hello(p8, { role: 'player', realName: 'Z', gameName: 'Z' }); const hh = (m) => g8.handle(H8, m, 9700);
+  hh({ t: 'round', n: 2 }); hh({ t: 'openQ', qi: 0 }); assert.deepEqual(g8.view(H8, 1).asked, []); hh({ t: 'reveal' }); hh({ t: 'openQ', qi: 3 }); hh({ t: 'reveal' }); hh({ t: 'openQ', qi: 1 });
+  assert.deepEqual(g8.view(H8, 1).asked, [0, 3]); hh({ t: 'round', n: 3, from: 2 }); assert.deepEqual(g8.view(H8, 1).asked, []); hh({ t: 'round', n: 2, from: 3 }); assert.deepEqual(g8.view(H8, 1).asked, [0, 3]); // remembered per round
+}
 console.log('sim ok');

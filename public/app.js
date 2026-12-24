@@ -10,6 +10,7 @@ const name = (id) => { const p = S.players.find((p) => p.id === id); return p ? 
 const now = () => Date.now() + off;
 const slug = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const qsz = (t) => { const n = String(t || '').length; return n > 420 ? 'font-size:clamp(1rem,1.7vw,1.45rem)' : n > 260 ? 'font-size:clamp(1.15rem,2vw,1.8rem)' : n > 140 ? 'font-size:clamp(1.4rem,2.6vw,2.3rem)' : ''; };
+const dino = (t) => { const [n, ...rest] = String(t).split('\n'); return `<span class="dino">${esc(n)}</span>${esc(rest.join('\n'))}`; };
 const photo = (n, cls = '') => `<div class="ph ${cls}"><img src="img/${slug(n)}.jpg" alt="" onerror="this.remove()"><span style="position:absolute"></span>${esc(String(n)[0] || '?')}</div>`;
 
 const avatar = (p, cls = '') => `<span class="av ${cls}"><span>${esc(String(p.gameName || '?')[0].toUpperCase())}</span>${p.photo ? `<img src="${p.photo}" alt="">` : ''}</span>`;
@@ -27,7 +28,7 @@ function connect() {
     const m = JSON.parse(e.data);
     if (m.build) { if (!window.__build) window.__build = m.build; else if (window.__build !== m.build) return location.reload(); } // new version deployed: pick it up automatically
     if (m.t === 'pong') { const t1 = Date.now(), rtt = t1 - m.c; if (rtt < offRtt) { offRtt = rtt; off = m.s - (m.c + rtt / 2); } }
-    else if (m.t === 'state') { prev = S; S = m; if (offRtt === Infinity) off = m.now - Date.now(); onState(); render(); }
+    else if (m.t === 'state') { if (m.bank) bankCache = m.bank; else if (m.role === 'host') m.bank = bankCache; if (m.preload) preloadCelebs(m.preload); prev = S; S = m; if (offRtt === Infinity) off = m.now - Date.now(); onState(); queueRender(); }
     else if (m.t === 'joined') { me.pid = m.pid; saveMe(); }
     else if (m.t === 'badpin') { alert('Wrong PIN'); logout(); }
     else if (m.t === 'nojoin') { logout(); }
@@ -114,7 +115,15 @@ function tickTimers() {
 setInterval(tickTimers, 200);
 
 /* ---------- render ---------- */
+let bankCache = null, lastRender = 0, renderTimer = null, lbSig = '';
+function queueRender() { // many updates in a burst (13 answers or buzzes) redraw at most every 60ms; the last one always wins
+  const wait = 60 - (performance.now() - lastRender);
+  if (wait <= 0) return render();
+  if (!renderTimer) renderTimer = setTimeout(() => { renderTimer = null; render(); }, wait);
+}
+function preloadCelebs(names) { names.forEach((n, i) => setTimeout(() => { const im = new Image(); im.decoding = 'async'; im.src = 'img/' + slug(n) + '.jpg'; }, 400 + i * 250)); }
 function render() {
+  lastRender = performance.now(); if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
   const keep = { guess: ($('#guess') || {}).value };
   const app = $('#app');
   let html;
@@ -127,12 +136,12 @@ function render() {
   if (html === lastHtml) return; // nothing visible changed: don't rebuild the page (that caused flicker)
   lastHtml = html;
   const sy = window.scrollY;
-  const old = {};
-  app.querySelectorAll('.lb .p[data-pid]').forEach((el) => { old[el.dataset.pid] = { y: el.getBoundingClientRect().top, sc: el.dataset.sc }; });
+  const old = {}, sig = S ? S.players.map((p) => p.id + ':' + p.score).join() : '', flip = sig !== lbSig; lbSig = sig; // only measure the leaderboard when a score changed
+  if (flip) app.querySelectorAll('.lb .p[data-pid]').forEach((el) => { old[el.dataset.pid] = { y: el.getBoundingClientRect().top, sc: el.dataset.sc }; });
   app.innerHTML = html;
   tickTimers(); window.scrollTo(0, sy);
   // animate leaderboard rows sliding to their new rank (FLIP)
-  app.querySelectorAll('.lb .p[data-pid]').forEach((el) => {
+  if (flip) app.querySelectorAll('.lb .p[data-pid]').forEach((el) => {
     const o = old[el.dataset.pid]; if (!o) return;
     const dy = o.y - el.getBoundingClientRect().top;
     if (dy) { el.style.transition = 'none'; el.style.transform = `translateY(${dy}px)`; el.style.zIndex = 2; el.getBoundingClientRect(); el.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; }
@@ -189,7 +198,7 @@ function playerView() {
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
   } else if (r === 2) {
     const dis = !S.open || S.locked || S.myAnswer !== undefined;
-    body = !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h2 class="serif" style="font-size:1.8rem;color:var(--ink)">${esc(cq.text)}</h2></div>
+    body = !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h2 class="serif" style="font-size:1.8rem;color:var(--ink)">${dino(cq.text)}</h2></div>
       <div class="row"><button class="big pine grow ${S.myAnswer === true ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="true">TRUE</button><button class="big grow ${S.myAnswer === false ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="false">FALSE</button></div>
       <p class="center muted" style="visibility:${S.myAnswer !== undefined ? 'visible' : 'hidden'}">Answer locked in ✔ (final)</p>`;
   } else if (r === 3) {
@@ -227,8 +236,7 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  const offN = ps.filter((p) => !p.online).length;
-  return `<div class="card lb"><h3>Leaderboard${offN ? ` <span class="offsum">● ${offN} offline</span>` : ''}</h3><div class="lbl">${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''} ${p.online ? '' : 'off'}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="av"><span>${esc(String(p.gameName)[0] || '?')}</span>${p.photo ? `<img src="${p.photo}" alt="">` : ''}</span><span class="nm">${esc(p.gameName)}</span>${p.online ? '' : '<span class="offtag">offline</span>'}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></div>`;
+  return `<div class="card lb"><h3>Leaderboard</h3><div class="lbl">${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''} ${p.online ? '' : 'off'}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="av"><span>${esc(String(p.gameName)[0] || '?')}</span>${p.photo ? `<img src="${p.photo}" alt="" decoding="async">` : ''}</span><span class="nm">${esc(p.gameName)}</span>${p.online ? '' : '<span class="offtag">offline</span>'}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function introCard(big) {
@@ -250,7 +258,7 @@ function presenterView() {
       ${S.revealed && cq.a ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.a)}</div>${l.ok && l.who ? `<div class="chips">${resultChips([l.who], 'ok')}</div>` : ''}` : ''}
       <div class="buzzlist chips">${S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('')}</div></div></div>`;
   } else if (r === 2) {
-    m = cq ? `<div class="card center"><div class="qtext" style="${qsz(cq.text)}">${esc(cq.text)}</div>
+    m = cq ? `<div class="card center"><div class="qtext" style="${qsz(cq.text)}">${dino(cq.text)}</div>
       ${S.revealed ? `<div class="tag">Answer</div><div class="reveal">${cq.a ? 'TRUE' : 'FALSE'}</div><h3>Got it</h3><div class="chips">${resultChips(l.correct, 'ok')}</div><h3>Missed</h3><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">True or False?</div>';
   } else if (r === 3) {
     m = cq ? `<div class="card center"><div class="faces vs">${['a', 'b'].map((k) => `<div class="face ${S.revealed && cq.ans === k ? 'win' : ''}">${photo(cq[k], 'full')}<div class="nm">${esc(cq[k])}</div></div>`).join('')}</div>
@@ -376,7 +384,7 @@ function hostGame() {
   let steps = null, st = 0, title = '', sub = '', primary = '', body = '', pop = '';
   const ansList = () => Object.entries(S.answers || {}).map(([id, v]) => `<span class="chip">${esc(name(id))}: ${esc(r === 3 && cq ? cq[v] : v)}</span>`).join('');
   const qPanel = () => {
-    const h = r === 2 ? `<h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${esc(cq.text)}</h3><div class="ans">Answer: ${cq.a ? 'TRUE' : 'FALSE'}</div>`
+    const h = r === 2 ? `<h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${dino(cq.text)}</h3><div class="ans">Answer: ${cq.a ? 'TRUE' : 'FALSE'}</div>`
       : r === 3 ? `<h3>${esc(cq.a)} vs ${esc(cq.b)}</h3><div class="ans">Taller: ${esc(cq[cq.ans])}</div>`
       : r === 4 ? `<h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${esc(cq.text)}</h3><div class="ans">Answer: ${esc(cq.ans)}</div>`
       : `<h3 class="serif" style="font-size:1.4rem;color:var(--ink)">${esc(cq.q)}</h3><div class="ans">Answer: ${esc(cq.opts[cq.ans])}</div>`;
@@ -443,7 +451,7 @@ function hostGame() {
   const head = `<div class="card flowcard">${steps ? stepper(steps, st) : ''}<h2 class="ft">${title}</h2>${sub ? `<p class="fs">${sub}</p>` : ''}${primary ? `<div class="fp">${primary}</div>` : ''}${pop ? '' : undoRow()}</div>`;
   const more = `<details id="more" class="more" ${moreOpen ? 'open' : ''}><summary>More controls</summary><div class="morebody">
     <h3>Jump to a round</h3><div class="rounds">${S.rounds.map((n, i) => `<button class="${r === i ? 'on' : ''}" ${D('round', { n: i, from: r, sure: `Jump to ${n}? The current question will close.` })}>${i}. ${esc(n)}</button>`).join('')}</div>
-    ${r >= 2 && r <= 5 ? `<h3>Jump to a question</h3><div class="row">${Array.from({ length: total }, (_, i) => `<button class="sm ${S.qi === i ? 'peach' : 'ghost'}" ${D('openQ', { qi: i, sure: `Jump to question ${i + 1}?` })}>${i + 1}</button>`).join('')}</div>${timerBar()}` : ''}
+    ${r >= 2 && r <= 5 ? `<h3>Jump to a question</h3><div class="row">${Array.from({ length: total }, (_, i) => `<button class="sm ${S.qi === i ? 'peach' : 'ghost'} ${S.qi !== i && (S.asked || []).includes(i) ? 'done' : ''}" ${D('openQ', { qi: i, sure: `Jump to question ${i + 1}?` })}>${i + 1}</button>`).join('')}</div>${timerBar()}` : ''}
     <h3>Other</h3><div class="row">${r >= 1 ? `<button class="sm ghost" ${D('intro', { v: !S.intro })}>📜 ${S.intro ? 'Hide' : 'Show'} intro &amp; rules</button>` : ''}
     ${r >= 2 && r <= 5 && S.qi >= 0 && !S.revealed ? `<button class="sm ghost" ${D('reveal', { sure: 'Reveal now?' })}>Reveal now</button>` : ''}
     ${r === 1 ? `<button class="sm ghost" ${D('clearBuzz', { sure: 'Clear all buzzes for this question?' })}>Clear buzzes</button>` : ''}</div>
