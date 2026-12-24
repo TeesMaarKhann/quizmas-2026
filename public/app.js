@@ -253,7 +253,7 @@ function presenterView() {
     m = cq ? `<div class="card center"><div class="qtext" style="${qsz(cq.text)}">${esc(cq.text)}</div>
       ${S.revealed ? `<div class="tag">Answer</div><div class="reveal">${cq.a ? 'TRUE' : 'FALSE'}</div><h3>Got it</h3><div class="chips">${resultChips(l.correct, 'ok')}</div><h3>Missed</h3><div class="chips">${resultChips(l.wrong, 'bad')}${resultChips(l.none, 'none')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">True or False?</div>';
   } else if (r === 3) {
-    m = cq ? `<div class="card center"><div class="faces vs">${['a', 'b'].map((k) => `<div class="face ${S.revealed && cq.ans === k ? 'win' : ''}">${photo(cq[k])}<div class="nm">${esc(cq[k])}</div></div>`).join('')}</div>
+    m = cq ? `<div class="card center"><div class="faces vs">${['a', 'b'].map((k) => `<div class="face ${S.revealed && cq.ans === k ? 'win' : ''}">${photo(cq[k], 'full')}<div class="nm">${esc(cq[k])}</div></div>`).join('')}</div>
       ${S.revealed ? `<h3>Eliminated</h3><div class="chips">${resultChips(l.out, 'bad') || '<span class="muted">Nobody!</span>'}</div><h3>Correct</h3><div class="chips">${resultChips(l.correct, 'ok')}</div>` : `<p class="muted">${S.answeredCount} answered</p>`}</div>` : '<div class="card center qtext">Who is taller?</div>';
   } else if (r === 4) {
     const rows = S.revealed && l.answers ? Object.entries(l.answers).map(([id, v]) => ({ id, v })) : []; // vibe round: every answer shown as typed, no ranking

@@ -304,3 +304,4 @@ body:has(.tpop-wrap) #soundhint{display:none!important}
 .qtext,.card h2.serif,.card h3.serif{white-space:pre-line}
 .qpop{max-height:88vh;overflow:auto}
 .faces.vs{flex-wrap:nowrap;gap:1.2rem;width:100%}.faces.vs .face{flex:1 1 0;min-width:0;width:auto;max-width:340px}.faces.vs .face .nm{font-size:clamp(1rem,2.2vw,1.9rem)}
+.faces.vs .face .ph.full{aspect-ratio:3/4;max-height:50vh;margin:0 auto;border-radius:14px}.faces.vs .face .ph.full{position:relative}.faces.vs .face .ph.full img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1f1a}
