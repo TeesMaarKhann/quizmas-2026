@@ -72,12 +72,12 @@ export default {
   guides: {
     1: 'You have to team up and play this round. Anyone who buzzes, either of the teammates can answer.',
     2: '',
-    3: 'Tees Maar Khann revives the first person(s) who got eliminated.',
-    4: 'Points Loot - Winners of each round, will get to deduct 10 from the',
-    5: '',
+    3: 'I revive the first person(s) who get eliminated.',
+    4: 'Points Loot - Winners of each round, will get to deduct 10 from anyone else',
+    5: 'Person with the lowest score plays alone for this round. They get +10 for each right answer and 0 for each wrong one',
     // Round 6 has two separate notes; the host can show either one on the big screen.
     6: ['(i) Bottom People will decide who will go against who in the game of Vyayam', '(ii) One person from the elimination will get back into the game and enter the finale'],
-    7: 'You must take help of one player who has been eliminated',
+    7: 'You must take help of one player who has been eliminated and share the winning prize',
   },
 
   // Intro + rules shown on the presenter and on phones at the start of every round (from the Quizmas doc).

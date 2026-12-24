@@ -308,7 +308,7 @@ export class Game {
       const ans = pair.map((id) => (s.r5[qi] || {})[id]);
       const ok = ans.map((a) => a === q.ans); const good = ok.filter(Boolean).length;
       const code = good === pair.length ? 'TT' : good === 0 ? 'FF' : 'TF';
-      const pt = code === 'TT' ? Q.points.pairBoth : code === 'FF' ? Q.points.pairNone : 0; total += pt;
+      const pt = code === 'TT' ? Q.points.pairBoth : code === 'FF' && pair.length > 1 ? Q.points.pairNone : 0; total += pt; // a player on their own never loses points
       return { cast: q.cast, correct: q.opts[q.ans], ans: ans.map((a) => (a === undefined ? null : q.opts[a])), ok, pt };
     });
     return { rows, total };
@@ -323,7 +323,7 @@ export class Game {
         const good = ok.filter(Boolean).length;
         const code = good === pair.length ? 'TT' : good === 0 ? 'FF' : 'TF';
         per.push(code);
-        if (code === 'TT') delta += Q.points.pairBoth; else if (code === 'FF') delta += Q.points.pairNone;
+        if (code === 'TT') delta += Q.points.pairBoth; else if (code === 'FF' && pair.length > 1) delta += Q.points.pairNone;
       });
       for (const id of pair) pts(s, id, delta);
       grid.push({ pair, per, delta });

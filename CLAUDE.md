@@ -40,7 +40,7 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 - The host Game tab is a guided flow: a stepper, ONE big next-step button, and an always-visible "Undo last tap". Everything else (jump to round or question, timer, reveal now, clear buzzes, intro toggle) lives under "More controls".
 - Safety nets: big buttons ignore a repeat tap on the same button for 0.8s; "Next round" and "Next question" carry `from` so a double-tap cannot skip ahead; risky taps ask `confirm()` through `data-sure`; the server refuses a second Correct, a second Round 4 winner, or a new tile while a question is open; refused actions do not use up an Undo step.
 - Round 1 shows every buzzer in order (a team can buzz twice and gets two chances); Correct gives the points to the buzzer's whole team.
-- Odd number of players: "Make teams" / autopair gives the last player a team of one. A solo player still plays and scores (Round 1 alone; Round 5 as a pair of one: +10 per right answer, -10 per wrong one).
+- Odd number of players: "Make teams" / autopair gives the last player a team of one. A solo player still plays and scores (Round 1 alone; Round 5 as a pair of one: +10 per right answer, 0 per wrong one, never a minus).
 - Team board (`teamBoard(kind)` in `public/app.js`, used on the intro step of Rounds 1 and 5 and on the Players tab): tap two players to pair them (re-pairing leaves the old partner on their own), tap one and press "plays solo", "Pair the waiting players" never undoes an explicit solo. In Round 5 the server also makes anyone still unplaced a pair of one when the first question opens, and a late joiner who answers.
 - Phones: a teammate's name and photo show on the Round 1 phone (card plus a "Got it" pop-up when teamed). The server sends a player their teammate's photo.
 - Newlywed Guide: `guides[round]` is a string or an array of separate notes (Round 6 has two). The host shows one note at a time on the presenter. The guide numbering in the source doc is one off after Round 4: the two Vyayam notes are Round 6 here and "take help of one eliminated player" is the Finale (Round 7).
@@ -48,5 +48,5 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 
 ## Open items
 - Photos for Madhumita and Aalok are missing (they show an initial until added).
-- The Round 4 guide note in `src/questions.js` is cut off in the source doc ("...deduct 10 from the") and needs its ending.
+- The Quizmas Google Doc has been edited since the questions were copied into `src/questions.js` (some Round 1, Round 5 and other questions differ). Only the Newlywed Guide notes are re-synced so far.
 - The repo is public and contains the player photos.

@@ -111,4 +111,15 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   assert(g5.handle(pl[1], { t: 'buzz' }, 7000)); assert.deepEqual(g5.s.buzz, [pl[1].pid]);
   hh({ t: 'closeQ' }); hh({ t: 'tile', c: 0, i: 1 }); assert(g5.handle(pl[0], { t: 'buzz' }, 7000)); // new question: everyone is back in
 }
+// round 5: a solo player gets +10 per right answer and 0 per wrong answer, never a minus
+{
+  const g6 = new Game(); const H6 = { role: 'host' }; g6.hello(H6, { role: 'host', pin: '7747' }); const hh = (m) => g6.handle(H6, m, 8000);
+  const pl = ['A', 'B', 'C'].map((n) => { const m = { role: null, pid: null }; g6.hello(m, { role: 'player', realName: n, gameName: n }); return m; });
+  hh({ t: 'team', kind: 'pairs', ids: [pl[0].pid, pl[1].pid] }); hh({ t: 'round', n: 5 }); hh({ t: 'intro', v: false }); hh({ t: 'openQ', qi: 0, from: -1 });
+  const wrong = (Q0) => (Q0 + 1) % 4; const Q = (await import('../src/questions.js')).default;
+  g6.handle(pl[2], { t: 'answer', v: wrong(Q.film[0].ans) }, 8000); g6.handle(pl[0], { t: 'answer', v: wrong(Q.film[0].ans) }, 8000); g6.handle(pl[1], { t: 'answer', v: wrong(Q.film[0].ans) }, 8000);
+  const si = g6.s.pairs.findIndex((t) => t.length === 1), pi = g6.s.pairs.findIndex((t) => t.length === 2);
+  assert(g6.r5team(si).rows.every((r) => r.pt >= 0)); assert.equal(g6.r5team(si).rows[0].pt, 0); assert.equal(g6.r5team(pi).rows[0].pt, -10); // pair both wrong: -10, solo wrong: 0
+  hh({ t: 'openQ', qi: 1, from: 0 }); g6.handle(pl[2], { t: 'answer', v: Q.film[1].ans }, 8000); assert.equal(g6.r5team(si).rows[1].pt, 10);
+}
 console.log('sim ok');
