@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let lastFlow = 0, lastFlowKey = '', lastHtml = '', ws, S = null, prev = null, off = 0, offRtt = Infinity, hostTab = 'game',  startMode = null, pairSel = { teams: [], pairs: [] };
+let helperSel = null, lastFlow = 0, lastFlowKey = '', lastHtml = '', ws, S = null, prev = null, off = 0, offRtt = Infinity, hostTab = 'game',  startMode = null, pairSel = { teams: [], pairs: [] };
 let me = null; try { me = JSON.parse(localStorage.getItem('q26') || 'null'); } catch {}
 const saveMe = () => localStorage.setItem('q26', JSON.stringify(me));
 const logout = () => { localStorage.removeItem('q26'); me = null; S = null; try { ws.onclose = null; ws.close(); } catch {} render(); };
@@ -212,7 +212,8 @@ function playerView() {
     const w = S.players.find((p) => p.id === S.winner);
     body = `<div class="card center"><div class="wcrown" style="font-size:3rem">👑</div>${w ? avatar(w, 'tm huge') : ''}<h2>${S.winner === my.id ? 'You won! 🎉' : `${esc(w ? w.gameName : '?')} won!`}</h2></div>`;
   } else {
-    body = `<div class="card center"><h2>Finale</h2><p>${S.finalists.includes(my.id) ? 'You made it! Watch the big screen.' : 'Thanks for playing! Cheer loud.'}</p></div>`;
+    const hp = S.helpers || {}, helps = Object.keys(hp).find((k) => hp[k] === my.id);
+    body = `<div class="card center"><h2>Finale</h2>${hp[my.id] ? `<p>Your helper: <b>${esc(name(hp[my.id]))}</b> 🤝</p>` : ''}${helps ? `<p>You are helping <b>${esc(name(helps))}</b> 🤝</p>` : ''}<p>${S.finalists.includes(my.id) ? 'You made it! Watch the big screen.' : 'Thanks for playing! Cheer loud.'}</p></div>`;
   }
   const rank = [...S.players].sort((x, y) => y.score - x.score).findIndex((p) => p.id === my.id) + 1;
   return `<div class="player" style="padding-bottom:120px"><div class="pbar"><div class="serif" style="font-size:1.1rem;color:var(--peach)">${esc(S.rounds[r])}</div></div>${body}
@@ -265,7 +266,8 @@ function presenterView() {
     m = `<div class="center" style="min-height:60vh;gap:.4rem"><div class="reveal" style="font-size:clamp(3rem,9vw,7rem)">Vyayam</div>${S.finalists.length ? `<div class="faces finalfaces" style="margin-top:1rem">${S.finalists.map((id) => `<div class="face">${playerFace(id)}<div class="nm">${esc(name(id))}</div></div>`).join('')}</div>` : ''}</div>`;
   } else {
     const fs = S.finalists.length ? S.finalists : [];
-    m = `<div class="card center"><h1>The Finale</h1><div class="faces finalfaces">${fs.map((id) => `<div class="face">${playerFace(id)}<div class="nm">${esc(name(id))}</div></div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
+    const hp = S.helpers || {};
+    m = `<div class="card center"><h1>The Finale</h1><div class="faces finalfaces">${fs.map((id) => `<div class="face">${playerFace(id)}<div class="nm">${esc(name(id))}</div>${hp[id] ? `<div class="helper"><div class="hl">Helper</div>${playerFace(hp[id])}<div class="hn">${esc(name(hp[id]))}</div></div>` : ''}</div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
   }
   return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div><div class="side">${r >= 2 && r <= 5 && !S.intro ? '<div class="card center timerbox"><div class="timer" data-timer></div></div>' : ''}${leaderboard()}</div></div>${guidePopup()}`;
 }
@@ -348,6 +350,16 @@ function teamBoard(kind) { // one board for Round 1 teams and Round 5 secret pai
     ${S.players.length % 2 ? '<p class="muted" style="margin-bottom:0">Odd number of players: the last one plays solo and still scores.</p>' : ''}</div>`;
 }
 const teamSetup = teamBoard;
+function helperBoard() { // Finale: pair each finalist with a player who is out; tap a finalist, then tap their helper
+  if (!S.helpersOn) return `<div class="card"><h3>Helpers</h3><p class="muted" style="margin-top:0">The helper twist starts when you show the Finale note in the Newlywed Guide below. Until then, nobody gets a helper.</p><button class="ghost" ${D('helperson', { v: true })}>Turn on helpers</button></div>`;
+  const fin = S.finalists; if (!fin.length) return '<div class="card"><h3>Helpers</h3><p class="muted" style="margin:0">Pick the finalists in Round 6 first, then pair their helpers here.</p></div>';
+  if (helperSel && !fin.includes(helperSel)) helperSel = null;
+  const used = new Set(Object.values(S.helpers || {})), pool = S.players.filter((p) => !fin.includes(p.id) && !used.has(p.id));
+  return `<div class="card tboard"><h3>Pair a helper with each finalist</h3><p class="muted" style="margin-top:0">Tap a finalist, then tap the player who helps them. Helpers show as small faces under the finalist on the big screen.</p>
+    ${fin.map((f) => { const h = (S.helpers || {})[f]; return `<div class="trow"><button class="pbtn ${helperSel === f ? 'peach' : 'ghost'}" ${D('hfin', { pid: f })}>${helperSel === f ? '✓ ' : ''}${esc(name(f))}</button><span class="tplus">helped by</span>${h ? `<span class="chip ok" style="font-size:1.05rem">${esc(name(h))}</span><button class="sm ghost" ${D('hrm', { pid: f })}>✕</button>` : '<span class="muted">nobody yet</span>'}</div>`; }).join('')}
+    ${pool.length ? `<div class="waiting"><div class="gtag">Players who are out${helperSel ? ` · tap one to help ${esc(name(helperSel))}` : ''}</div><div class="row">${pool.map((p) => `<button class="pbtn ghost" ${D('hhelp', { pid: p.id })}>${esc(p.gameName)}</button>`).join('')}</div></div>` : ''}
+    <div class="row" style="margin-top:.7rem"><button class="pine" ${D('autohelpers', {})}>🎲 Pair helpers randomly</button><button class="ghost" ${D('helperson', { v: false })}>Turn helpers off</button>${Object.keys(S.helpers || {}).length ? `<button class="ghost" ${D('clearhelpers', { sure: 'Clear all helpers?' })}>Clear all</button>` : ''}</div></div>`;
+}
 function hostGame() {
   const r = S.round, cq = S.cq, l = S.last || {}, total = (S.cfg.total || {})[r] || 0;
   const nxt = r < S.rounds.length - 1 ? r + 1 : null, liveN = S.players.filter((p) => !p.elim).length;
@@ -416,8 +428,8 @@ function hostGame() {
   } else {
     const cand = S.finalists.length ? S.finalists : S.players.map((p) => p.id);
     title = 'The Finale'; sub = S.winner ? `${esc(name(S.winner))} is on the big screen as the winner.` : 'When the puzzle is solved, pick the winner. The big screen then shows only them.';
-    body = S.winner ? `<div class="verdict ok">👑 Winner: ${esc(name(S.winner))}</div><div class="row"><button class="ghost" ${D('winner', { pid: null, sure: 'Take the winner off the big screen?' })}>Change winner</button></div>`
-      : `<div class="card"><h3>Select the winner</h3><div class="row">${cand.map((id) => `<button class="pick" ${D('winner', { pid: id, sure: `Crown ${name(id)} the winner?` })}>👑 ${esc(name(id))}</button>`).join('')}</div></div>`;
+    body = (S.winner ? '' : helperBoard()) + (S.winner ? `<div class="verdict ok">👑 Winner: ${esc(name(S.winner))}</div><div class="row"><button class="ghost" ${D('winner', { pid: null, sure: 'Take the winner off the big screen?' })}>Change winner</button></div>`
+      : `<div class="card"><h3>Select the winner</h3><div class="row">${cand.map((id) => `<button class="pick" ${D('winner', { pid: id, sure: `Crown ${name(id)} the winner?` })}>👑 ${esc(name(id))}</button>`).join('')}</div></div>`);
   }
   const head = `<div class="card flowcard">${steps ? stepper(steps, st) : ''}<h2 class="ft">${title}</h2>${sub ? `<p class="fs">${sub}</p>` : ''}${primary ? `<div class="fp">${primary}</div>` : ''}${pop ? '' : undoRow()}</div>`;
   const more = `<details id="more" class="more" ${moreOpen ? 'open' : ''}><summary>More controls</summary><div class="morebody">
@@ -501,6 +513,12 @@ document.addEventListener('click', (e) => {
       if (pairSel[k].length === 2) { send({ t: 'team', kind: k, ids: pairSel[k] }); pairSel[k] = []; }
       render(); break; }
     case 'autopair': send({ t: 'autopair', kind: el.dataset.kind, all: P('all') === true }); pairSel[el.dataset.kind] = []; break;
+    case 'hfin': helperSel = helperSel === el.dataset.pid ? null : el.dataset.pid; render(); break;
+    case 'hhelp': if (helperSel) { send({ t: 'helper', fid: helperSel, hid: el.dataset.pid }); helperSel = null; } else alert('Tap a finalist first'); break;
+    case 'hrm': send({ t: 'helper', fid: el.dataset.pid, hid: null }); break;
+    case 'helperson': send({ t: 'helperson', v: P('v') }); break;
+    case 'autohelpers': send({ t: 'autohelpers' }); break;
+    case 'clearhelpers': send({ t: 'clearhelpers' }); break;
     case 'solo': send({ t: 'solo', kind: el.dataset.kind, pid: el.dataset.pid }); pairSel[el.dataset.kind] = []; break;
     case 'clearteams': send({ t: 'clearteams', kind: el.dataset.kind }); pairSel[el.dataset.kind] = []; break;
     case 'unteam': send({ t: 'unteam', kind: el.dataset.kind, i: Number(el.dataset.i) }); break;
