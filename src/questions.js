@@ -87,7 +87,7 @@ export default {
     { q: "What was the very first item ever sold on eBay when it launched in 1995?", opts: ["A vintage Superman comic book", "A broken laser pointer", "A fax machine", "A pair of Nike Sneakers"], ans: 1 },
     { q: "How many bones does a great white shark have in its entire body?", opts: ["0", "156", "209", "482"], ans: 0 },
     { q: "Who hosted the reality show Raaz Pichhle Janam Ka, where they invited celebrities and everyday people to be hypnotized on national TV to uncover their \"past lives\"?", opts: ["Ravi Kishan", "Shekhar Suman", "Rakhi Sawant", "Manoj Tiwari"], ans: 0 },
-    { q: "In the 2014 Lok Sabha Elections (from the same campaign where she got 2,006 votes), what was Rakhi Sawant’s official election symbol?", opts: ["Ceiling Fan", "Pressure Cooker", "Lipstick", "Green Chilli"], ans: 3 }, // CHECK: the doc gives no answer; 2 news sources say green chilli
+    { q: "In the 2014 Lok Sabha Elections (from the same campaign where she got 2,006 votes), what was Rakhi Sawant’s official election symbol?", opts: ["Ceiling Fan", "Pressure Cooker", "Lipstick", "Green Chilli"], ans: 3 }, // Green Chilli, confirmed by the host
     { q: "According to Freddie Mercury’s handwritten lyric drafts, what was the original working title for Queen’s \"Bohemian Rhapsody\"?", opts: ["Victorian Rhapsody", "Mongolian Rhapsody", "Siberian Rhapsody", "Galilean Rhapsody"], ans: 1 },
     { q: "What was the original working title of the 2000 Bollywood cult comedy Hera Pheri before the makers renamed it?", opts: ["Golmaal", "Chakkar", "Raftaar", "Hungama"], ans: 2 }, // Raftaar, confirmed by the host
     { q: "What was the Hulk’s original color when Stan Lee first created him in 1962?", opts: ["Grey", "Black", "Red", "Dark Blue"], ans: 0 },
