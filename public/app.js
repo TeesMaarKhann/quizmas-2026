@@ -226,7 +226,8 @@ const wait = () => '<div class="card center"><h3>Waiting for the next question�
 /* ---------- presenter ---------- */
 function leaderboard() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card lb"><h3>Leaderboard</h3><div class="lbl">${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="av"><span>${esc(String(p.gameName)[0] || '?')}</span>${p.photo ? `<img src="${p.photo}" alt="">` : ''}</span><span class="nm">${esc(p.gameName)}</span><span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></div>`;
+  const offN = ps.filter((p) => !p.online).length;
+  return `<div class="card lb"><h3>Leaderboard${offN ? ` <span class="offsum">● ${offN} offline</span>` : ''}</h3><div class="lbl">${ps.map((p, i) => `<div class="p ${p.elim ? 'elim' : ''} ${p.online ? '' : 'off'}" data-pid="${p.id}" data-sc="${p.score}"><span class="rank">${i + 1}</span><span class="av"><span>${esc(String(p.gameName)[0] || '?')}</span>${p.photo ? `<img src="${p.photo}" alt="">` : ''}</span><span class="nm">${esc(p.gameName)}</span>${p.online ? '' : '<span class="offtag">offline</span>'}<span class="sc">${p.score}</span></div>`).join('') || '<p class="muted">Waiting for players…</p>'}</div></div>`;
 }
 function resultChips(ids, cls) { return (ids || []).map((id) => `<span class="chip ${cls}">${esc(name(id))}</span>`).join(''); }
 function introCard(big) {
@@ -318,7 +319,7 @@ function hostView() {
 }
 function hostScores() {
   const ps = [...S.players].sort((a, b) => b.score - a.score);
-  return `<div class="card hscores"><div class="bar"><h3 style="margin:0">Scores</h3><span class="muted">${S.round === 1 ? 'partner gets the same' : 'tap +10 / −10'}</span></div>${ps.map((p, i) => `<div class="pp ${p.elim ? 'elim' : ''}"><span class="rk">${i + 1}</span><span class="n"><b>${esc(p.gameName)}</b><small>${esc(p.realName)}</small></span><span class="pts">${p.score}</span>
+  return `<div class="card hscores"><div class="bar"><h3 style="margin:0">Scores</h3><span class="muted">${S.round === 1 ? 'partner gets the same' : 'tap +10 / −10'}</span></div>${ps.map((p, i) => `<div class="pp ${p.elim ? 'elim' : ''}"><span class="rk">${i + 1}</span><span class="n"><b>${esc(p.gameName)}</b>${p.online ? '' : ' <span class="offtag">offline</span>'}<small>${esc(p.realName)}</small></span><span class="pts">${p.score}</span>
     <button class="pm ghost" ${D('sc', { pid: p.id, d: -10 })}>−10</button><button class="pm pine" ${D('sc', { pid: p.id, d: 10 })}>+10</button><button class="sm ghost" ${D('scp', { pid: p.id })}>±…</button></div>`).join('') || '<p class="muted">Nobody yet</p>'}
     <div class="row" style="margin-top:.7rem"><button class="sm ghost" ${D('undo')}>↶ Undo last</button><button class="sm ghost" ${D('tab', { t: 'players' })}>Manage players &amp; teams ›</button></div></div>`;
 }
@@ -332,7 +333,7 @@ const flowBtn = (label, attrs, cls = 'pine') => `<button class="flow ${cls}" ${a
 const stepper = (labels, i) => `<div class="stepper">${labels.map((l, k) => `<span class="${k < i ? 'done' : k === i ? 'now' : ''}">${k < i ? '✓ ' : ''}${esc(l)}</span>`).join('')}</div>`;
 const undoRow = () => `<div class="row" style="margin-top:.7rem;justify-content:flex-end"><button class="sm ghost" ${D('undo')}>↶ Undo last tap</button></div>`;
 const teamNames = (id) => (S.teams.find((t) => t.includes(id)) || [id]).map((x) => esc(name(x))).join(' + ');
-let moreOpen = false;
+let moreOpen = false, teamsOpen = false;
 function teamBoard(kind) { // one board for Round 1 teams and Round 5 secret pairs: tap two players to pair them, tap one to let them play solo
   const list = kind === 'pairs' ? S.pairs : S.teams, secret = kind === 'pairs';
   const sel = (pairSel[kind] = pairSel[kind].filter((id) => S.players.some((p) => p.id === id)));
@@ -360,6 +361,12 @@ function helperBoard() { // Finale: pair each finalist with a player who is out;
     ${pool.length ? `<div class="waiting"><div class="gtag">Players who are out${helperSel ? ` · tap one to help ${esc(name(helperSel))}` : ''}</div><div class="row">${pool.map((p) => `<button class="pbtn ghost" ${D('hhelp', { pid: p.id })}>${esc(p.gameName)}</button>`).join('')}</div></div>` : ''}
     <div class="row" style="margin-top:.7rem"><button class="pine" ${D('autohelpers', {})}>🎲 Pair helpers randomly</button><button class="ghost" ${D('helperson', { v: false })}>Turn helpers off</button>${Object.keys(S.helpers || {}).length ? `<button class="ghost" ${D('clearhelpers', { sure: 'Clear all helpers?' })}>Clear all</button>` : ''}</div></div>`;
 }
+function teamsBox(kind) { // the team board stays one tap away during Rounds 1 and 5, not only at the start
+  const list = kind === 'pairs' ? S.pairs : S.teams;
+  const locked = kind === 'pairs' && ((S.r5 && S.r5.teams) || []).some((t) => t.p);
+  const solo = list.filter((t) => t.length < 2).length, tm = list.length - solo, waiting = S.players.length - list.flat().length;
+  return `<details id="teamsbox" class="more" ${teamsOpen ? 'open' : ''}><summary>👥 ${kind === 'pairs' ? 'Pairs' : 'Teams'} · ${tm} team${tm === 1 ? '' : 's'}${solo ? ` + ${solo} solo` : ''}${waiting ? ` · ${waiting} waiting` : ''}</summary><div class="morebody">${locked ? '<p class="muted">Pairs are locked once the reveal has started.</p>' : teamBoard(kind)}</div></details>`;
+}
 function hostGame() {
   const r = S.round, cq = S.cq, l = S.last || {}, total = (S.cfg.total || {})[r] || 0;
   const nxt = r < S.rounds.length - 1 ? r + 1 : null, liveN = S.players.filter((p) => !p.elim).length;
@@ -372,7 +379,8 @@ function hostGame() {
       : r === 3 ? `<h3>${esc(cq.a)} vs ${esc(cq.b)}</h3><div class="ans">Taller: ${esc(cq[cq.ans])}</div>`
       : r === 4 ? `<h3 class="serif" style="font-size:1.6rem;color:var(--ink)">${esc(cq.text)}</h3><div class="ans">Answer: ${esc(cq.ans)}</div>`
       : `<h3 class="serif" style="font-size:1.4rem;color:var(--ink)">${esc(cq.cast)}</h3><div class="ans">Answer: ${esc(cq.opts[cq.ans])}</div>`;
-    return `<div class="card">${h}<div class="chips" style="margin-top:.6rem">${ansList()}</div></div>`;
+    const review = r === 4 && !S.revealed ? `<div class="row" style="margin-top:.7rem"><button class="pine" ${D('reveal', { sure: S.timer.running && left(S.timer) > 0 && S.answeredCount < liveN ? `Only ${S.answeredCount} of ${liveN} have answered and the timer is still running. Review anyway?` : '' })}>🔍 Review the guesses</button></div>` : '';
+    return `<div class="card">${h}<div class="chips" style="margin-top:.6rem">${ansList()}</div>${review}</div>`;
   };
   if (r === 0) {
     title = 'Lobby'; sub = `${S.players.length} player${S.players.length === 1 ? '' : 's'} joined. Start when everyone is in.`; primary = nextBtn('▶ Start Round');
@@ -397,14 +405,14 @@ function hostGame() {
     }
   } else if (r >= 2 && r <= 5) {
     const last = S.qi === total - 1, t5 = (r === 5 && S.r5 && S.r5.teams) || [];
-    steps = r === 5 ? ['Pairs & rules', 'Questions', 'Reveal teams', 'Done'] : r === 4 ? ['Rules', 'Ask', 'Reveal', 'Pick winner'] : ['Rules', 'Ask', 'Reveal', 'Next'];
+    steps = r === 5 ? ['Pairs & rules', 'Questions', 'Reveal teams', 'Done'] : r === 4 ? ['Rules', 'Ask', 'Review guesses', 'Pick winner'] : ['Rules', 'Ask', 'Reveal', 'Next'];
     const unpaired = r === 5 ? S.players.filter((p) => !S.pairs.flat().includes(p.id)).length : 0;
     if (S.qi < 0) {
       st = 1; title = 'Ready for question 1'; sub = unpaired ? '' : `${total} questions in this round`; primary = flowBtn(`▶ Ask question 1 of ${total}`, D('openQ', { qi: 0, from: -1 })); body = unpaired ? teamSetup('pairs') : '';
     } else if (!S.revealed) {
       const a = S.answeredCount; st = 1; title = `Question ${S.qi + 1} of ${total}`; sub = `${a} of ${liveN} answered`;
       const warn = S.timer.running && left(S.timer) > 0 && a < liveN ? `Only ${a} of ${liveN} have answered and the timer is still running. Reveal anyway?` : '';
-      primary = flowBtn(r === 4 ? 'Show everyone’s guesses' : 'Reveal answer', D('reveal', { sure: warn })); body = timerBar() + qPanel();
+      primary = flowBtn(r === 4 ? '🔍 Review the guesses' : 'Reveal answer', D('reveal', { sure: warn })); body = timerBar() + qPanel();
     } else if (r === 4) {
       st = 3; title = `Question ${S.qi + 1} of ${total}`; sub = l.winner ? '' : 'Who was closest? Tap the winner.';
       const g = Object.entries(l.answers || {});
@@ -441,7 +449,7 @@ function hostGame() {
     ${r === 3 ? `<div class="row" style="margin-top:.6rem"><label><input type="checkbox" ${S.elimWrong ? 'checked' : ''} ${D('cfgc', { k: 'elimWrong' })} style="width:auto"> Wrong answer eliminates</label></div>` : ''}
     ${r === 5 ? `<h3>Reveal a team by hand</h3>${((S.r5 && S.r5.teams) || []).map((t) => `<div class="hp"><span class="n"><b>${t.names.map(esc).join(' + ')}</b></span><button class="sm ${t.p ? 'ghost' : 'pine'}" ${D('r5p', { i: t.i })}>${t.p ? '✓ Partners' : 'Reveal partners'}</button><button class="sm ${t.a ? 'ghost' : 'peach'}" ${t.p ? '' : 'disabled'} ${D('r5a', { i: t.i })}>${t.a ? '✓ Answers' : 'Show answers'}</button></div>`).join('') || '<p class="muted">No pairs yet.</p>'}${S.r5 && S.r5.cur !== null && S.r5.cur !== undefined ? `<div class="row" style="margin-top:.5rem"><button class="ghost sm" ${D('r5b')}>▶ Back to the questions</button></div>` : ''}` : ''}
   </div></details>`;
-  return head + body + pop + more;
+  return head + body + pop + (!introOn && (r === 1 || r === 5) ? teamsBox(r === 5 ? 'pairs' : 'teams') : '') + more;
 }
 function hostPlayers() {
   return `<div class="card"><h3>Players (${S.players.length})</h3>${S.players.map((p) => `<div class="hp ${p.elim ? 'elim' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${esc(p.realName)}</span></span>
@@ -460,7 +468,7 @@ function hostExtras() {
 }
 
 /* ---------- events ---------- */
-document.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'more') moreOpen = e.target.open; }, true);
+document.addEventListener('toggle', (e) => { const id = e.target && e.target.id; if (id === 'more') moreOpen = e.target.open; else if (id === 'teamsbox') teamsOpen = e.target.open; }, true);
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.do === 'pick') send({ t: 'pick', pid: el.value || null });
