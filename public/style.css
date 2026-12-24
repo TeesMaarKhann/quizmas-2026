@@ -292,3 +292,10 @@ body:has(.tpop-wrap) #soundhint{display:none!important}
 .finalfaces .face .helper .hl{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .finalfaces .face .helper .ph{width:40%;aspect-ratio:1;border-radius:50%;font-size:clamp(1rem,2.4vw,2rem);border:3px solid var(--gold)}
 .finalfaces .face .helper .hn{font-family:'Cinzel Decorative';font-size:clamp(.8rem,1.5vw,1.2rem);color:var(--peach)}
+
+/* offline players */
+.lb h3 .offsum{margin-left:.6rem;font-size:.8rem;font-weight:800;letter-spacing:.04em;color:#ff9b8a;background:#5a1f1a;border:1px solid #b5483a;border-radius:999px;padding:.15em .7em;text-transform:none}
+.lb .p.off{opacity:.6}
+.lb .p.off .av{filter:grayscale(1)}
+.lb .offtag,.host .offtag{font-size:.72rem;font-weight:800;color:#ffb3a6;background:#5a1f1a;border:1px solid #b5483a;border-radius:999px;padding:.05em .55em;flex:none}
+.lb .p.elim.off{opacity:.3}
