@@ -329,7 +329,7 @@ export class Game {
       const ok = ans.map((a) => a === q.ans); const good = ok.filter(Boolean).length;
       const code = good === pair.length ? 'TT' : good === 0 ? 'FF' : 'TF';
       const pt = code === 'TT' ? Q.points.pairBoth : code === 'FF' && pair.length > 1 ? Q.points.pairNone : 0; total += pt; // a player on their own never loses points
-      return { cast: q.cast, correct: q.opts[q.ans], ans: ans.map((a) => (a === undefined ? null : q.opts[a])), ok, pt };
+      return { q: q.q, correct: q.opts[q.ans], ans: ans.map((a) => (a === undefined ? null : q.opts[a])), ok, pt };
     });
     return { rows, total };
   }
@@ -376,7 +376,7 @@ export class Game {
     else if (r === 2 && s.qi >= 0) { const e = Q.tf[s.qi]; cq = { text: e.q }; if (host || s.revealed) cq.a = e.a; }
     else if (r === 3 && s.qi >= 0) { const e = Q.taller[s.qi]; cq = { a: e.a, b: e.b }; if (host || s.revealed) cq.ans = e.ans; }
     else if (r === 4 && s.qi >= 0) { const e = Q.guess[s.qi]; cq = { text: e.q }; if (host || s.revealed) cq.ans = e.ans; }
-    else if (r === 5 && s.qi >= 0) { const e = Q.film[s.qi]; cq = { cast: e.cast, opts: e.opts }; if (host || s.revealed) cq.ans = e.ans; }
+    else if (r === 5 && s.qi >= 0) { const e = Q.film[s.qi]; cq = { q: e.q, opts: e.opts }; if (host || s.revealed) cq.ans = e.ans; }
     if (s.intro && Q.intros && Q.intros[r]) v.introText = Q.intros[r];
     v.intro = !!s.intro;
     // Newlywed Guide: always sent to the host; sent to the presenter only while the host has it open
@@ -402,7 +402,7 @@ export class Game {
       } else if (role === 'player') {
         const i = s.pairs.findIndex((pr) => pr.includes(meta.pid)); const r = rev[i] || {};
         if (i >= 0 && r.p) { const pr = s.pairs[i]; const me = pr.indexOf(meta.pid);
-          const solo = pr.length < 2; v.r5me = { partner: solo ? null : nm(pr[1 - me]), solo, a: !!r.a }; if (r.a) { const t = this.r5team(i); v.r5me.total = t.total; v.r5me.rows = t.rows.map((x) => ({ cast: x.cast, correct: x.correct, mine: x.ans[me], theirs: solo ? null : x.ans[1 - me], mineOk: x.ok[me], theirsOk: solo ? null : x.ok[1 - me], pt: x.pt })); } }
+          const solo = pr.length < 2; v.r5me = { partner: solo ? null : nm(pr[1 - me]), solo, a: !!r.a }; if (r.a) { const t = this.r5team(i); v.r5me.total = t.total; v.r5me.rows = t.rows.map((x) => ({ q: x.q, correct: x.correct, mine: x.ans[me], theirs: solo ? null : x.ans[1 - me], mineOk: x.ok[me], theirsOk: solo ? null : x.ok[1 - me], pt: x.pt })); } }
       }
     }
     return v;
