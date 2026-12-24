@@ -62,7 +62,7 @@ export class Game {
 
   newQuestion(now) {
     const s = this.s;
-    s.buzz = []; s.answers = {}; s.open = true; s.revealed = false; s.last = null;
+    s.buzz = []; s.wrongBy = []; s.answers = {}; s.open = true; s.revealed = false; s.last = null;
     this.resetTimer(this.secs(s.round));
     if (this.secs(s.round) > 0) this.startTimer(now);
   }
@@ -116,7 +116,7 @@ export class Game {
       // The phone stamps the tap with its server-synced clock (ct); the server trusts it only
       // within 1.5s of arrival, then orders buzzes by that stamp (accurate to a few ms, not by network lag).
       const stamp = typeof m.ct === 'number' && m.ct <= now && m.ct >= now - 1500 ? m.ct : now;
-      if (s.round !== 1 || !this.canAnswer(stamp) || s.buzz.includes(pid) || p.elim) return false;
+      if (s.round !== 1 || !this.canAnswer(stamp) || s.buzz.includes(pid) || (s.wrongBy || []).includes(pid) || p.elim) return false; // already answered wrong on this question: no second go
       s.buzzT = s.buzzT || {}; s.buzzT[pid] = stamp;
       const at = s.buzz.findIndex((x) => (s.buzzT[x] ?? 0) > stamp);
       if (at < 0) s.buzz.push(pid); else s.buzz.splice(at, 0, pid);
@@ -175,7 +175,7 @@ export class Game {
       }
       case 'closeQ': // round 1: put the question away and show the grid again
         if (s.round !== 1) return false;
-        this.pauseTimer(now); s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.last = null; return true;
+        this.pauseTimer(now); s.q = null; s.open = false; s.revealed = false; s.buzz = []; s.wrongBy = []; s.last = null; return true;
       case 'openQ':
         if (m.from !== undefined && m.from !== s.qi) return false; // a double-tap on "Next question" must not skip one
         if (!(m.qi >= 0 && m.qi < this.questionList(s.round).length)) return false;
@@ -184,7 +184,7 @@ export class Game {
         if (s.round !== 1 || !s.q || !s.open) return false; // one verdict per question: a double-tap cannot score twice
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
         if (m.ok) { if (who) for (const x of this.teamOf(who)) pts(s, x, val); s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
-        else { if (who) { s.buzz.shift(); s.last = { who, ok: false }; } }
+        else { if (who) { s.buzz.shift(); (s.wrongBy = s.wrongBy || []).push(who); s.last = { who, ok: false }; } }
         return true;
       }
       case 'reveal': return this.reveal(now);
@@ -308,7 +308,7 @@ export class Game {
       const ans = pair.map((id) => (s.r5[qi] || {})[id]);
       const ok = ans.map((a) => a === q.ans); const good = ok.filter(Boolean).length;
       const code = good === pair.length ? 'TT' : good === 0 ? 'FF' : 'TF';
-      const pt = code === 'TT' ? Q.points.pairBoth : code === 'FF' ? Q.points.pairNone : 0; total += pt;
+      const pt = code === 'TT' ? Q.points.pairBoth : code === 'FF' && pair.length > 1 ? Q.points.pairNone : 0; total += pt; // a player on their own never loses points
       return { cast: q.cast, correct: q.opts[q.ans], ans: ans.map((a) => (a === undefined ? null : q.opts[a])), ok, pt };
     });
     return { rows, total };
@@ -323,7 +323,7 @@ export class Game {
         const good = ok.filter(Boolean).length;
         const code = good === pair.length ? 'TT' : good === 0 ? 'FF' : 'TF';
         per.push(code);
-        if (code === 'TT') delta += Q.points.pairBoth; else if (code === 'FF') delta += Q.points.pairNone;
+        if (code === 'TT') delta += Q.points.pairBoth; else if (code === 'FF' && pair.length > 1) delta += Q.points.pairNone;
       });
       for (const id of pair) pts(s, id, delta);
       grid.push({ pair, per, delta });
@@ -347,7 +347,7 @@ export class Game {
       answeredCount: Object.keys(s.answers).length,
     };
     if (host) { Object.assign(v, { pairs: s.pairs, picks: s.picks, elimWrong: s.elimWrong, penalty: s.penalty, cfg: { total: { 2: Q.tf.length, 3: Q.taller.length, 4: Q.guess.length, 5: Q.film.length } } }); }
-    if (role === 'player') { v.myAnswer = s.answers[meta.pid]; v.myPick = s.picks[meta.pid] ?? null; }
+    if (role === 'player') { v.myWrong = (s.wrongBy || []).includes(meta.pid); v.myAnswer = s.answers[meta.pid]; v.myPick = s.picks[meta.pid] ?? null; }
     // grid content: public structure, hide answers
     v.grid = Q.grid.cats.map((c, ci) => ({ name: c.name, n: c.qs.length }));
     // current question projection

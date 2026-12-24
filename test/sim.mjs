@@ -16,7 +16,7 @@ assert.equal(g2.view(o2, 1).players.find((p) => p.gameName === 'Tinsel').photo, 
 // newlywed guide: host opens it, presenter sees it, host closes it
 const P = { role: 'presenter' }; g.hello(P, { role: 'presenter', pin: '7747' });
 h({ t: 'round', n: 3 }); assert(!g.view(P, t).guideOpen && !g.view(P, t).guide);
-h({ t: 'guide', v: true }); assert(g.view(P, t).guideOpen && g.view(P, t).guide.includes('revives')); assert(g.view(H, t).guide);
+h({ t: 'guide', v: true }); assert(g.view(P, t).guideOpen && g.view(P, t).guide.includes('revive')); assert(g.view(H, t).guide);
 h({ t: 'guide', v: false }); assert(!g.view(P, t).guideOpen && !g.view(P, t).guide);
 // round 1
 h({ t: 'team', kind: 'teams', ids: [ids[0], ids[1]] }); h({ t: 'round', n: 1 }); h({ t: 'tile', c: 0, i: 2 });
@@ -100,5 +100,26 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   assert.equal(g4.s.pairs.flat().length, 5); assert.equal(g4.s.pairs.filter((t) => t.length === 1).length, 3); // C, D, E each play as a team of one
   const late = { role: null, pid: null }; g4.hello(late, { role: 'player', realName: 'F', gameName: 'F' }); g4.handle(late, { t: 'answer', v: 0 }, 9000);
   assert(g4.s.pairs.some((t) => t.length === 1 && t[0] === late.pid));
+}
+// round 1: a player judged wrong cannot buzz again on the same question; a teammate still can
+{
+  const g5 = new Game(); const H5 = { role: 'host' }; g5.hello(H5, { role: 'host', pin: '7747' }); const hh = (m) => g5.handle(H5, m, 7000);
+  const pl = ['A', 'B', 'C'].map((n) => { const m = { role: null, pid: null }; g5.hello(m, { role: 'player', realName: n, gameName: n }); return m; });
+  hh({ t: 'team', kind: 'teams', ids: [pl[0].pid, pl[1].pid] }); hh({ t: 'round', n: 1 }); hh({ t: 'intro', v: false }); hh({ t: 'tile', c: 0, i: 0 });
+  g5.handle(pl[0], { t: 'buzz' }, 7000); hh({ t: 'judge', ok: false });
+  assert(!g5.handle(pl[0], { t: 'buzz' }, 7000)); assert.equal(g5.view(pl[0], 7000).myWrong, true);
+  assert(g5.handle(pl[1], { t: 'buzz' }, 7000)); assert.deepEqual(g5.s.buzz, [pl[1].pid]);
+  hh({ t: 'closeQ' }); hh({ t: 'tile', c: 0, i: 1 }); assert(g5.handle(pl[0], { t: 'buzz' }, 7000)); // new question: everyone is back in
+}
+// round 5: a solo player gets +10 per right answer and 0 per wrong answer, never a minus
+{
+  const g6 = new Game(); const H6 = { role: 'host' }; g6.hello(H6, { role: 'host', pin: '7747' }); const hh = (m) => g6.handle(H6, m, 8000);
+  const pl = ['A', 'B', 'C'].map((n) => { const m = { role: null, pid: null }; g6.hello(m, { role: 'player', realName: n, gameName: n }); return m; });
+  hh({ t: 'team', kind: 'pairs', ids: [pl[0].pid, pl[1].pid] }); hh({ t: 'round', n: 5 }); hh({ t: 'intro', v: false }); hh({ t: 'openQ', qi: 0, from: -1 });
+  const wrong = (Q0) => (Q0 + 1) % 4; const Q = (await import('../src/questions.js')).default;
+  g6.handle(pl[2], { t: 'answer', v: wrong(Q.film[0].ans) }, 8000); g6.handle(pl[0], { t: 'answer', v: wrong(Q.film[0].ans) }, 8000); g6.handle(pl[1], { t: 'answer', v: wrong(Q.film[0].ans) }, 8000);
+  const si = g6.s.pairs.findIndex((t) => t.length === 1), pi = g6.s.pairs.findIndex((t) => t.length === 2);
+  assert(g6.r5team(si).rows.every((r) => r.pt >= 0)); assert.equal(g6.r5team(si).rows[0].pt, 0); assert.equal(g6.r5team(pi).rows[0].pt, -10); // pair both wrong: -10, solo wrong: 0
+  hh({ t: 'openQ', qi: 1, from: 0 }); g6.handle(pl[2], { t: 'answer', v: Q.film[1].ans }, 8000); assert.equal(g6.r5team(si).rows[1].pt, 10);
 }
 console.log('sim ok');
