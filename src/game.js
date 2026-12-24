@@ -1,7 +1,7 @@
 import Q from './questions.js';
 
 export const PIN = '7747';
-export const ROUNDS = ['Lobby', 'Griddle', 'Dino-mite or Dino-might-not', 'Foot Fetish', 'Guestimates', 'Bollywood Couples', 'Girls do it so do Boys', 'Finale'];
+export const ROUNDS = ['Lobby', 'Griddle', 'Dino-mite or Dino-might-not', 'Foot Fetish', 'Guestimates', 'Blind Date', 'Girls do it so do Boys', 'Finale'];
 
 export const fresh = () => ({
   round: 0,
