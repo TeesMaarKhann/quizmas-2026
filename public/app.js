@@ -450,7 +450,8 @@ function hostGame() {
     ${r === 3 ? `<div class="row" style="margin-top:.6rem"><label><input type="checkbox" ${S.elimWrong ? 'checked' : ''} ${D('cfgc', { k: 'elimWrong' })} style="width:auto"> Wrong answer eliminates</label></div>` : ''}
     ${r === 5 ? `<h3>Reveal a team by hand</h3>${((S.r5 && S.r5.teams) || []).map((t) => `<div class="hp"><span class="n"><b>${t.names.map(esc).join(' + ')}</b></span><button class="sm ${t.p ? 'ghost' : 'pine'}" ${D('r5p', { i: t.i })}>${t.p ? '✓ Partners' : 'Reveal partners'}</button><button class="sm ${t.a ? 'ghost' : 'peach'}" ${t.p ? '' : 'disabled'} ${D('r5a', { i: t.i })}>${t.a ? '✓ Answers' : 'Show answers'}</button></div>`).join('') || '<p class="muted">No pairs yet.</p>'}${S.r5 && S.r5.cur !== null && S.r5.cur !== undefined ? `<div class="row" style="margin-top:.5rem"><button class="ghost sm" ${D('r5b')}>▶ Back to the questions</button></div>` : ''}` : ''}
   </div></details>`;
-  return head + body + pop + (!introOn && (r === 1 || r === 5) ? teamsBox(r === 5 ? 'pairs' : 'teams') : '') + more;
+  const roundBar = `<div class="rbar"><div class="rounds">${S.rounds.map((n, i) => `<button class="${r === i ? 'on' : ''}" ${r === i ? 'disabled' : ''} ${D('round', { n: i, from: r, sure: `Go to Round ${i} · ${n}? The current question will close.` })}>${i === 0 ? 'Lobby' : i}</button>`).join('')}</div></div>`;
+  return roundBar + head + body + pop + (!introOn && (r === 1 || r === 5) ? teamsBox(r === 5 ? 'pairs' : 'teams') : '') + more;
 }
 function hostPlayers() {
   return `<div class="card"><h3>Players (${S.players.length})</h3>${S.players.map((p) => `<div class="hp ${p.elim ? 'elim' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="n"><b>${esc(p.gameName)}</b> <span class="muted">${esc(p.realName)}</span></span>
