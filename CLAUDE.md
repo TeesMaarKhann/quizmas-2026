@@ -50,7 +50,7 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 - Finale: the host selects the winner (`winner` action); the presenter then shows only the winner full screen, and phones show who won.
 
 ## Open items
-- Photos for Madhumita and Aalok are missing (they show an initial until added).
-- Questions were synced from the Quizmas Google Doc on 24 Dec 2026. Still blank in the doc, shown as "not written yet" in the app: Round 1 Etymology 40 (answer only) and 50, Food 10/30/40/50. The doc marks no Round 5 answers: they were filled in by hand (the Rakhi Sawant symbol and Hera Pheri working title are unverified, see `// CHECK` in `src/questions.js`).
+- Madhumita and Aalok are not coming, so their missing photos do not matter.
+- Questions were synced from the Quizmas Google Doc on 24 Dec 2026 (all Round 1 tiles are filled). The doc marks no Round 5 answers: they were filled in by hand and confirmed by the host.
 - Round 3 is a knockout ladder (`taller` is generated from the doc's table): the taller person stays in the same spot, only the loser is replaced.
 - The repo is public and contains the player photos.
