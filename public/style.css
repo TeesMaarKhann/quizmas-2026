@@ -370,13 +370,15 @@ body:has(.tpop-wrap) #soundhint{display:none!important}
 .pzpop-head button{flex:none;white-space:nowrap}
 
 /* Lobby: faces and game names as people join, no leaderboard */
-.lobbywords{margin:.6rem auto 0;font-size:.95rem;line-height:1.5;opacity:.85}
-.lobbywords p{margin:0}
+.lobbywords{box-sizing:border-box;margin:.8rem auto 0;max-width:46rem;padding:.8rem 1.4rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:1.25rem;font-weight:600;line-height:1.35;color:var(--ink);text-align:center}
+.lobbywords p{margin:0;text-wrap:balance}
+.lobbywords .lw-guide{margin:.45rem 0;color:var(--gold);font-weight:700;font-size:1.12em}
+.lobbywords .lw-ps{font-style:italic;color:var(--peach);font-size:.92em}
 .lobby{position:relative;z-index:2;box-sizing:border-box;min-height:100vh;padding:3vh 3vw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center}
 .lobby h1{font-size:clamp(2.4rem,9vh,5.5rem);margin:0}
 .lobby .lobbyto{margin:0;font-size:clamp(1rem,2.6vh,1.8rem);letter-spacing:.3em;text-transform:uppercase;color:var(--peach)}
 .lobby .lobbyline{margin:0;font-size:clamp(1rem,3vh,2rem);font-style:italic}
-.lobby .lobbywords{font-size:clamp(.9rem,2vh,1.3rem)}
+.lobby .lobbywords{margin-top:1.6vh;padding:1.4vh 3vw;font-size:clamp(1.1rem,2.8vh,2rem)}
 .lobbyfaces{display:flex;flex-direction:column;gap:2.5vh;max-width:96vw}
 .lobbyrow{display:flex;justify-content:center;gap:2vw}
 .lobbyp{width:min(11vw,17vh);display:flex;flex-direction:column;align-items:center;gap:.6vh}
