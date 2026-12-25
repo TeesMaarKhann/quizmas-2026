@@ -294,10 +294,10 @@ function fitPuzzle() { // shrink the text until the whole puzzle is on screen, w
   el.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(el).fontSize); el.scrollHeight > el.clientHeight && px > 8; px -= 0.5) el.style.fontSize = px - 0.5 + 'px';
 }
-function fitQuestion() { // Round 1 pop-up on the big screen: always the same size box, with the largest text that fits it
-  const box = $('.qfit'); if (!box) return;
-  const text = box.firstElementChild; let px = Math.min(innerWidth * .04, innerHeight * .07);
-  for (text.style.fontSize = px + 'px'; text.offsetHeight > box.clientHeight && px > 14;) text.style.fontSize = (px -= 1) + 'px';
+function fitQuestion() { // Round 1 pop-up: one text size for every question; shrink it only if the box would pass 80% of the screen
+  const box = $('.qpop'); if (!box) return;
+  const text = box.querySelector('.qtext'); text.style.fontSize = '';
+  for (let px = parseFloat(getComputedStyle(text).fontSize); box.scrollHeight > box.clientHeight && px > 14;) text.style.fontSize = (px -= 1) + 'px';
 }
 const fitAll = () => { fitPuzzle(); fitQuestion(); };
 addEventListener('resize', fitAll);
@@ -321,7 +321,7 @@ function presenterView() {
   if (S.intro && S.introText) m = r === 7 ? finaleIntro() : introCard(true);
   else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
-    if (cq) m += `<div class="qpop-wrap"><div class="card center qpop"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qfit"><div class="qtext">${esc(cq.text)}</div></div>
+    if (cq) m += `<div class="qpop-wrap"><div class="card center qpop"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div>
       ${S.revealed && cq.a ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.a)}</div>${l.ok && l.who ? `<div class="chips">${resultChips([l.who], 'ok')}</div>` : ''}` : ''}
       <div class="buzzlist chips">${S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('')}</div></div></div>`;
   } else if (r === 2) {
