@@ -7,7 +7,7 @@ A live quiz game with one URL and three roles:
 - **Host / TeesMaarKhann** (iPad): subtle link top-right, PIN `7747`.
 
 ## Rounds
-1. Griddle (5x5 grid buzzer, 10-50 pts, partners, no timer) 2. Dino-mite or Dino-might-not (true/false, 2 min) 3. Foot Fetish (who is taller, 2 min; wrong or no answer = out for the round)
+1. Griddle (5x5 grid buzzer, 10-50 pts, partners, no timer) 2. Dino-mite or Dino-might-not (true/false, 2 min) 3. Foot Fetish (who is taller, 30 sec; wrong or no answer = out for the round)
 4. Guestimates (free-text, host awards points, 2 min) 5. Blind Date (secret pairs, team-by-team reveal, 2 min) 6. Girls do it so do Boys / Vyayam (no timer; host picks the finalists) 7. Finale (no timer)
 
 Host tabs: **Game** (round, questions, timer incl. +/-10s), **Players** (score +/-, eliminate/revive, teams & pairs),
