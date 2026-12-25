@@ -480,8 +480,7 @@ function hostExtras() {
   return `<div class="card"><h3>Controls</h3><div class="row">
     <button class="${S.locked ? 'pine' : ''}" ${D('lock', { v: !S.locked })}>${S.locked ? '🔓 Unlock buzzers/answers' : '🔒 Lock buzzers/answers'}</button>
     <button class="ghost" ${D('openq', { v: !S.open })}>${S.open ? 'Close question' : 'Reopen question'}</button>
-    <button class="ghost" ${D('undo')}>↶ Undo last action</button></div>
-    <div class="row" style="margin-top:.8rem"><label><input type="checkbox" ${S.penalty ? 'checked' : ''} ${D('cfgc', { k: 'penalty' })} style="width:auto"> Round 1: wrong answer costs half the tile value</label></div></div>
+    <button class="ghost" ${D('undo')}>↶ Undo last action</button></div></div>
   <div class="card"><h3>Kick a player</h3>${S.players.map((p) => `<button class="sm ghost" ${D('kick', { pid: p.id })}>${esc(p.gameName)} ✕</button>`).join(' ') || '<span class="muted">none</span>'}</div>
   <div class="card"><h3>Danger zone</h3><div class="row"><button class="ghost" ${D('reset')}>Reset scores &amp; round (keep players)</button><button class="danger" ${D('wipe')}>Wipe everything</button><button class="ghost" ${D('logout')}>Leave host</button></div></div>`;
 }

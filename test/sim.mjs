@@ -143,7 +143,7 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   hh({ t: 'round', n: 2 }); hh({ t: 'openQ', qi: 0 }); assert.deepEqual(g8.view(H8, 1).asked, []); hh({ t: 'reveal' }); hh({ t: 'openQ', qi: 3 }); hh({ t: 'reveal' }); hh({ t: 'openQ', qi: 1 });
   assert.deepEqual(g8.view(H8, 1).asked, [0, 3]); hh({ t: 'round', n: 3, from: 2 }); assert.deepEqual(g8.view(H8, 1).asked, []); hh({ t: 'round', n: 2, from: 3 }); assert.deepEqual(g8.view(H8, 1).asked, [0, 3]); // remembered per round
 }
-// undo keeps late joiners; kicked phones are told; Round 1 penalty; +10s after time is up
+// undo keeps late joiners; kicked phones are told; no minus in Round 1; +10s after time is up
 {
   const g9 = new Game(); const H9 = { role: 'host' }; g9.hello(H9, { role: 'host', pin: '7747' }); const hh = (m, at = 1000) => g9.handle(H9, m, at);
   const join = (n) => { const m = { role: null, pid: null }; g9.hello(m, { role: 'player', realName: n, gameName: n }); return m; };
@@ -151,8 +151,8 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   hh({ t: 'round', n: 1 }); const late = join('Late'); hh({ t: 'undo' }); assert.equal(g9.s.round, 0); assert(g9.s.players[late.pid]);
   hh({ t: 'kick', pid: b.pid }); assert.deepEqual(g9.view(b, 1), { t: 'gone' });
   const again = join('B'); hh({ t: 'undo' }); assert(g9.s.players[b.pid] && !g9.s.players[again.pid]); // undoing a kick never leaves two of them
-  hh({ t: 'team', kind: 'teams', ids: [a.pid, b.pid] }); hh({ t: 'cfg', k: 'penalty', v: true }); hh({ t: 'round', n: 1 }); hh({ t: 'tile', c: 0, i: 4 }); g9.handle(a, { t: 'buzz' }, 1000); hh({ t: 'judge', ok: false });
-  assert.equal(g9.s.players[a.pid].score, -25); assert.equal(g9.s.players[b.pid].score, -25); assert.equal(g9.s.players[late.pid].score, 0);
+  hh({ t: 'team', kind: 'teams', ids: [a.pid, b.pid] }); hh({ t: 'round', n: 1 }); hh({ t: 'tile', c: 0, i: 4 }); g9.handle(a, { t: 'buzz' }, 1000); hh({ t: 'judge', ok: false });
+  assert.equal(g9.s.players[a.pid].score, 0); assert.equal(g9.s.players[b.pid].score, 0); assert.equal(g9.s.players[late.pid].score, 0);
   hh({ t: 'round', n: 2 }); hh({ t: 'openQ', qi: 0 }); const after = g9.s.timer.endsAt + 60000; hh({ t: 'timer', op: 'add', ms: 10000 }, after); assert.equal(g9.s.timer.endsAt, after + 10000); assert(g9.canAnswer(after + 9000));
 }
 console.log('sim ok');
