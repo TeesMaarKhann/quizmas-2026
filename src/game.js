@@ -62,6 +62,9 @@ export class Game {
   // Round 5: anyone without a partner plays as a pair of one, so nobody is left out
   ensureR5Solo() { const s = this.s; const used = new Set(s.pairs.flat()); for (const id of Object.keys(s.players)) if (!used.has(id)) s.pairs.push([id]); }
 
+  // Blind Date pairs are fixed once any of its answers has been revealed: changing them afterwards could score a player twice
+  pairsLocked() { const s = this.s; return !!(s.asked?.[5]?.length || Object.keys(s.r5rev || {}).length); }
+
   newQuestion(now) {
     const s = this.s;
     s.buzz = []; s.wrongBy = []; s.answers = {}; s.open = true; s.revealed = false; s.last = null;
@@ -153,6 +156,7 @@ export class Game {
 
   hostRun(m, now) {
     const s = this.s;
+    if (m.kind === 'pairs' && ['team', 'unteam', 'autopair', 'solo', 'clearteams'].includes(m.t) && this.pairsLocked()) return false;
     switch (m.t) {
       case 'undo': {
         const j = this.undo.pop(); if (!j) return true;
@@ -375,7 +379,7 @@ export class Game {
       winner: wn, helpersOn: s.round === 7 && !!s.helpersOn, helpers: s.round === 7 && s.helpersOn ? (s.helpers || {}) : {}, finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
       answeredCount: Object.keys(s.answers).length,
     };
-    if (host) { Object.assign(v, { pairs: s.pairs, picks: s.picks, elimWrong: s.elimWrong, cfg: { total: { 2: Q.tf.length, 3: Q.taller.length, 4: Q.guess.length, 5: Q.film.length } } }); }
+    if (host) { Object.assign(v, { pairsLocked: this.pairsLocked(), pairs: s.pairs, picks: s.picks, elimWrong: s.elimWrong, cfg: { total: { 2: Q.tf.length, 3: Q.taller.length, 4: Q.guess.length, 5: Q.film.length } } }); }
     if (role === 'player') { v.myWrong = (s.wrongBy || []).includes(meta.pid); v.myAnswer = s.answers[meta.pid]; v.myPick = s.picks[meta.pid] ?? null; }
     // grid content: public structure, hide answers
     v.grid = Q.grid.cats.map((c, ci) => ({ name: c.name, n: c.qs.length }));

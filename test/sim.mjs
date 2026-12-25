@@ -161,4 +161,15 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   g10.handle(H, { t: 'round', n: 7 }, 1); assert(!g10.view(P, 1).puzzle); assert(g10.view(H, 1).puzzle.answer);
   g10.handle(H, { t: 'intro', v: false }, 1); assert(g10.view(P, 1).puzzle.title); assert.equal(g10.view(P, 1).puzzle.answer, undefined); assert(g10.view(p, 1).puzzle.facts.length); assert.equal(g10.view(p, 1).puzzle.answer, undefined);
 }
+// Blind Date pairs cannot be changed once an answer has been revealed
+{
+  const g11 = new Game(); const H = { role: 'host' }; g11.hello(H, { role: 'host', pin: '7747' }); const hh = (m) => g11.handle(H, m, 1);
+  const id = ['A', 'B', 'C', 'D'].map((n) => { const p = { role: null, pid: null }; g11.hello(p, { role: 'player', realName: n, gameName: n }); return p.pid; });
+  hh({ t: 'round', n: 5 }); hh({ t: 'team', kind: 'pairs', ids: [id[0], id[1]] }); hh({ t: 'openQ', qi: 0 }); assert(hh({ t: 'autopair', kind: 'pairs', all: true })); // still open before the reveal
+  hh({ t: 'reveal' }); const before = JSON.stringify(g11.s.pairs);
+  for (const m of [{ t: 'team', ids: [id[0], id[2]] }, { t: 'unteam', i: 0 }, { t: 'autopair', all: true }, { t: 'solo', pid: id[0] }, { t: 'clearteams' }]) assert(!hh({ ...m, kind: 'pairs' }), m.t);
+  assert.equal(JSON.stringify(g11.s.pairs), before); assert(g11.view(H, 1).pairsLocked);
+  assert(hh({ t: 'team', kind: 'teams', ids: [id[0], id[2]] })); // Round 1 teams are not affected
+  hh({ t: 'round', n: 6 }); assert(!hh({ t: 'clearteams', kind: 'pairs' })); hh({ t: 'reset' }); assert(!g11.view(H, 1).pairsLocked);
+}
 console.log('sim ok');
