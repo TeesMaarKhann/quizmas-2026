@@ -11,7 +11,6 @@ export const fresh = () => ({
   picks: {},          // pid -> preferred partner pid
   locked: false,
   elimWrong: true,    // round 3: wrong answer eliminates
-  penalty: false,     // round 1: wrong answer costs points
   timer: { running: false, endsAt: 0, remaining: 180000 },
   q: null,            // round 1 tile {c,i}
   qi: -1,             // question index for rounds 2-5
@@ -195,7 +194,7 @@ export class Game {
         if (s.round !== 1 || !s.q || !s.open) return false; // one verdict per question: a double-tap cannot score twice
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
         if (m.ok) { if (who) for (const x of this.teamOf(who)) pts(s, x, val); s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
-        else { if (who) { s.buzz.shift(); (s.wrongBy = s.wrongBy || []).push(who); s.last = { who, ok: false }; if (s.penalty) for (const x of this.teamOf(who)) pts(s, x, -val / 2); } }
+        else { if (who) { s.buzz.shift(); (s.wrongBy = s.wrongBy || []).push(who); s.last = { who, ok: false }; } }
         return true;
       }
       case 'reveal': return this.reveal(now);
@@ -296,7 +295,7 @@ export class Game {
         return true; }
       case 'lock': s.locked = !!m.v; return true;
       case 'open': s.open = !!m.v; return true;
-      case 'cfg': if (m.k === 'elimWrong' || m.k === 'penalty') s[m.k] = !!m.v; return true;
+      case 'cfg': if (m.k === 'elimWrong') s[m.k] = !!m.v; return true;
       case 'clearBuzz': s.buzz = []; return true;
       case 'reset': { const keep = Object.values(s.players).map((p) => ({ ...p, score: 0, elim: false })); this.s = fresh(); for (const p of keep) this.s.players[p.id] = p; return true; }
       case 'wipe': this.s = fresh(); return true;
@@ -376,7 +375,7 @@ export class Game {
       winner: wn, helpersOn: s.round === 7 && !!s.helpersOn, helpers: s.round === 7 && s.helpersOn ? (s.helpers || {}) : {}, finalists: s.finalists, matches: s.matches, fin: s.fin, last: s.last, r5grid: s.r5grid,
       answeredCount: Object.keys(s.answers).length,
     };
-    if (host) { Object.assign(v, { pairs: s.pairs, picks: s.picks, elimWrong: s.elimWrong, penalty: s.penalty, cfg: { total: { 2: Q.tf.length, 3: Q.taller.length, 4: Q.guess.length, 5: Q.film.length } } }); }
+    if (host) { Object.assign(v, { pairs: s.pairs, picks: s.picks, elimWrong: s.elimWrong, cfg: { total: { 2: Q.tf.length, 3: Q.taller.length, 4: Q.guess.length, 5: Q.film.length } } }); }
     if (role === 'player') { v.myWrong = (s.wrongBy || []).includes(meta.pid); v.myAnswer = s.answers[meta.pid]; v.myPick = s.picks[meta.pid] ?? null; }
     // grid content: public structure, hide answers
     v.grid = Q.grid.cats.map((c, ci) => ({ name: c.name, n: c.qs.length }));
@@ -396,6 +395,9 @@ export class Game {
     if (host) { v.notes = notes; v.guide = notes.join('\n\n'); }
     else if (role === 'presenter' && gopen) { v.guide = notes[gi]; v.guideN = notes.length; }
     v.cq = cq;
+    // Finale puzzle: on the big screen and phones once the host starts the round; only the host gets the answer
+    if (r === 7) { const { title, story, rule, mission } = Q.puzzle; v.puzzleIntro = { title, story, rule, mission }; }
+    if (r === 7 && (host || !s.intro)) { const { answer, ...open } = Q.puzzle; v.puzzle = host ? { ...open, answer } : open; }
     // answers visibility
     if (host || (s.revealed && role === 'presenter')) v.answers = s.answers;
     if (host) {

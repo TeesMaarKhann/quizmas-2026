@@ -149,6 +149,7 @@ function render() {
   if (flip) app.querySelectorAll('.lb .p[data-pid]').forEach((el) => { old[el.dataset.pid] = { y: el.getBoundingClientRect().top, sc: el.dataset.sc }; });
   app.innerHTML = html;
   tickTimers(); window.scrollTo(0, sy);
+  fitPuzzle();
   // animate leaderboard rows sliding to their new rank (FLIP)
   if (flip) app.querySelectorAll('.lb .p[data-pid]').forEach((el) => {
     const o = old[el.dataset.pid]; if (!o) return;
@@ -197,7 +198,8 @@ function playerView() {
   if (!my) return `<div class="start center"><h2>Reconnecting…</h2></div>`;
   const r = S.round, cq = S.cq;
   let body = '';
-  if (S.intro && S.introText) body = (r === 1 ? teamCard(my) : '') + introCard(false);
+  if (S.intro && r === 7 && S.puzzleIntro) body = `<div class="card pzphone"><div class="tag">The Finale</div><h2>${esc(S.puzzleIntro.title)}</h2>${pzStory(S.puzzleIntro)}</div>`;
+  else if (S.intro && S.introText) body = (r === 1 ? teamCard(my) : '') + introCard(false);
   else if (r === 0 || r === 1) {
     const first = S.buzz[0], mineIn = S.buzz.includes(my.id);
     const team = S.teams.find((t) => t.includes(my.id));
@@ -232,13 +234,13 @@ function playerView() {
     body = `<div class="card center"><div class="wcrown" style="font-size:3rem">👑</div>${w ? avatar(w, 'tm huge') : ''}<h2>${S.winner === my.id ? 'You won! 🎉' : `${esc(w ? w.gameName : '?')} won!`}</h2></div>`;
   } else {
     const hp = S.helpers || {}, helps = Object.keys(hp).find((k) => hp[k] === my.id);
-    body = `<div class="card center"><h2>Finale</h2>${hp[my.id] ? `<p>Your helper: <b>${esc(name(hp[my.id]))}</b> 🤝</p>` : ''}${helps ? `<p>You are helping <b>${esc(name(helps))}</b> 🤝</p>` : ''}<p>${S.finalists.includes(my.id) ? 'You made it! Watch the big screen.' : 'Thanks for playing! Cheer loud.'}</p></div>`;
+    body = `<div class="card center">${S.puzzle ? '' : '<h2>Finale</h2>'}${hp[my.id] ? `<p>Your helper: <b>${esc(name(hp[my.id]))}</b> 🤝</p>` : ''}${helps ? `<p>You are helping <b>${esc(name(helps))}</b> 🤝</p>` : ''}<p>${S.finalists.includes(my.id) ? (S.puzzle ? 'You are in the Finale. Solve it!' : 'You made it! Watch the big screen.') : 'Thanks for playing! Cheer loud.'}</p></div>${S.puzzle ? phonePuzzle() : ''}`;
   }
   const rank = [...S.players].sort((x, y) => y.score - x.score).findIndex((p) => p.id === my.id) + 1;
   return `<div class="player" style="padding-bottom:120px"><div class="pbar"><div class="serif" style="font-size:1.1rem;color:var(--peach)">${esc(S.rounds[r])}</div></div>${body}
   <button class="ghost sm" data-do="logout" style="margin-top:auto;align-self:center">Leave</button></div>
   <div class="mebar"><div class="me">${avatar(my, 'md')}<div><b style="font-size:1.15rem">${esc(my.gameName)}</b><div class="muted" style="font-size:.8rem">Rank ${rank} of ${S.players.length}</div></div><div class="score">${my.score}</div></div></div>
-  ${teamPop(my)}${my.elim && r !== 0 ? '<div class="out"><div><h1>Eliminated 🎄</h1><p>Sit tight — the host can bring you back.</p></div></div>' : ''}`;
+  ${teamPop(my)}${phonePop()}${my.elim && r !== 0 && r !== 7 ? '<div class="out"><div><h1>Eliminated 🎄</h1><p>Sit tight — the host can bring you back.</p></div></div>' : ''}`;
 }
 const wait = () => '<div class="card center"><h3>Waiting for the next question…</h3></div>';
 
@@ -252,12 +254,53 @@ function introCard(big) {
   const t = S.introText; if (!t) return '';
   return `<div class="card center intro" ${big ? '' : 'style="padding:1rem"'}><div class="tag">Intro &amp; rules</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.intro)}</p>${t.rules.length ? `<h3>Rules</h3><ul>${t.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
 }
+function finalistFaces() {
+  const hp = S.helpers || {};
+  return `<div class="faces finalfaces">${S.finalists.map((id) => `<div class="face">${playerFace(id)}<div class="nm">${esc(name(id))}</div>${hp[id] ? `<div class="helper"><div class="hl">Helper</div>${playerFace(hp[id])}<div class="hn">${esc(name(hp[id]))}</div></div>` : ''}</div>`).join('') || '<p>Finalists being decided…</p>'}</div>`;
+}
+function finaleIntro() { // first slide of the Finale: title and the finalists' photos
+  const z = S.puzzleIntro;
+  return `<div class="puzzle finintro"><header><div class="tag">Round 7 · The Finale</div><h1>${esc(z.title)}</h1></header>${pzStory(z)}${finalistFaces()}</div>`;
+}
+const suspectFace = (x) => `<div class="pzph"><span>${esc(x.name[0])}</span><img src="img/${x.photo}.jpg" alt="" onerror="this.remove()"></div>`;
+const queueTable = (t) => `<table><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map((row) => `<tr>${row.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<td><b>${esc(c)}</b></td>`)).join('')}</tr>`).join('')}</table>`;
+const pzStory = (z) => `<p class="pzstory">${esc(z.story)}</p><div class="pzrule"><p><b>The golden rule:</b> ${esc(z.rule)}</p><p><b>Your mission:</b> ${esc(z.mission)}</p></div>`;
+const pzFacts = (z) => `<h3>Verified party facts <span>(all true)</span></h3><ol>${z.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>`;
+const suspectCard = (x) => `<div class="pzcard">${suspectFace(x)}<h4>${esc(x.name)}</h4><p class="pzmeta">${esc(x.drink)} · ${esc(x.entry)}</p><p class="pzact">${esc(x.activity)}</p><p class="pzq">“${esc(x.quote)}”</p></div>`;
+function puzzleScreen() { // the whole puzzle beside the leaderboard: one card per suspect, then facts and queue
+  const z = S.puzzle;
+  return `<div class="puzzle"><header><div class="tag">The Finale · first to solve it wins</div><h1>${esc(z.title)}</h1></header><div class="pzrule"><p><b>The golden rule:</b> ${esc(z.rule)}</p></div>
+    <h3>The suspects and what they say</h3><div class="pzsus">${z.suspects.map(suspectCard).join('')}</div>
+    <div class="pzcols"><section>${pzFacts(z)}</section><section><h3>The Spotify Jam queue <span>(unmatched)</span></h3>${queueTable(z.queue)}</section></div></div>`;
+}
+let pzPop = null; // phones: which pop-up of the puzzle is open ('suspects' or 'queue')
+function phonePuzzle() {
+  const z = S.puzzle;
+  return `<div class="card pzphone"><div class="tag">The Finale</div><h2>${esc(z.title)}</h2>
+    <div class="row"><button class="pine big grow" data-do="pzopen" data-k="suspects">🕵️ Suspects</button><button class="peach big grow" data-do="pzopen" data-k="queue">🎵 Spotify queue</button></div>
+    ${pzStory(z)}${pzFacts(z)}</div>`;
+}
+function phonePop() {
+  if (!pzPop || S.round !== 7 || !S.puzzle || S.winner) return '';
+  const z = S.puzzle;
+  return `<div class="pzpop-wrap"><div class="pzpop"><div class="pzpop-head"><b>${pzPop === 'suspects' ? 'The suspects' : 'Spotify Jam queue (unmatched)'}</b><button class="ghost sm" data-do="pzclose">Close ✕</button></div><div class="pzpop-body">${pzPop === 'suspects'
+    ? z.suspects.map(suspectCard).join('')
+    : z.queue.rows.map(([t, a, g]) => `<div class="pzcard pztrack"><b>${esc(t)}</b><p>${esc(a)}</p><p class="pzmeta">${esc(g)}</p></div>`).join('')}</div></div></div>`;
+}
+function fitPuzzle() { // shrink the text until the whole puzzle is on screen, whatever the screen or font
+  const el = $('.puzzle'); if (!el) return;
+  el.style.fontSize = '';
+  for (let px = parseFloat(getComputedStyle(el).fontSize); el.scrollHeight > el.clientHeight && px > 8; px -= 0.5) el.style.fontSize = px - 0.5 + 'px';
+}
+addEventListener('resize', fitPuzzle);
+if (document.fonts) document.fonts.addEventListener('loadingdone', fitPuzzle);
 function presenterView() {
   const r = S.round, cq = S.cq, l = S.last || {};
   let m = '';
   const wp = r === 7 && S.winner && S.players.find((p) => p.id === S.winner);
   if (wp) return `<div class="winner-screen"><div class="wcrown">👑</div><div class="wface">${playerFace(wp.id)}</div><h1>${esc(wp.gameName)}</h1><p class="serif">is the Quizmas 2026 winner!</p></div>${guidePopup()}`; // the winner and nobody else
-  if (S.intro && S.introText) m = introCard(true);
+  const pz = r === 7 && !!S.puzzleIntro; // both Finale slides take the place of the page heading, the leaderboard stays
+  if (S.intro && S.introText) m = r === 7 ? finaleIntro() : introCard(true);
   else if (r === 0) {
     m = `<div class="center card" style="padding:3rem"><p class="serif" style="font-size:2rem;letter-spacing:.3em;text-transform:uppercase;color:var(--peach);margin:0">Welcome to</p><h1 style="font-size:clamp(3rem,7vw,5.5rem);margin:.1em 0">Quizmas 2026</h1><p class="serif" style="font-size:2rem;font-style:italic;margin:.2em 0 1rem">One day I will write for Splitsvilla</p><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
     ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
@@ -284,11 +327,9 @@ function presenterView() {
   } else if (r === 6) {
     m = `<div class="center" style="min-height:60vh;gap:.4rem"><div class="reveal" style="font-size:clamp(3rem,9vw,7rem)">Vyayam</div>${S.finalists.length ? `<div class="faces finalfaces" style="margin-top:1rem">${S.finalists.map((id) => `<div class="face">${playerFace(id)}<div class="nm">${esc(name(id))}</div></div>`).join('')}</div>` : ''}</div>`;
   } else {
-    const fs = S.finalists.length ? S.finalists : [];
-    const hp = S.helpers || {};
-    m = `<div class="card center"><h1>The Finale</h1><div class="faces finalfaces">${fs.map((id) => `<div class="face">${playerFace(id)}<div class="nm">${esc(name(id))}</div>${hp[id] ? `<div class="helper"><div class="hl">Helper</div>${playerFace(hp[id])}<div class="hn">${esc(name(hp[id]))}</div></div>` : ''}</div>`).join('') || '<p>Finalists being decided…</p>'}</div></div>`;
+    m = S.puzzle ? puzzleScreen() : `<div class="card center"><h1>The Finale</h1>${finalistFaces()}</div>`;
   }
-  return `<div class="pres"><div class="main"><div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>${m}</div><div class="side">${r >= 2 && r <= 5 && !S.intro ? '<div class="card center timerbox"><div class="timer" data-timer></div></div>' : ''}${leaderboard()}</div></div>${guidePopup()}`;
+  return `<div class="pres ${pz ? 'pzpres' : ''}"><div class="main">${pz ? '' : `<div class="phead"><h1>Quizmas 2026</h1><div class="serif" style="font-size:1.6rem;color:var(--peach)">${r === 6 ? '' : esc(S.rounds[r])}</div></div>`}${m}</div><div class="side">${r >= 2 && r <= 5 && !S.intro ? '<div class="card center timerbox"><div class="timer" data-timer></div></div>' : ''}${leaderboard()}</div></div>${guidePopup()}`;
 }
 function r5Phone(me) {
   const sg = (x) => (x > 0 ? '+' + x : String(x));
@@ -405,7 +446,8 @@ function hostGame() {
   } else if (introOn && r >= 1) {
     steps = r > 5 ? null : r === 1 ? ['Teams & rules', 'Pick a tile', 'Question', 'Back to grid'] : r === 5 ? ['Pairs & rules', 'Questions', 'Reveal teams', 'Done'] : r === 4 ? ['Rules', 'Ask', 'Reveal', 'Pick winner'] : ['Rules', 'Ask', 'Reveal', 'Next'];
     title = `Round ${r} · ${S.rounds[r]}`; sub = 'The intro and rules are on the big screen. Start when everyone has read them.';
-    primary = flowBtn('▶ Start round', D('intro', { v: false })); body = r === 1 ? teamSetup('teams') : r === 5 ? teamSetup('pairs') : '';
+    primary = flowBtn('▶ Start round', D('intro', { v: false })); body = r === 1 ? teamSetup('teams') : r === 5 ? teamSetup('pairs') : r === 7 ? helperBoard() : '';
+    if (r === 7) sub = 'The title and finalists are on the big screen. Start to show the puzzle.';
   } else if (r === 1) {
     const usedN = Object.keys(S.used).length; steps = ['Teams & rules', 'Pick a tile', 'Question', 'Back to grid'];
     st = 1; title = 'Pick a tile'; sub = `${usedN} of 25 tiles played`; primary = usedN ? nextBtn('Finish Griddle →', 'ghost', true) : '';
@@ -454,7 +496,7 @@ function hostGame() {
   } else {
     const cand = S.finalists.length ? S.finalists : S.players.map((p) => p.id);
     title = 'The Finale'; sub = S.winner ? `${esc(name(S.winner))} is on the big screen as the winner.` : 'When the puzzle is solved, pick the winner. The big screen then shows only them.';
-    body = (S.winner ? '' : helperBoard()) + (S.winner ? `<div class="verdict ok">👑 Winner: ${esc(name(S.winner))}</div><div class="row"><button class="ghost" ${D('winner', { pid: null, sure: 'Take the winner off the big screen?' })}>Change winner</button></div>`
+    body = (S.puzzle ? `<div class="card"><h3>${esc(S.puzzle.title)}</h3><div class="ans">Answer: ${esc(S.puzzle.answer)}</div></div>` : '') + (S.winner ? '' : helperBoard()) + (S.winner ? `<div class="verdict ok">👑 Winner: ${esc(name(S.winner))}</div><div class="row"><button class="ghost" ${D('winner', { pid: null, sure: 'Take the winner off the big screen?' })}>Change winner</button></div>`
       : `<div class="card"><h3>Select the winner</h3><div class="row">${cand.map((id) => `<button class="pick" ${D('winner', { pid: id, sure: `Crown ${name(id)} the winner?` })}>👑 ${esc(name(id))}</button>`).join('')}</div></div>`);
   }
   const head = `<div class="card flowcard">${steps ? stepper(steps, st) : ''}<h2 class="ft">${title}</h2>${sub ? `<p class="fs">${sub}</p>` : ''}${primary ? `<div class="fp">${primary}</div>` : ''}${pop ? '' : undoRow()}</div>`;
@@ -480,8 +522,7 @@ function hostExtras() {
   return `<div class="card"><h3>Controls</h3><div class="row">
     <button class="${S.locked ? 'pine' : ''}" ${D('lock', { v: !S.locked })}>${S.locked ? '🔓 Unlock buzzers/answers' : '🔒 Lock buzzers/answers'}</button>
     <button class="ghost" ${D('openq', { v: !S.open })}>${S.open ? 'Close question' : 'Reopen question'}</button>
-    <button class="ghost" ${D('undo')}>↶ Undo last action</button></div>
-    <div class="row" style="margin-top:.8rem"><label><input type="checkbox" ${S.penalty ? 'checked' : ''} ${D('cfgc', { k: 'penalty' })} style="width:auto"> Round 1: wrong answer costs half the tile value</label></div></div>
+    <button class="ghost" ${D('undo')}>↶ Undo last action</button></div></div>
   <div class="card"><h3>Kick a player</h3>${S.players.map((p) => `<button class="sm ghost" ${D('kick', { pid: p.id })}>${esc(p.gameName)} ✕</button>`).join(' ') || '<span class="muted">none</span>'}</div>
   <div class="card"><h3>Danger zone</h3><div class="row"><button class="ghost" ${D('reset')}>Reset scores &amp; round (keep players)</button><button class="danger" ${D('wipe')}>Wipe everything</button><button class="ghost" ${D('logout')}>Leave host</button></div></div>`;
 }
@@ -523,6 +564,8 @@ document.addEventListener('click', (e) => {
     case 'tm': send({ t: 'timer', op: el.dataset.op, ms: el.dataset.ms ? Number(el.dataset.ms) : undefined }); break;
     case 'guidetoggle': send({ t: 'guide', v: P('v') ? P('i') : false }); break;
     case 'winner': send({ t: 'winner', pid: P('pid') }); break;
+    case 'pzopen': pzPop = el.dataset.k; render(); break;
+    case 'pzclose': pzPop = null; render(); break;
     case 'teamok': try { sessionStorage.setItem('q26team', el.dataset.k); } catch {} render(); break;
     case 'guideclose': guideClosedSeq = S.guideSeq; render(); break;
     case 'intro': send({ t: 'intro', v: el.dataset.v === 'true' }); break;

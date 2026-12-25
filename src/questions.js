@@ -25,9 +25,9 @@ export default {
         { q: "During Spring Break 1987, a peach schnapps brand dangled a $1,000 prize for whichever bar sold the most bottles plus a $100 bonus for the winning bartender. Working behind the counter at Confetti's Bar, Ted Pizio threw together peach schnapps, vodka, orange juice, and grenadine (later swapped for cranberry juice), then gave the fruity drink a bold name inspired by the only two reasons he figured college kids flocked to Florida, banking on the fact that tipsy spring breakers wouldn't be able to resist yelling it across a crowded bar. Which unapologetically named cocktail did Pizio invent to win that 1987 contest?", a: "Sex on the Beach" },
         { q: "Taking over his father's vinegar factory in Wolfenbüttel, Germany, in 1934, Curt Mast spent years perfecting a 56-ingredient herbal digestif meant for rugged outdoor enthusiasts and famously designed its sturdy, flat-sided bottle by dropping differently shaped prototypes until one refused to shatter. Decades later, it pioneered modern sports marketing in 1973 as the first commercial logo printed across the front of a German Bundesliga jersey. Despite persistent party myths claiming it contains animal blood, the dark elixir is actually 100% vegan and meant to be poured at -18 degrees. What liqueur are we talking about?", a: "Jägermeister" } ] },
       { name: "Food", qs: [
-        { q: "In London in 1762, the 4th Earl of X was reportedly so absorbed in a marathon 24-hour card game that he refused to pause for a proper sit-down dinner. Unwilling to use a fork or smear grease onto his playing cards with bare fingers, he ordered his valet to bring slices of salted beef neatly tucked between two pieces of toasted bread, sparking a London trend as fellow aristocrats began ordering \"the X\".\n\nWhat is X?", a: "Sandwich" },
-        { q: "In 1884, a Swiss public-health society alarmed by malnutrition among overworked factory laborers whose long shifts left women with no time to cook warm dinners—commissioned a miller Julius X in Kemptthal, Switzerland, to invent cheap, fast-cooking instant food.\n\nAlmost a century later, in 1983, a Swiss company entered India with X trying to build an instant-food habit from scratch using the exact same logic of selling fast convenience to busy households with no time for elaborate cooking.\n\nWhat is X?", a: "Maggi" },
+        { q: "In 1884, a Swiss public-health society alarmed by malnutrition among overworked factory laborers whose long shifts left women with no time to cook warm dinners—commissioned a miller Julius X in Kemptthal, Switzerland, to invent cheap, fast-cooking instant food.\n\nAlmost a century later, in 1983, a Swiss company entered India with X trying to build an instant-food habit from scratch using the exact same logic of selling fast convenience to busy households and individuals with no time for elaborate cooking.\n\nWhat is X?", a: "Maggi" },
         { q: "In the late 17th century, Sambhaji, the son of Chhatrapati Shivaji Maharaj, paid a royal visit to the Maratha court in Thanjavur, where his cousin Shahaji I ruled a southern Maratha kingdom. Hoping to serve a comforting taste of home, the royal kitchen began preparing a traditional Maharashtrian amti, only to discover they had run out of kokum and had to improvise with local tamarind pulp, pigeon peas, and vegetables, naming the resulting dish after their visiting guest.\n\nWhat everyday Indian dish was born out of that royal kitchen improvisation?", a: "Sambar" },
+        { q: "If you walk into a bar or restaurant in this country and hold up your index finger to order a single drink, locals will immediately spot you as an outsider. Because people in this country are taught from childhood to count on their hands starting with the thumb rather than the pointer finger, raising a lone thumb across a crowded room is the standard, polite way to signal a server for \"one\"—while ordering three means holding up your thumb, index, and middle fingers together.\n\nWhich country are we talking about?", a: "Germany" },
         { q: "In the early 1970s at the historic restaurant in Treviso, Italy, owner Alba Campeol and pastry chef Roberto Linguanotto set out to turn an old family remedy - whipped egg yolks, sugar, and strong coffee once fed to Alba as an energy boost after childbirth - into a restaurant dessert, leaving out alcohol so children could enjoy it too.\n\nThey layered espresso-soaked sponge biscuits with rich cream, chilled it with zero baking required, and finished the top with a bitter dusting of cocoa powder. They gave it a Venetian dialect name that literally translates to \"pick me up\".\n\nWhat famous Italian dessert are we talking about?", a: "Tiramisu" },
         { q: "After being exiled from Awadh by the British and serving 26 months in Kolkata's Fort William, Nawab Wajid Ali Shah settled in Metiabruz on a modest pension, turning the neighborhood into a cultural \"Mini-Lucknow\". Unable to afford meat on the lavish scale of his former royal kitchens or, as rival lore claims, thanks to an inventive royal cook experimenting with an inexpensive local ingredient, the Nawab's kitchen famously modified his favorite Lucknowi rice dish to stretch the meal without sacrificing flavor.\n\nWhat aspect of Kolkata food can be traced back to this story?", a: "Putting potatoes (aloo) in Biryani" } ] },
       { name: "Pop Culture", qs: [
@@ -92,6 +92,32 @@ export default {
     { q: "What was the original working title of the 2000 Bollywood cult comedy Hera Pheri before the makers renamed it?", opts: ["Golmaal", "Chakkar", "Raftaar", "Hungama"], ans: 2 }, // Raftaar, confirmed by the host
     { q: "What was the Hulk’s original color when Stan Lee first created him in 1962?", opts: ["Grey", "Black", "Red", "Dark Blue"], ans: 0 },
   ],
+  // Round 7 (Finale): the puzzle on the big screen. `answer` is only sent to the host.
+  puzzle: {
+    title: 'Who the fuck played Pratik Kuhad?',
+    story: 'The music was blasting, the vibe was immaculate, and everyone had lined up their tracks on the shared Spotify Jam throughout the night. Then 2:00 AM hit, “cold/mess” started playing, and the whole room and souls inside died.',
+    rule: 'Four friends have decent taste and are telling the truth. Whoever played Pratik Kuhad has terrible music taste and is lying. Needs to be found and smacked on their heads (lightly, no fights please).',
+    mission: 'Cross-reference the party facts and everyone’s excuses to figure out who played Pratik Kuhad.',
+    suspects: [ // photo = file name in public/img (Sarda is Vedant)
+      { name: 'Sarda', photo: 'vedant', drink: 'Gin & Tonic', entry: 'On Time', activity: 'Making Maggi in the kitchen', quote: 'I was stuck in the kitchen stirring Maggi so I didn’t see who touched the phone. Everyone was constantly adding tracks to the Jam all night, I just assumed whoever queued that was already wasted and sad.' },
+      { name: 'Aneesh', photo: 'aneesh', drink: 'Tequila Shots', entry: 'On Time', activity: 'Puking in the washroom', quote: 'I queued Rap way before my stomach gave up and I went to the washroom.' },
+      { name: 'Tejas', photo: 'tejas', drink: 'Gin & Tonic', entry: 'On Time', activity: 'Dancing in the living room', quote: 'Why are you guys looking at me? I’ve been dancing in the living room all night. I queued a Weeknd song, not that sad shit.' },
+      { name: 'Kanaka', photo: 'kanaka', drink: 'Gin & Tonic', entry: 'On Time', activity: 'Texting her ex', quote: 'I was literally playing music for the longest time earlier, everyone loved it before, how can it be me?' },
+      { name: 'Krisha', photo: 'krisha', drink: 'Tequila Shots', entry: 'Late', activity: 'Smoking a cig on the balcony', quote: 'I’ve been out on the balcony smoking a cig. I didn’t play any music tonight, though I did notice a glass of gin sitting right next to the phone with the playlist.' } ],
+    queue: { head: ['Track', 'Artist', 'Genre'], rows: [
+      ['“cold/mess”', 'Pratik Kuhad', 'Sad Indie'],
+      ['“Die For You”', 'The Weeknd', 'R&B'],
+      ['“Timeless”', 'The Weeknd & Playboi Carti', 'Rap'],
+      ['“Espresso”', 'Sabrina Carpenter', 'Pop'],
+      ['“APT.”', 'ROSÉ & Bruno Mars', 'Pop'] ] },
+    facts: [
+      'Neither of the people drinking Tequila Shots queued R&B or Pop.',
+      'Whoever queued Rap arrived On Time and was not making Maggi.',
+      'Whoever was making Maggi in the kitchen queued a track by The Weeknd, and whoever queued Sad Indie left their glass sitting right next to the playlist phone.',
+      'Three people queued 1 track each, one person queued 2 Pop tracks, and one person queued 0 tracks. Neither the 2-track person nor the 0-track person was dancing in the living room.' ],
+    answer: 'Tejas',
+  },
+
   // Newlywed Guide: one host-only note per round (key = round number). Paste each round's text here; blank lines separate paragraphs.
   guides: {
     1: 'You have to team up and play this round. Anyone who buzzes, either of the teammates can answer.',
@@ -111,7 +137,7 @@ export default {
       'Hit the buzzer on your phone when you want to answer. The first person to buzz gets to answer.',
       'Answer only when asked. Do not shout out the answer.',
       'A correct answer earns the question’s points for both teammates.',
-      'If the answer is wrong, the next person to buzz gets a go.',
+      'There is no negative marking in this round. If the answer is wrong, the next person to buzz gets a go.',
       'We have enough rounds of chaos later. This one we take seriously.' ] },
     2: { title: 'Dino-mite or Dino-might-not', intro: 'New dinosaurs are being discovered as we speak, and some of them have been named in truly absurd ways. For each dinosaur, we will tell you its name and why it got that name. You tell us whether it is Dino-Might (true) or Dino-Might-Not (false).', rules: [
       'Each question gives you a dinosaur’s name and the story of how it was named.',
