@@ -106,7 +106,7 @@ function onState() {
   }
   if (role === 'presenter' && S.last && S.last.ok && !(prev.last && prev.last.ok && prev.last.who === S.last.who && prev.q && S.q && prev.q.c === S.q.c && prev.q.i === S.q.i)) { jingle(); confetti(60); }
   if (role === 'presenter' && S.last && S.last.winner && S.last.winner !== (prev.last && prev.last.winner)) { jingle(); confetti(60); }
-  if (role === 'presenter' && S.r5 && S.r5.show && !(prev.r5 && prev.r5.show && prev.r5.show.i === S.r5.show.i && prev.r5.show.a === S.r5.show.a)) { if (S.r5.show.a) { setTimeout(() => { if (S.r5.show.total > 0) { jingle(); confetti(70); } else if (S.r5.show.total < 0) sad(); }, S.r5.show.rows.length * 1100 + 400); } else { jingle(); confetti(30); } }
+  if (role === 'presenter' && S.r5 && S.r5.show && !(prev.r5 && prev.r5.show && prev.r5.show.i === S.r5.show.i && prev.r5.show.a === S.r5.show.a)) { if (S.r5.show.a) { const { total, rows } = S.r5.show; setTimeout(() => { if (total > 0) { jingle(); confetti(70); } else if (total < 0) sad(); }, rows.length * 1100 + 400); } else { jingle(); confetti(30); } }
   if ((role === 'presenter' || role === 'player') && S.winner && S.winner !== prev.winner) { jingle(); confetti(150); if (role === 'player' && S.winner === S.pid && navigator.vibrate) navigator.vibrate([80, 60, 80]); }
   if (role === 'presenter' && S.r5grid && !prev.r5grid) { jingle(); confetti(80); }
 }
@@ -149,7 +149,7 @@ function render() {
   if (flip) app.querySelectorAll('.lb .p[data-pid]').forEach((el) => { old[el.dataset.pid] = { y: el.getBoundingClientRect().top, sc: el.dataset.sc }; });
   app.innerHTML = html;
   tickTimers(); window.scrollTo(0, sy);
-  fitPuzzle(); fitQuestion();
+  fitPuzzle(); fitQuestion(); fitResults();
   // animate leaderboard rows sliding to their new rank (FLIP)
   if (flip) app.querySelectorAll('.lb .p[data-pid]').forEach((el) => {
     const o = old[el.dataset.pid]; if (!o) return;
@@ -294,12 +294,18 @@ function fitPuzzle() { // shrink the text until the whole puzzle is on screen, w
   el.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(el).fontSize); el.scrollHeight > el.clientHeight && px > 8; px -= 0.5) el.style.fontSize = px - 0.5 + 'px';
 }
+function fitResults() { // Blind Date team results: shrink the whole card until the last question and the total are on screen
+  const el = $('.r5ans'); if (!el) return;
+  el.style.zoom = '';
+  const room = () => innerHeight - 16; let z = 1;
+  while (el.getBoundingClientRect().bottom + window.scrollY > room() && z > 0.5) el.style.zoom = (z -= 0.02);
+}
 function fitQuestion() { // Round 1 pop-up: one text size for every question; shrink it only if the box would pass 80% of the screen
   const box = $('.qpop'); if (!box) return;
   const text = box.querySelector('.qtext'); text.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(text).fontSize); box.scrollHeight > box.clientHeight && px > 14;) text.style.fontSize = (px -= 1) + 'px';
 }
-const fitAll = () => { fitPuzzle(); fitQuestion(); };
+const fitAll = () => { fitPuzzle(); fitQuestion(); fitResults(); };
 addEventListener('resize', fitAll);
 if (document.fonts) document.fonts.addEventListener('loadingdone', fitAll);
 function lobbyScreen() {
