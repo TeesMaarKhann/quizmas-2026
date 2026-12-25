@@ -132,8 +132,7 @@ export default {
 
   // Intro + rules shown on the presenter and on phones at the start of every round (from the Quizmas doc).
   intros: {
-    1: { title: 'Griddle', intro: 'This is the one serious, proper quizzing round of the night. The board has 5 categories with 5 questions each, worth 10 to 50 points. You play this round on your own.', rules: [
-      'You play alone. If you decide to open the Newlywed Guide, then I can pair you up.',
+    1: { title: 'Griddle', intro: 'This is the one serious, proper quizzing round of the night. The board has 5 categories with 5 questions each, worth 10 to 50 points.', rules: [
       'If you are paired up, either of you can buzz and either of you can answer.',
       'Hit the buzzer on your phone when you want to answer. The first person to buzz gets to answer.',
       'Answer only when asked. Do not shout out the answer.',
