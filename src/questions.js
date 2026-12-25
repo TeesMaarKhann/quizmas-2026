@@ -121,7 +121,7 @@ export default {
   // Newlywed Guide: one host-only note per round (key = round number). Paste each round's text here; blank lines separate paragraphs.
   guides: {
     1: 'You have to team up and play this round. Anyone who buzzes, either of the teammates can answer.',
-    2: '',
+    2: 'Top of the leaderboard? Bottoms up! Whoever is leading right now has to chug their drink.',
     3: 'I revive the first person(s) who get eliminated.',
     4: 'Points Loot - Winners of each round, will get to deduct 10 from anyone else',
     5: 'Person with the lowest score plays alone for this round. They get +10 for each right answer and 0 for each wrong one',
