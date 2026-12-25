@@ -21,7 +21,7 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 - PIN for host and presenter is `7747` (`src/game.js`).
 
 ## Rounds
-0 Lobby, 1 Griddle (grid buzzer, teams of two), 2 Dino-mite, 3 Foot Fetish, 4 Guestimates, 5 Blind Date (secret pairs), 6 Girls do it so do Boys / Vyayam (host picks finalists), 7 Finale.
+0 Lobby, 1 Griddle (grid buzzer; players start alone, the host pairs them if they open the Newlywed Guide), 2 Dino-mite, 3 Foot Fetish, 4 Guestimates, 5 Blind Date (secret pairs), 6 Girls do it so do Boys / Vyayam (host picks finalists), 7 Finale.
 
 ## Decisions already made
 - Round 1 question opens as a pop-up over the grid on the host and presenter; "Back to grid" closes it.
@@ -51,6 +51,7 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 - Finale: the host selects the winner (`winner` action); the presenter then shows only the winner full screen, and phones show who won.
 - Finale flow: the first slide (intro) shows the puzzle title, the round's text (story, golden rule, mission) and the finalists; "Start round" shows the puzzle (`puzzle` in `src/questions.js`) beside the leaderboard, one photo card per suspect, sized by `fitPuzzle()` so it never scrolls. The leaderboard stays on both slides. Phones then get the story, rules and facts, with Suspects and Spotify queue pop-ups. Only the host is sent the answer.
 - Round 1 has no negative marking.
+- Lobby: the big screen shows faces and game names as players join, with no leaderboard and no teams; the welcome words show there and on phones. Teams are the host's call and only appear from Round 1.
 
 ## Open items
 - Madhumita and Aalok are not coming, so their missing photos do not matter.

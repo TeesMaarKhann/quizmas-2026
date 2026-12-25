@@ -179,6 +179,8 @@ function startView() {
   <div class="start center"><div class="sub">The great</div><h1>Quizmas<br>2026</h1><div class="houses">🎄🏠🎁</div>${form}</div>`;
 }
 
+const lobbyWords = () => `<div class="lobbywords"><p>This game will test you physically, mentally, and also your connections.</p><p>The real quiz is if we don’t fight with anyone.</p><p><b>Don’t forget to open the Newlywed Guide.</b></p><p>PS: All final decisions will be mine.</p></div>`;
+
 /* ---------- player ---------- */
 function teamCard(my) {
   const t = S.teams.find((t) => t.includes(my.id)); if (!t) return '';
@@ -187,7 +189,7 @@ function teamCard(my) {
   return `<div class="card center team"><div class="tag">Your team</div><div class="teamrow">${avatar(my, 'tm')}<span class="plus">+</span>${mates.map((m) => `<div class="mate">${avatar(m, 'tm big')}<b>${esc(m.gameName)}</b></div>`).join('')}</div></div>`;
 }
 function teamPop(my) { // pops up on the phone when you are put in a team, until you tap "Got it"
-  const t = S.teams.find((t) => t.includes(my.id)); if (!t || S.round > 1) return '';
+  const t = S.teams.find((t) => t.includes(my.id)); if (!t || S.round !== 1) return '';
   const mates = t.filter((id) => id !== my.id).map((id) => S.players.find((p) => p.id === id)).filter(Boolean); if (!mates.length) return '';
   const key = [...t].sort().join('+'); let seen = ''; try { seen = sessionStorage.getItem('q26team') || ''; } catch {}
   if (seen === key) return '';
@@ -204,7 +206,7 @@ function playerView() {
     const first = S.buzz[0], mineIn = S.buzz.includes(my.id);
     const team = S.teams.find((t) => t.includes(my.id));
     const live = r === 1 && S.q;
-    body = teamCard(my) + `<div class="card center">${live ? `<div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div>` : `<h3>${r === 0 ? 'Waiting for the host…' : 'Get ready'}</h3>`}
+    body = (r === 1 ? teamCard(my) : '') + `<div class="card center">${live ? `<div class="muted">${esc(cq ? cq.cat : '')} · ${cq ? cq.val : ''}</div>` : `<h3>${r === 0 ? 'Waiting for the host…' : 'Get ready'}</h3>${r === 0 ? lobbyWords() : ''}`}
       <button class="buzzer ${live && S.open && !S.locked && !mineIn && !my.elim && !S.myWrong ? '' : 'off'}" data-do="buzz"><svg class="bell" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset=".25" stop-color="#f6d77a"/><stop offset=".5" stop-color="#ffefb0"/><stop offset=".75" stop-color="#d9a73a"/><stop offset="1" stop-color="#7a4d0e"/></linearGradient><radialGradient id="cl" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#9b6a17"/></radialGradient><radialGradient id="rb" cx=".4" cy=".3"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#9c1f1f"/></radialGradient></defs><ellipse cx="100" cy="208" rx="62" ry="8" fill="#0007"/><g class="swing"><path d="M100 28c-14 0-22 10-22 24 0 8-2 14-6 28-6 22-22 40-34 56-4 5-2 12 5 12h114c7 0 9-7 5-12-12-16-28-34-34-56-4-14-6-20-6-28 0-14-8-24-22-24z" fill="url(#bg)" stroke="#6b4309" stroke-width="2"/><path d="M60 150c26 8 54 8 80 0" fill="none" stroke="#8a5a12" stroke-width="3" opacity=".6"/><path d="M84 60c-4 20-10 44-26 76" fill="none" stroke="#fff8d6" stroke-width="5" stroke-linecap="round" opacity=".65"/><ellipse cx="100" cy="172" rx="58" ry="9" fill="#8a5a12"/><ellipse cx="100" cy="169" rx="56" ry="7" fill="#e8bb55"/><circle cx="100" cy="184" r="14" fill="url(#cl)" stroke="#6b4309" stroke-width="1.5"/><path d="M100 36c-16-22-44-18-40 0 4 14 30 10 40 0zM100 36c16-22 44-18 40 0-4 14-30 10-40 0z" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><path d="M100 38l-14 30M100 38l14 30" stroke="#b72b2b" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="38" r="9" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><g transform="translate(70 70)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><g transform="translate(110 70) scale(-1 1)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><circle cx="97" cy="76" r="5" fill="#d33"/><circle cx="106" cy="78" r="5" fill="#d33"/></g></svg><span class="bl">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'RING!'}</span></button>
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
   } else if (r === 2) {
@@ -294,17 +296,24 @@ function fitPuzzle() { // shrink the text until the whole puzzle is on screen, w
 }
 addEventListener('resize', fitPuzzle);
 if (document.fonts) document.fonts.addEventListener('loadingdone', fitPuzzle);
+function lobbyScreen() {
+  const n = S.players.length;
+  // two rows that differ by one: the even-sized row on top, the odd-sized one below (13 players: 6 and 7)
+  let top = Math.floor(n / 2); if (n % 2 && top % 2) top += 1;
+  const face = (p) => `<div class="lobbyp ${p.online ? '' : 'off'}">${avatar(p)}<b>${esc(p.gameName)}</b></div>`;
+  return `<div class="lobby"><div class="lobbyhead"><p class="serif lobbyto">Welcome to</p><h1>Quizmas 2026</h1><p class="serif lobbyline">One day I will write for Splitsvilla</p>${lobbyWords()}</div>
+    <div class="lobbyfaces">${[S.players.slice(0, top), S.players.slice(top)].filter((row) => row.length).map((row) => `<div class="lobbyrow">${row.map(face).join('')}</div>`).join('')}</div>
+    <p class="serif lobbycount">${n ? `${n} player${n === 1 ? '' : 's'} in the lobby` : 'Waiting for players…'}</p></div>`;
+}
 function presenterView() {
   const r = S.round, cq = S.cq, l = S.last || {};
   let m = '';
   const wp = r === 7 && S.winner && S.players.find((p) => p.id === S.winner);
   if (wp) return `<div class="winner-screen"><div class="wcrown">👑</div><div class="wface">${playerFace(wp.id)}</div><h1>${esc(wp.gameName)}</h1><p class="serif">is the Quizmas 2026 winner!</p></div>${guidePopup()}`; // the winner and nobody else
   const pz = r === 7 && !!S.puzzleIntro; // both Finale slides take the place of the page heading, the leaderboard stays
+  if (r === 0) return lobbyScreen() + guidePopup();
   if (S.intro && S.introText) m = r === 7 ? finaleIntro() : introCard(true);
-  else if (r === 0) {
-    m = `<div class="center card" style="padding:3rem"><p class="serif" style="font-size:2rem;letter-spacing:.3em;text-transform:uppercase;color:var(--peach);margin:0">Welcome to</p><h1 style="font-size:clamp(3rem,7vw,5.5rem);margin:.1em 0">Quizmas 2026</h1><p class="serif" style="font-size:2rem;font-style:italic;margin:.2em 0 1rem">One day I will write for Splitsvilla</p><p class="serif" style="font-size:1.8rem">${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby</p>
-    ${S.teams.length ? `<div class="chips">${S.teams.map((t) => `<span class="chip">${t.map(name).join(' + ')}</span>`).join('')}</div>` : ''}</div>`;
-  } else if (r === 1) {
+  else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
     if (cq) m += `<div class="qpop-wrap"><div class="card center qpop"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext" style="${qsz(cq.text)}">${esc(cq.text)}</div>
       ${S.revealed && cq.a ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.a)}</div>${l.ok && l.who ? `<div class="chips">${resultChips([l.who], 'ok')}</div>` : ''}` : ''}
