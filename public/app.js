@@ -395,6 +395,7 @@ const teamNames = (id) => (S.teams.find((t) => t.includes(id)) || [id]).map((x) 
 let moreOpen = false, teamsOpen = false;
 function teamBoard(kind) { // one board for Round 1 teams and Round 5 secret pairs: tap two players to pair them, tap one to let them play solo
   const list = kind === 'pairs' ? S.pairs : S.teams, secret = kind === 'pairs';
+  if (secret && S.pairsLocked) return `<div class="card tboard"><h3>Secret pairs · locked</h3><p class="muted" style="margin-top:0">An answer has been revealed, so the pairs can no longer be changed.</p>${list.map((t, i) => `<div class="trow"><span class="tnum">${i + 1}</span><b>${t.map((id) => esc(name(id))).join(' + ')}</b>${t.length < 2 ? '<span class="muted">plays solo</span>' : ''}</div>`).join('')}</div>`;
   const sel = (pairSel[kind] = pairSel[kind].filter((id) => S.players.some((p) => p.id === id)));
   const inT = new Set(list.flat()), free = S.players.filter((p) => !inT.has(p.id));
   const pb = (id) => `<button class="pbtn ${sel.includes(id) ? 'peach' : 'ghost'}" ${D('pickp', { kind, pid: id })}>${sel.includes(id) ? '✓ ' : ''}${esc(name(id))}</button>`;
@@ -422,9 +423,8 @@ function helperBoard() { // Finale: pair each finalist with a player who is out;
 }
 function teamsBox(kind) { // the team board stays one tap away during Rounds 1 and 5, not only at the start
   const list = kind === 'pairs' ? S.pairs : S.teams;
-  const locked = kind === 'pairs' && ((S.r5 && S.r5.teams) || []).some((t) => t.p);
   const solo = list.filter((t) => t.length < 2).length, tm = list.length - solo, waiting = S.players.length - list.flat().length;
-  return `<details id="teamsbox" class="more" ${teamsOpen ? 'open' : ''}><summary>👥 ${kind === 'pairs' ? 'Pairs' : 'Teams'} · ${tm} team${tm === 1 ? '' : 's'}${solo ? ` + ${solo} solo` : ''}${waiting ? ` · ${waiting} waiting` : ''}</summary><div class="morebody">${locked ? '<p class="muted">Pairs are locked once the reveal has started.</p>' : teamBoard(kind)}</div></details>`;
+  return `<details id="teamsbox" class="more" ${teamsOpen ? 'open' : ''}><summary>👥 ${kind === 'pairs' ? 'Pairs' : 'Teams'} · ${tm} team${tm === 1 ? '' : 's'}${solo ? ` + ${solo} solo` : ''}${waiting ? ` · ${waiting} waiting` : ''}</summary><div class="morebody">${teamBoard(kind)}</div></details>`;
 }
 function hostGame() {
   const r = S.round, cq = S.cq, l = S.last || {}, total = (S.cfg.total || {})[r] || 0;
