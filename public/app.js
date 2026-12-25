@@ -179,7 +179,7 @@ function startView() {
   <div class="start center"><div class="sub">The great</div><h1>Quizmas<br>2026</h1><div class="houses">🎄🏠🎁</div>${form}</div>`;
 }
 
-const lobbyWords = () => `<div class="lobbywords"><p>This game will test you physically, mentally, and also your connections.</p><p>The real quiz is if we don’t fight with anyone.</p><p><b>Don’t forget to open the Newlywed Guide.</b></p><p>PS: All final decisions will be mine.</p></div>`;
+const lobbyWords = () => `<div class="lobbywords serif"><p>This game will test you physically, mentally, and also your connections.</p><p>The real quiz is if we don’t fight with anyone.</p><p class="lw-guide">💍 Don’t forget to open the Newlywed Guide</p><p class="lw-ps">PS: All final decisions will be mine.</p></div>`;
 
 /* ---------- player ---------- */
 function teamCard(my) {
