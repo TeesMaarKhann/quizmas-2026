@@ -32,6 +32,7 @@ function connect() {
     else if (m.t === 'joined') { me.pid = m.pid; saveMe(); }
     else if (m.t === 'badpin') { alert('Wrong PIN'); logout(); }
     else if (m.t === 'nojoin') { logout(); }
+    else if (m.t === 'gone') { startMode = 'player'; logout(); } // kicked or wiped: back to the join form
     else if (m.t === 'needgame') { logout(); alert('New here? Enter a game name too.'); }
   };
   ws.onclose = () => setTimeout(connect, 1500);
@@ -54,11 +55,17 @@ const minusSound = () => { tone(330, .18, 'sawtooth', .12); tone(196, .35, 'sawt
 const answerSound = () => { tone(660, .12, 'triangle', .18); tone(880, .2, 'triangle', .16, .08); };
 // Browsers keep sound off until the page is tapped once (and again after an auto-reload), so unlock on any tap and show a hint until then.
 let unlocked = false;
+// one second of real silence: looping a zero-length clip keeps a processor core busy
+const silence = () => { const n = 8000, u = new Uint8Array(44 + n).fill(128, 44), v = new DataView(u.buffer);
+  const text = (at, t) => [...t].forEach((c, i) => (u[at + i] = c.charCodeAt(0)));
+  text(0, 'RIFF'); v.setUint32(4, 36 + n, true); text(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, n, true); v.setUint32(28, n, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); text(36, 'data'); v.setUint32(40, n, true);
+  return URL.createObjectURL(new Blob([u], { type: 'audio/wav' })); };
 const unlock = () => { try {
   const c = ac(); if (c.state !== 'running') c.resume();
   if (!unlocked) { unlocked = true; // play a short confirmation ding, and keep a silent media element going so iPhones/iPads ignore the mute switch
     tone(880, .25, 'triangle', .2); tone(1320, .35, 'triangle', .2, .12);
-    const a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA='); a.loop = true; a.play().catch(() => {});
+    const a = new Audio(silence()); a.loop = true; a.play().catch(() => {});
   }
 } catch {} };
 ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
@@ -112,7 +119,9 @@ function tickTimers() {
   document.querySelectorAll('[data-timer]').forEach((el) => { const ms = left(S.timer); el.textContent = fmt(ms); el.classList.toggle('low', S.timer.running && ms < 6000); });
   document.querySelectorAll('[data-fin]').forEach((el) => { const f = S.fin[el.dataset.fin]; if (f) el.textContent = fmt(f.endsAt ? Math.max(0, f.endsAt - now()) : f.ms); });
 }
-setInterval(tickTimers, 200);
+const timeUp = () => !!S && S.timer.running && left(S.timer) <= 0; // the server refuses answers from here on
+let wasUp = false;
+setInterval(() => { tickTimers(); if (timeUp() !== wasUp) { wasUp = !wasUp; if (S && S.role === 'player') render(); } }, 200);
 
 /* ---------- render ---------- */
 let bankCache = null, lastRender = 0, renderTimer = null, lbSig = '';
@@ -197,25 +206,25 @@ function playerView() {
       <button class="buzzer ${live && S.open && !S.locked && !mineIn && !my.elim && !S.myWrong ? '' : 'off'}" data-do="buzz"><svg class="bell" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset=".25" stop-color="#f6d77a"/><stop offset=".5" stop-color="#ffefb0"/><stop offset=".75" stop-color="#d9a73a"/><stop offset="1" stop-color="#7a4d0e"/></linearGradient><radialGradient id="cl" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#9b6a17"/></radialGradient><radialGradient id="rb" cx=".4" cy=".3"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#9c1f1f"/></radialGradient></defs><ellipse cx="100" cy="208" rx="62" ry="8" fill="#0007"/><g class="swing"><path d="M100 28c-14 0-22 10-22 24 0 8-2 14-6 28-6 22-22 40-34 56-4 5-2 12 5 12h114c7 0 9-7 5-12-12-16-28-34-34-56-4-14-6-20-6-28 0-14-8-24-22-24z" fill="url(#bg)" stroke="#6b4309" stroke-width="2"/><path d="M60 150c26 8 54 8 80 0" fill="none" stroke="#8a5a12" stroke-width="3" opacity=".6"/><path d="M84 60c-4 20-10 44-26 76" fill="none" stroke="#fff8d6" stroke-width="5" stroke-linecap="round" opacity=".65"/><ellipse cx="100" cy="172" rx="58" ry="9" fill="#8a5a12"/><ellipse cx="100" cy="169" rx="56" ry="7" fill="#e8bb55"/><circle cx="100" cy="184" r="14" fill="url(#cl)" stroke="#6b4309" stroke-width="1.5"/><path d="M100 36c-16-22-44-18-40 0 4 14 30 10 40 0zM100 36c16-22 44-18 40 0-4 14-30 10-40 0z" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><path d="M100 38l-14 30M100 38l14 30" stroke="#b72b2b" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="38" r="9" fill="url(#rb)" stroke="#6e1313" stroke-width="2"/><g transform="translate(70 70)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><g transform="translate(110 70) scale(-1 1)"><path d="M0 8C6-6 22-4 20 8 12 14 4 14 0 8z" fill="#2f8a52" stroke="#1d5a35" stroke-width="1.5"/></g><circle cx="97" cy="76" r="5" fill="#d33"/><circle cx="106" cy="78" r="5" fill="#d33"/></g></svg><span class="bl">${mineIn ? (first === my.id ? 'YOU’RE UP!' : 'BUZZED') : 'RING!'}</span></button>
       ${first ? `<div class="serif" style="font-size:1.6rem">${esc(name(first))} buzzed first</div>` : ''}</div>`;
   } else if (r === 2) {
-    const dis = !S.open || S.locked || S.myAnswer !== undefined;
+    const dis = !S.open || S.locked || timeUp() || S.myAnswer !== undefined;
     body = !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h2 class="serif" style="font-size:1.8rem;color:var(--ink)">${dino(cq.text)}</h2></div>
       <div class="row"><button class="big pine grow ${S.myAnswer === true ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="true">TRUE</button><button class="big grow ${S.myAnswer === false ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="false">FALSE</button></div>
-      <p class="center muted" style="visibility:${S.myAnswer !== undefined ? 'visible' : 'hidden'}">Answer locked in ✔ (final)</p>`;
+      <p class="center muted" style="visibility:${S.myAnswer !== undefined || timeUp() ? 'visible' : 'hidden'}">${S.myAnswer !== undefined ? 'Answer locked in ✔ (final)' : 'Time’s up ⏰'}</p>`;
   } else if (r === 3) {
-    const dis = !S.open || S.locked || S.myAnswer !== undefined;
+    const dis = !S.open || S.locked || timeUp() || S.myAnswer !== undefined;
     body = !cq ? wait() : `<div class="card center"><h3>Who is taller?</h3><div class="timer" data-timer></div></div>
       ${['a', 'b'].map((k) => `<button class="opt ${S.myAnswer === k ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="${k}">${esc(cq[k])}</button>`).join('')}
-      <p class="center muted" style="visibility:${S.myAnswer !== undefined ? 'visible' : 'hidden'}">Answer locked in ✔ (final)</p>`;
+      <p class="center muted" style="visibility:${S.myAnswer !== undefined || timeUp() ? 'visible' : 'hidden'}">${S.myAnswer !== undefined ? 'Answer locked in ✔ (final)' : 'Time’s up ⏰'}</p>`;
   } else if (r === 4) {
-    const dis = !S.open || S.locked;
+    const dis = !S.open || S.locked || timeUp();
     body = !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h2 class="serif" style="font-size:1.7rem;color:var(--ink)">${esc(cq.text)}</h2></div>
       <input id="guess" type="text" maxlength="60" autocomplete="off" placeholder="Type your answer (words or numbers)" ${dis ? 'disabled' : ''}>
       <button class="peach big" ${dis ? 'disabled' : ''} data-do="guess">Submit answer</button>
-      ${S.myAnswer !== undefined ? `<p class="center muted">You answered ${esc(S.myAnswer)}</p>` : ''}`;
+      ${S.myAnswer !== undefined ? `<p class="center muted">You answered ${esc(S.myAnswer)}</p>` : timeUp() ? '<p class="center muted">Time’s up ⏰</p>' : ''}`;
   } else if (r === 5) {
-    const dis = !S.open || S.locked;
-    body = S.r5me && S.r5me.a ? r5Phone(S.r5me) : S.r5me ? (S.r5me.solo ? `<div class="card center"><div class="tag">This round</div><div class="reveal" style="font-size:2.2rem">You played solo 🎯</div><p class="muted">Answers coming up…</p></div>` : `<div class="card center"><div class="tag">Your partner is</div><div class="reveal" style="font-size:2.4rem">${esc(S.r5me.partner)} 💞</div><p class="muted">Answers coming up…</p></div>`) : !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h3>Guess the film</h3><p class="serif" style="font-size:1.5rem">${esc(cq.q)}</p></div>
-      ${cq.opts.map((o, i) => `<button class="opt ${S.myAnswer === i ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="${i}">${esc(o)}</button>`).join('')}`;
+    const dis = !S.open || S.locked || timeUp();
+    body = S.r5me && S.r5me.a ? r5Phone(S.r5me) : S.r5me ? (S.r5me.solo ? `<div class="card center"><div class="tag">This round</div><div class="reveal" style="font-size:2.2rem">You played solo 🎯</div><p class="muted">Answers coming up…</p></div>` : `<div class="card center"><div class="tag">Your partner is</div><div class="reveal" style="font-size:2.4rem">${esc(S.r5me.partner)} 💞</div><p class="muted">Answers coming up…</p></div>`) : !cq ? wait() : `<div class="card center"><div class="timer" data-timer></div><h3>Pick the right answer</h3><p class="serif" style="font-size:1.5rem">${esc(cq.q)}</p></div>
+      ${cq.opts.map((o, i) => `<button class="opt ${S.myAnswer === i ? 'sel' : ''}" ${dis ? 'disabled' : ''} data-do="ans" data-v="${i}">${esc(o)}</button>`).join('')}${timeUp() && S.myAnswer === undefined ? '<p class="center muted">Time’s up ⏰</p>' : ''}`;
   } else if (r === 6) {
     body = `<div class="card center"><div class="reveal" style="font-size:3rem">Vyayam</div></div>`;
   } else if (S.winner) {

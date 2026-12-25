@@ -58,7 +58,7 @@ export class Game {
   startTimer(now) { const t = this.s.timer; if (t.running) return; t.running = true; t.endsAt = now + t.remaining; }
   pauseTimer(now) { const t = this.s.timer; if (!t.running) return; t.remaining = clamp(t.endsAt - now); t.running = false; }
   resetTimer(ms) { this.s.timer = { running: false, endsAt: 0, remaining: ms }; }
-  addTime(ms, now) { const t = this.s.timer; if (t.running) t.endsAt += ms; else t.remaining = clamp(t.remaining + ms); }
+  addTime(ms, now) { const t = this.s.timer; if (t.running) t.endsAt = Math.max(t.endsAt, now) + ms; else t.remaining = clamp(t.remaining + ms); }
 
   // Round 5: anyone without a partner plays as a pair of one, so nobody is left out
   ensureR5Solo() { const s = this.s; const used = new Set(s.pairs.flat()); for (const id of Object.keys(s.players)) if (!used.has(id)) s.pairs.push([id]); }
@@ -155,7 +155,14 @@ export class Game {
   hostRun(m, now) {
     const s = this.s;
     switch (m.t) {
-      case 'undo': { const j = this.undo.pop(); if (j) { this.s = JSON.parse(j); } return true; }
+      case 'undo': {
+        const j = this.undo.pop(); if (!j) return true;
+        const joined = Object.values(s.players); this.s = JSON.parse(j);
+        // anyone who joined after that tap stays in (unless the restored game already has them under the same real name)
+        const names = new Set(Object.values(this.s.players).map((p) => p.realName.toLowerCase()));
+        for (const p of joined) if (!this.s.players[p.id] && !names.has(p.realName.toLowerCase())) this.s.players[p.id] = p;
+        return true;
+      }
       case 'round': // elimination in round 3 only lasts for round 3: everyone is back from round 4 on
         if (m.from !== undefined && m.from !== s.round) return false; // a double-tap on "Next round" must not skip a round
         if (!(m.n >= 0 && m.n < ROUNDS.length)) return false;
@@ -188,7 +195,7 @@ export class Game {
         if (s.round !== 1 || !s.q || !s.open) return false; // one verdict per question: a double-tap cannot score twice
         const who = s.buzz[0]; const val = (s.q.i + 1) * 10;
         if (m.ok) { if (who) for (const x of this.teamOf(who)) pts(s, x, val); s.open = false; s.revealed = true; this.pauseTimer(now); s.last = { who, ok: true, val }; }
-        else { if (who) { s.buzz.shift(); (s.wrongBy = s.wrongBy || []).push(who); s.last = { who, ok: false }; } }
+        else { if (who) { s.buzz.shift(); (s.wrongBy = s.wrongBy || []).push(who); s.last = { who, ok: false }; if (s.penalty) for (const x of this.teamOf(who)) pts(s, x, -val / 2); } }
         return true;
       }
       case 'reveal': return this.reveal(now);
@@ -356,6 +363,7 @@ export class Game {
   // ---------- per-role view ----------
   view(meta, now) {
     const s = this.s; const role = meta.role; const host = role === 'host';
+    if (role === 'player' && !s.players[meta.pid]) return { t: 'gone' }; // kicked or wiped
     const online = new Set(this.onlineIds || []);
     const mates = role === 'player' ? new Set(this.teamOf(meta.pid)) : new Set(); // a player also gets their teammate's photo
     const wn = s.round === 7 ? s.winner : null;
