@@ -21,7 +21,7 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 - PIN for host and presenter is `7747` (`src/game.js`).
 
 ## Rounds
-0 Lobby, 1 Griddle (grid buzzer, teams of two), 2 Dino-mite, 3 Foot Fetish, 4 Guestimates, 5 Blind Date (secret pairs), 6 Girls do it so do Boys / Vyayam (host picks finalists), 7 Finale.
+0 Lobby, 1 Griddle (grid buzzer; players start alone, the host pairs them if they open the Newlywed Guide), 2 Dino-mite, 3 Foot Fetish, 4 Guestimates, 5 Blind Date (secret pairs), 6 Girls do it so do Boys / Vyayam (host picks finalists), 7 Finale.
 
 ## Decisions already made
 - Round 1 question opens as a pop-up over the grid on the host and presenter; "Back to grid" closes it.

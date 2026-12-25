@@ -132,11 +132,12 @@ export default {
 
   // Intro + rules shown on the presenter and on phones at the start of every round (from the Quizmas doc).
   intros: {
-    1: { title: 'Griddle', intro: 'This is the one serious, proper quizzing round of the night. The board has 5 categories with 5 questions each, worth 10 to 50 points. You will be playing in teams of two.', rules: [
-      'You play in teams of two. When either of you buzzes, either of you can answer.',
+    1: { title: 'Griddle', intro: 'This is the one serious, proper quizzing round of the night. The board has 5 categories with 5 questions each, worth 10 to 50 points. You play this round on your own.', rules: [
+      'You play alone. If you decide to open the Newlywed Guide, then I can pair you up.',
+      'If you are paired up, either of you can buzz and either of you can answer.',
       'Hit the buzzer on your phone when you want to answer. The first person to buzz gets to answer.',
       'Answer only when asked. Do not shout out the answer.',
-      'A correct answer earns the question’s points for both teammates.',
+      'A correct answer earns the question’s points. If you are paired up, both of you get them.',
       'There is no negative marking in this round. If the answer is wrong, the next person to buzz gets a go.',
       'We have enough rounds of chaos later. This one we take seriously.' ] },
     2: { title: 'Dino-mite or Dino-might-not', intro: 'New dinosaurs are being discovered as we speak, and some of them have been named in truly absurd ways. For each dinosaur, we will tell you its name and why it got that name. You tell us whether it is Dino-Might (true) or Dino-Might-Not (false).', rules: [

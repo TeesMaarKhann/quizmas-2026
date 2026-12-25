@@ -179,7 +179,7 @@ function startView() {
   <div class="start center"><div class="sub">The great</div><h1>Quizmas<br>2026</h1><div class="houses">🎄🏠🎁</div>${form}</div>`;
 }
 
-const lobbyWords = () => `<div class="lobbywords"><p>This game will test you physically, mentally, and also your connections.</p><p>The real quiz is if we don’t fight with anyone.</p><p>PS: All final decisions will be mine.</p></div>`;
+const lobbyWords = () => `<div class="lobbywords"><p>This game will test you physically, mentally, and also your connections.</p><p>The real quiz is if we don’t fight with anyone.</p><p><b>Don’t forget to open the Newlywed Guide.</b></p><p>PS: All final decisions will be mine.</p></div>`;
 
 /* ---------- player ---------- */
 function teamCard(my) {
@@ -298,8 +298,11 @@ addEventListener('resize', fitPuzzle);
 if (document.fonts) document.fonts.addEventListener('loadingdone', fitPuzzle);
 function lobbyScreen() {
   const n = S.players.length;
+  // two rows that differ by one: the even-sized row on top, the odd-sized one below (13 players: 6 and 7)
+  let top = Math.floor(n / 2); if (n % 2 && top % 2) top += 1;
+  const face = (p) => `<div class="lobbyp ${p.online ? '' : 'off'}">${avatar(p)}<b>${esc(p.gameName)}</b></div>`;
   return `<div class="lobby"><div class="lobbyhead"><p class="serif lobbyto">Welcome to</p><h1>Quizmas 2026</h1><p class="serif lobbyline">One day I will write for Splitsvilla</p>${lobbyWords()}</div>
-    <div class="lobbyfaces">${S.players.map((p) => `<div class="lobbyp ${p.online ? '' : 'off'}">${avatar(p)}<b>${esc(p.gameName)}</b></div>`).join('')}</div>
+    <div class="lobbyfaces">${[S.players.slice(0, top), S.players.slice(top)].filter((row) => row.length).map((row) => `<div class="lobbyrow">${row.map(face).join('')}</div>`).join('')}</div>
     <p class="serif lobbycount">${n ? `${n} player${n === 1 ? '' : 's'} in the lobby` : 'Waiting for players…'}</p></div>`;
 }
 function presenterView() {

@@ -377,7 +377,8 @@ body:has(.tpop-wrap) #soundhint{display:none!important}
 .lobby .lobbyto{margin:0;font-size:clamp(1rem,2.6vh,1.8rem);letter-spacing:.3em;text-transform:uppercase;color:var(--peach)}
 .lobby .lobbyline{margin:0;font-size:clamp(1rem,3vh,2rem);font-style:italic}
 .lobby .lobbywords{font-size:clamp(.9rem,2vh,1.3rem)}
-.lobbyfaces{display:flex;flex-wrap:wrap;justify-content:center;gap:2.5vh 2vw;max-width:96vw}
+.lobbyfaces{display:flex;flex-direction:column;gap:2.5vh;max-width:96vw}
+.lobbyrow{display:flex;justify-content:center;gap:2vw}
 .lobbyp{width:min(11vw,17vh);display:flex;flex-direction:column;align-items:center;gap:.6vh}
 .lobbyp .av{position:relative;width:min(10vw,15vh);height:min(10vw,15vh);border-radius:50%;overflow:hidden;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:min(4vw,6vh);color:var(--gold);background:var(--bg2)}
 .lobbyp .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
