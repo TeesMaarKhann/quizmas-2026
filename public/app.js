@@ -149,7 +149,7 @@ function render() {
   if (flip) app.querySelectorAll('.lb .p[data-pid]').forEach((el) => { old[el.dataset.pid] = { y: el.getBoundingClientRect().top, sc: el.dataset.sc }; });
   app.innerHTML = html;
   tickTimers(); window.scrollTo(0, sy);
-  fitPuzzle();
+  fitPuzzle(); fitQuestion();
   // animate leaderboard rows sliding to their new rank (FLIP)
   if (flip) app.querySelectorAll('.lb .p[data-pid]').forEach((el) => {
     const o = old[el.dataset.pid]; if (!o) return;
@@ -294,8 +294,14 @@ function fitPuzzle() { // shrink the text until the whole puzzle is on screen, w
   el.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(el).fontSize); el.scrollHeight > el.clientHeight && px > 8; px -= 0.5) el.style.fontSize = px - 0.5 + 'px';
 }
-addEventListener('resize', fitPuzzle);
-if (document.fonts) document.fonts.addEventListener('loadingdone', fitPuzzle);
+function fitQuestion() { // Round 1 pop-up: one text size for every question; shrink it only if the box would pass 80% of the screen
+  const box = $('.qpop'); if (!box) return;
+  const text = box.querySelector('.qtext'); text.style.fontSize = '';
+  for (let px = parseFloat(getComputedStyle(text).fontSize); box.scrollHeight > box.clientHeight && px > 14;) text.style.fontSize = (px -= 1) + 'px';
+}
+const fitAll = () => { fitPuzzle(); fitQuestion(); };
+addEventListener('resize', fitAll);
+if (document.fonts) document.fonts.addEventListener('loadingdone', fitAll);
 function lobbyScreen() {
   const n = S.players.length;
   // two rows that differ by one: the even-sized row on top, the odd-sized one below (13 players: 6 and 7)
@@ -315,7 +321,7 @@ function presenterView() {
   if (S.intro && S.introText) m = r === 7 ? finaleIntro() : introCard(true);
   else if (r === 1) {
     m = `<div class="tiles">${S.grid.map((c) => `<div class="cat">${esc(c.name)}</div>`).join('')}${[0, 1, 2, 3, 4].map((i) => S.grid.map((c, ci) => `<div class="tile ${S.used[ci + '-' + i] ? 'used' : ''} ${S.q && S.q.c === ci && S.q.i === i ? 'active' : ''}">${(i + 1) * 10}</div>`).join('')).join('')}</div>`;
-    if (cq) m += `<div class="qpop-wrap"><div class="card center qpop"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext" style="${qsz(cq.text)}">${esc(cq.text)}</div>
+    if (cq) m += `<div class="qpop-wrap"><div class="card center qpop"><div class="muted">${esc(cq.cat)} · ${cq.val} pts</div><div class="qtext">${esc(cq.text)}</div>
       ${S.revealed && cq.a ? `<div class="tag">Answer</div><div class="reveal">${esc(cq.a)}</div>${l.ok && l.who ? `<div class="chips">${resultChips([l.who], 'ok')}</div>` : ''}` : ''}
       <div class="buzzlist chips">${S.buzz.map((id, i) => `<span class="b">${i + 1}. ${esc(name(id))}</span>`).join('')}</div></div></div>`;
   } else if (r === 2) {

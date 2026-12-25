@@ -385,3 +385,8 @@ body:has(.tpop-wrap) #soundhint{display:none!important}
 .lobbyp b{font-size:clamp(.9rem,2.4vh,1.5rem);line-height:1.2;overflow-wrap:anywhere}
 .lobbyp.off{opacity:.5}
 .lobby .lobbycount{margin:0;font-size:clamp(1rem,2.6vh,1.6rem);color:var(--peach)}
+
+/* Round 1 question on the big screen: wider box, as tall as the text needs (up to 80% of the screen), same text size for every question */
+.qpop-wrap .qpop{box-sizing:border-box;width:80vw;max-height:80vh}
+.qpop .qtext{font-size:min(2.5vw,4.4vh)}
+.qpop .reveal{font-size:min(2.8vw,5vh)}

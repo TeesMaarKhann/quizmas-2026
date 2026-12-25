@@ -146,10 +146,10 @@ export default {
       'Answer on your phone before the timer runs out. Your first answer is final.',
       'Each correct answer earns you 10 points. A wrong or missing answer earns nothing.' ] },
     3: { title: 'Foot Fetish', intro: 'Two people will be shown on the big screen. Your job is to guess which of them is taller.', rules: [
-      'Pick your answer on your phone before the timer runs out. Your first answer is final.',
+      'You only have 30 seconds for each question, so answer fast. Your first answer is final.',
       'Each correct answer earns you 10 points and takes you on to the next question.',
       'A wrong answer eliminates you from the round.',
-      'If you do not answer in time, you are eliminated.',
+      'If the time runs out before you answer, you are also out of the round.',
       'This round decides who goes the distance.' ] },
     4: { title: 'Guestimates', intro: 'This is a fun round and my favourite. You definitely do not know the answers to any of these questions, but guess anyway. The closest guess wins.', rules: [
       'Type your best guess on your phone before the timer runs out.',
@@ -170,6 +170,6 @@ export default {
     7: { title: 'Finale', intro: 'Finalists, solve the puzzle on the screen. The first one to solve it wins!', rules: [] },
   },
   // Seconds per question (rounds 1, 6 and 7 have no timer)
-  seconds: { 2: 120, 3: 120, 4: 120, 5: 120 },
+  seconds: { 2: 120, 3: 30, 4: 120, 5: 120 },
   points: { tf: 10, taller: 10, guess: 10, pairBoth: 10, pairNone: -10 },
 };
