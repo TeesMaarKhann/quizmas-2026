@@ -395,6 +395,8 @@ export class Game {
     if (host) { v.notes = notes; v.guide = notes.join('\n\n'); }
     else if (role === 'presenter' && gopen) { v.guide = notes[gi]; v.guideN = notes.length; }
     v.cq = cq;
+    // Finale puzzle: on the big screen once the host starts the round; only the host gets the answer
+    if (r === 7 && Q.puzzle && (host || (role === 'presenter' && !s.intro))) { const { answer, ...open } = Q.puzzle; v.puzzle = host ? { ...open, answer } : open; }
     // answers visibility
     if (host || (s.revealed && role === 'presenter')) v.answers = s.answers;
     if (host) {

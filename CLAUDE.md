@@ -49,6 +49,8 @@ A live party quiz for 13 players. One URL, three roles: **player** (phones), **p
 - Offline players: every screen sends a ping about every 20s; the server marks a device offline after 50s of silence (or at once when its connection closes) and re-broadcasts every 5s check. The presenter leaderboard greys offline players and shows an "N offline" pill; the host scores show an "offline" tag.
 - Finale helpers: the twist from the Finale Newlywed Guide note. It is only live after the host shows that note (or taps "Turn on helpers"). Then the host pairs each finalist with a player who is out (`helper` / `autohelpers`), and the presenter shows the helper as a smaller face under the finalist. Nothing shows before that.
 - Finale: the host selects the winner (`winner` action); the presenter then shows only the winner full screen, and phones show who won.
+- Finale flow: the first slide (intro) shows the title and finalists; "Start round" swaps the presenter to the full-screen puzzle (`puzzle` in `src/questions.js`), sized by `fitPuzzle()` so it never scrolls. Only the host is sent the answer. Phones do not show the puzzle.
+- Round 1 has no negative marking.
 
 ## Open items
 - Madhumita and Aalok are not coming, so their missing photos do not matter.

@@ -315,3 +315,26 @@ body:has(.tpop-wrap) #soundhint{display:none!important}
 
 /* host: questions already done are faded but still clickable */
 .host button.done{opacity:.4}.host button.done:hover{opacity:.8}
+
+/* Finale puzzle: everything on one big screen (sizes follow the smaller of width and height) */
+.puzzle{position:relative;z-index:2;box-sizing:border-box;height:100vh;height:100dvh;overflow:hidden;padding:2vh 2.2vw;display:flex;flex-direction:column;gap:1.1vh;font-size:min(1.22vw,2.12vh);line-height:1.3}
+.puzzle header{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.puzzle h1{margin:0;font-size:2.3em;line-height:1.1}
+.puzzle h3{margin:0 0 .3em;font-size:1.15em}
+.puzzle h3 span{font-weight:400;opacity:.7}
+.puzzle p{margin:0}
+.pzrule{border:1px solid var(--gold);border-radius:.6em;padding:.5em .9em;background:#0004}
+.pzcols{flex:1 0 auto;display:grid;grid-template-columns:1.08fr 1fr;gap:1.6vw}
+.pzcols section{min-width:0;background:#ffffff0d;border-radius:.8em;padding:.8em 1em;display:flex;flex-direction:column}
+.puzzle table{width:100%;border-collapse:collapse;margin-bottom:1em}
+.puzzle th,.puzzle td{text-align:left;padding:.4em .5em;border-bottom:1px solid #ffffff22}
+.puzzle th{font-size:.8em;text-transform:uppercase;letter-spacing:.05em;color:var(--peach)}
+.puzzle ol{margin:0 0 .8em;padding-left:1.3em}
+.puzzle li{margin-bottom:.3em}
+.puzzle .pzq{margin-bottom:.4em}
+.pzq b{color:var(--gold)}
+.pzfs{display:flex;gap:1.2em}
+.pzf{display:flex;align-items:center;gap:.5em}
+.pzf .ph{width:3.2em;height:3.2em;min-width:3.2em;border-radius:50%;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:center}
+.pzf .ph img{width:100%;height:100%;object-fit:cover}
+.pzf small{display:block;opacity:.75}
