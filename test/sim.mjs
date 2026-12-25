@@ -155,10 +155,10 @@ h({ t: 'finalize6' }); assert.equal(g.s.finalists.length, 4);
   assert.equal(g9.s.players[a.pid].score, 0); assert.equal(g9.s.players[b.pid].score, 0); assert.equal(g9.s.players[late.pid].score, 0);
   hh({ t: 'round', n: 2 }); hh({ t: 'openQ', qi: 0 }); const after = g9.s.timer.endsAt + 60000; hh({ t: 'timer', op: 'add', ms: 10000 }, after); assert.equal(g9.s.timer.endsAt, after + 10000); assert(g9.canAnswer(after + 9000));
 }
-// finale puzzle: title slide first, then the puzzle; only the host ever gets the answer, phones get neither
+// finale puzzle: title slide first, then the puzzle; only the host ever gets the answer, phones get the puzzle when it starts
 {
   const g10 = new Game(); const H = { role: 'host' }, P = { role: 'presenter' }, p = { role: null, pid: null }; g10.hello(H, { role: 'host', pin: '7747' }); g10.hello(P, { role: 'presenter', pin: '7747' }); g10.hello(p, { role: 'player', realName: 'Z', gameName: 'Z' });
   g10.handle(H, { t: 'round', n: 7 }, 1); assert(!g10.view(P, 1).puzzle); assert(g10.view(H, 1).puzzle.answer);
-  g10.handle(H, { t: 'intro', v: false }, 1); assert(g10.view(P, 1).puzzle.title); assert.equal(g10.view(P, 1).puzzle.answer, undefined); assert.equal(g10.view(p, 1).puzzle, undefined);
+  g10.handle(H, { t: 'intro', v: false }, 1); assert(g10.view(P, 1).puzzle.title); assert.equal(g10.view(P, 1).puzzle.answer, undefined); assert(g10.view(p, 1).puzzle.facts.length); assert.equal(g10.view(p, 1).puzzle.answer, undefined);
 }
 console.log('sim ok');

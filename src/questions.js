@@ -98,12 +98,12 @@ export default {
     story: 'The music was blasting, the vibe was immaculate, and everyone had lined up their tracks on the shared Spotify Jam throughout the night. Then 2:00 AM hit, “cold/mess” started playing, and the whole room and souls inside died.',
     rule: 'Four friends have decent taste and are telling the truth. Whoever played Pratik Kuhad has terrible music taste and is lying. Needs to be found and smacked on their heads (lightly, no fights please).',
     mission: 'Cross-reference the party facts and everyone’s excuses to figure out who played Pratik Kuhad.',
-    suspects: { head: ['Friend', 'Drink in hand', 'Entry', '2:00 AM activity'], rows: [
-      ['Sarda', 'Gin & Tonic', 'On Time', 'Making Maggi in the kitchen'],
-      ['Aneesh', 'Tequila Shots', 'On Time', 'Puking in the washroom'],
-      ['Tejas', 'Gin & Tonic', 'On Time', 'Dancing in the living room'],
-      ['Kanaka', 'Gin & Tonic', 'On Time', 'Texting her ex'],
-      ['Krisha', 'Tequila Shots', 'Late', 'Smoking a cig on the balcony'] ] },
+    suspects: [ // photo = file name in public/img (Sarda is Vedant)
+      { name: 'Sarda', photo: 'vedant', drink: 'Gin & Tonic', entry: 'On Time', activity: 'Making Maggi in the kitchen', quote: 'I was stuck in the kitchen stirring Maggi so I didn’t see who touched the phone. Everyone was constantly adding tracks to the Jam all night, I just assumed whoever queued that was already wasted and sad.' },
+      { name: 'Aneesh', photo: 'aneesh', drink: 'Tequila Shots', entry: 'On Time', activity: 'Puking in the washroom', quote: 'I queued Rap way before my stomach gave up and I went to the washroom.' },
+      { name: 'Tejas', photo: 'tejas', drink: 'Gin & Tonic', entry: 'On Time', activity: 'Dancing in the living room', quote: 'Why are you guys looking at me? I’ve been dancing in the living room all night. I queued a Weeknd song, not that sad shit.' },
+      { name: 'Kanaka', photo: 'kanaka', drink: 'Gin & Tonic', entry: 'On Time', activity: 'Texting her ex', quote: 'I was literally playing music for the longest time earlier, everyone loved it before, how can it be me?' },
+      { name: 'Krisha', photo: 'krisha', drink: 'Tequila Shots', entry: 'Late', activity: 'Smoking a cig on the balcony', quote: 'I’ve been out on the balcony smoking a cig. I didn’t play any music tonight, though I did notice a glass of gin sitting right next to the phone with the playlist.' } ],
     queue: { head: ['Track', 'Artist', 'Genre'], rows: [
       ['“cold/mess”', 'Pratik Kuhad', 'Sad Indie'],
       ['“Die For You”', 'The Weeknd', 'R&B'],
@@ -115,12 +115,6 @@ export default {
       'Whoever queued Rap arrived On Time and was not making Maggi.',
       'Whoever was making Maggi in the kitchen queued a track by The Weeknd, and whoever queued Sad Indie left their glass sitting right next to the playlist phone.',
       'Three people queued 1 track each, one person queued 2 Pop tracks, and one person queued 0 tracks. Neither the 2-track person nor the 0-track person was dancing in the living room.' ],
-    excuses: [
-      ['Sarda', 'I was stuck in the kitchen stirring Maggi so I didn’t see who touched the phone. Everyone was constantly adding tracks to the Jam all night, I just assumed whoever queued that was already wasted and sad.'],
-      ['Aneesh', 'I queued Rap way before my stomach gave up and I went to the washroom.'],
-      ['Tejas', 'Why are you guys looking at me? I’ve been dancing in the living room all night. I queued a Weeknd song, not that sad shit.'],
-      ['Kanaka', 'I was literally playing music for the longest time earlier, everyone loved it before, how can it be me?'],
-      ['Krisha', 'I’ve been out on the balcony smoking a cig. I didn’t play any music tonight, though I did notice a glass of gin sitting right next to the phone with the playlist.'] ],
     answer: 'Tejas',
   },
 
